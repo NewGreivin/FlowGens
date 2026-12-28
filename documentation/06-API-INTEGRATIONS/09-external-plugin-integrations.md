@@ -1,0 +1,50 @@
+---
+id: API-EXT-001
+title: External Plugin & Service Integrations
+status: verified
+analysis_status: complete
+version: 1.3.7-unreleased
+created: 2026-12-28
+updated: 2026-12-28
+source_references:
+  - src/main/java/com/muhammaddaffa/nextgens/hologram/imp/DecentHologramsProvider.java
+  - src/main/java/com/muhammaddaffa/nextgens/hologram/imp/FancyHologramProvider.java
+  - src/main/java/com/muhammaddaffa/nextgens/hologram/imp/HolographicDisplaysProvider.java
+  - src/main/java/com/muhammaddaffa/nextgens/hooks/bento/BentoListener.java
+  - src/main/java/com/muhammaddaffa/nextgens/hooks/ssb2/SSB2Listener.java
+  - src/main/java/com/muhammaddaffa/nextgens/sellwand/listeners/SellwandListener.java
+  - src/main/java/com/muhammaddaffa/nextgens/discord/DiscordExecute.java
+  - src/main/java/com/muhammaddaffa/nextgens/discord/DiscordWebHook.java
+related_documents:
+  - 05-dependency-integrations.md
+---
+
+# External Plugin & Service Integrations
+
+## Hologram Plugins
+- **DecentHolograms** (`2.10.2`): `DHAPI.createHologram` / `DHAPI.getHologram(name).destroy()`. No pre-existence check on create.
+- **FancyHolograms** (`2.10.0` in `pom.xml`, `2.9.1` cited in `docs/holograms.md`): Direct API imports (`FancyHologramsPlugin`, `TextHologramData`). Non-persistent (`setPersistent(false)`). Reads `holograms.fancyholograms.*` (`billboard`, `scale`, `text-alignment`, `text-shadow`, `see-through`, `background`). Note: `parseBackground` lacks `.trim()` and rejects ARGB hex.
+- **HolographicDisplays** (`3.0.5`): `HolographicDisplaysAPI.get(plugin).createHologram(Position.of(loc))`. Ignores `name`, matches by exact `Location` on destroy.
+
+## Skyblock Plugins
+- **BentoBox** (`3.23.4`): `BentoListener` (`IslandPreclearEvent`, `TeamKickEvent`, `TeamJoinEvent`, `TeamLeaveEvent` at `HIGHEST`, `ignoreCancelled=true`); `SellwandListener` checks `islandAt.getMemberSet().contains(uuid)` (blocks wilderness/coop!).
+- **SuperiorSkyblock2** (`2026.3`): `SSB2Listener` (`IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent`, `BlockStackEvent` at `MONITOR` — cancels `BlockStackEvent` illegally at `MONITOR`!); `SellwandListener` checks player island UUID == island-at UUID.
+- **Critical Bug in Both**: `check()` removes **ALL** generators owned by the player across every world/island (not scoped to the affected island), calls `refundGenerators` even when empty, and never calls `GeneratorTask.destroy(active)`.
+
+## Protection & Container Plugins
+- **Bolt** (`1.2.22`): Fails closed (`bolt == null || !bolt.canAccess(block, player, "interact")`).
+- **LWC** (`2.4.2`): `canAccessProtection(player, block)`.
+- **AdvancedChests** (`3.3`): Collects all page inventories (`InteractiveInventory::getBukkitInventory`), additionally enforces `owner || advancedchests-member-sell`.
+
+## Shop & Sellwand Price Hooks
+- **ShopGUIPlus** (`3.2.0`): `ShopGuiPlusApi.getItemStackPriceSell(stack)` (when `sell-options.hook_shopguiplus: true` and no `nextgens_drop_value` PDC).
+- **WildTools** (`2026.3`): `setPricesProvider((p, stack) -> api.getWorth(stack))` (gated by `sellwand.hooks.wildtools`).
+- **DeluxeSellwands** (`32c`): Registers `"NEXTGENS"` price handler — **unboxes `Double` without null check (NPE risk when `getWorth` returns `null`)!**
+
+## Slimefun (`RC-37`)
+- `GeneratorSlimefunPreventionListener` cancels `ExplosiveToolBreakBlocksEvent`, **never registered** because `NextGens.java:274` checks `"Slimfun"`.
+
+## Discord Webhooks (`discord/`)
+- Async batched worker (`DiscordExecute`) using `HttpsURLConnection` (`DiscordWebHook`, 10s connect/read timeouts, max 3 retries, `2,000` char split, `4,096` embed limit).
+- Placeholders: `{event-name}`, `{duration}`, `{next-duration}`.
+- **Issues**: Blank default URL retries 3× with warnings; no shutdown drain; SSRF/non-HTTPS `ClassCastException`; incomplete JSON escaping (`\t`, `\b`, `\f`, control chars); no `allowed_mentions`; deprecated `new URL(String)`.

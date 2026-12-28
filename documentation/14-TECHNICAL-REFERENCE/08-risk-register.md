@@ -1,0 +1,49 @@
+---
+id: REF-008
+title: Complete Risk Register
+status: verified
+analysis_status: complete
+version: 1.3.7-unreleased
+created: 2026-12-28
+updated: 2026-12-28
+source_references:
+  - src/main/java/com/muhammaddaffa/nextgens/NextGens.java
+related_documents:
+  - ../09-SECURITY-PERFORMANCE/10-known-security-risks.md
+  - ../13-ROADMAP-CHANGELOG/04-known-issues.md
+---
+
+# Complete Risk Register (`RSK-001` – `RSK-030`)
+
+| ID | Severity | Location | Finding Summary |
+|---|---|---|---|
+| `RSK-001` | CRITICAL | `EventManager.java:43-84` | Inverted random chance (`chance: 100` → `StackOverflowError`), infinite recursion in `getNextEvent()`, wrap-around bypass, template mutation in `load()`. |
+| `RSK-002` | CRITICAL | `SellDataCalculator.java:34-38` | Multiplier cliff: `< 1` adds `+1`, `>= 1` does not (`0.99 → 1.99×`, `1.0 → 1.0×`). |
+| `RSK-003` | CRITICAL | `GeneratorTask.java` | Async Bukkit calls, plain `HashMap` `hologramMap`, lag-induced dupe dispatch, negative interval, NPE on command-only autosell, broken `containsValue`. |
+| `RSK-004` | CRITICAL | `CorruptionTask.java:80-118` | Broadcast checks count before deferred `sync()` increments; ignores `corrupted.enabled`; `nextDouble(101)` bound. |
+| `RSK-005` | HIGH | `NextGens.java:274` | `"Slimfun"` typo disables Slimefun protection listener. |
+| `RSK-006` | HIGH | `RepairGensCommand.java:15` | Missing `commands.repair_gens.enabled` disables `/repairgens` by default. |
+| `RSK-007` | HIGH | `GeneratorBreakListener.java:111-114` | Missing `event.setCancelled(true)` on corrupted break (`animation-break: true`) creates ghost generator. |
+| `RSK-008` | HIGH | `BentoListener.java`, `SSB2Listener.java` | Wipes all generators across all worlds/islands; leaks holograms; SSB2 cancels `BlockStackEvent` at `MONITOR`. |
+| `RSK-009` | HIGH | `UpgradeGensInventory.java:125-128` | Delay-0 `runTaskTimer` race leaks repeating task before `UPGRADE_RUNNERS.put()`. |
+| `RSK-010` | HIGH | `Utils.java:82-125` | Uncapped `nextgens.cashback.<n>` (>100% infinite money); displays pre-event `cashback`. |
+| `RSK-011` | HIGH | `GensExpansion.java:65,99-105` | NPE on null player; `statistics_earnings_string` always `"0"`. |
+| `RSK-012` | HIGH | `PlayerSettingsInventory.java` | Settings toggles never persisted via `saveUser(user)`. |
+| `RSK-013` | MEDIUM | `RemoveMultiplierCommand.java:31` | Reads `multiplier-decrease`; `config.yml:409` spells `multiplier-decrase`. |
+| `RSK-014` | MEDIUM | `ViewCommand.java:26-27` | `/gens view` without arg fails with `invalid-user`. |
+| `RSK-015` | MEDIUM | `PlayableSound.java:25-26` | Double `XSound` playback. |
+| `RSK-016` | MEDIUM | `AutosellManager.java:14-30` | Ignores per-player `nextgens.autosell.inv.<n>` interval; Folia unsafe. |
+| `RSK-017` | MEDIUM | `generators.yml` & add-on packs | Severe lore/price mismatches (`slime_generator`, `netherite_generator`, `anchor`, `space_generator`). |
+| `RSK-018` | MEDIUM | `RepairCommand.java:20-27` | Runs async unsynced; never persists repaired state; ignores `"all"`. |
+| `RSK-019` | MEDIUM | `SellwandManager.java:65-77` | `uses == 0` becomes `-1` (unlimited); no stack-size check. |
+| `RSK-020` | MEDIUM | `GeneratorPreventionListener.java` | `MONITOR` explosion mutation without `ignoreCancelled`; ignores lava; sponge checks wrong block. |
+| `RSK-021` | MEDIUM | `GeneratorUpgradeListener.java:25` | `MONITOR` without `ignoreCancelled` mutates game state on cancelled clicks. |
+| `RSK-022` | MEDIUM | `DiscordWebHook.java` / `DiscordExecute.java` | SSRF/redirect/non-HTTPS risk, JSON escape gap, no `allowed_mentions`, blank URL retry spam, no shutdown drain. |
+| `RSK-023` | MEDIUM | `DatabaseManager.java:36,58,95` | Hardcoded SQLite path, legacy `com.mysql.jdbc.Driver`, MySQL `TEXT UNIQUE` strict DDL failure. |
+| `RSK-024` | MEDIUM | `GeneratorDupeFixListener.java:14` | Non-thread-safe `HashMap` `delayMap` memory leak. |
+| `RSK-025` | MEDIUM | `SellManager.java:46-68,148-161` | `sell(Player, ItemStack)` bypasses lock/events/save; rollback overwrites slots/dupes on post-credit exception. |
+| `RSK-026` | MEDIUM | `TrustCommand.java:70`, `User.java:224-231` | Blocking `getOfflinePlayer(String)`; NPE in `User#isMember(String)`; missing `messages.invalid-target`. |
+| `RSK-027` | MEDIUM | `NextGens.java:268` | DeluxeSellwands price hook unboxes nullable `Double` (NPE risk). |
+| `RSK-028` | MEDIUM | `ViewInventory.java:83-109` | Reads `generator-break-options` from `view_gui.yml`; skips `broken-pickup` & `STOPPING`. |
+| `RSK-029` | MEDIUM | `GeneratorPlaceListener`, `FixHelper`, `UpdateHelper`, `BreakListener`, `NotifyTask` | Off-thread `spawnParticle`, `createBlockData`, and `playSound` calls. |
+| `RSK-030` | LOW | `UserRepository`, `Settings`, `FormatBalance`, `UpgradeInventory`, `ShopInventory` | Positional `ResultSet` indices; dead keys; `FormatBalance` stops at `Q`; PAPI `null` player in `UpgradeInventory`; negative shop cost unvalidated. |

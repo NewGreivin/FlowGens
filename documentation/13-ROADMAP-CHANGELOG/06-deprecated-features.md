@@ -1,0 +1,37 @@
+---
+id: RM-006
+title: Deprecated, Unused & Stale Features
+status: verified
+analysis_status: complete
+version: 1.3.7-unreleased
+created: 2026-12-28
+updated: 2026-12-28
+source_references:
+  - src/main/java/com/muhammaddaffa/nextgens/NextGens.java
+  - src/main/java/com/muhammaddaffa/nextgens/utils/Settings.java
+  - src/main/java/com/muhammaddaffa/nextgens/discord/DiscordWebHook.java
+  - update_logs/1.0.9.yml
+  - update_logs/1.1.1.yml
+related_documents:
+  - 07-technical-debt-register.md
+---
+
+# Deprecated, Removed & Unused Items
+
+| Item | Location | Status | Notes |
+|---|---|---|---|
+| Toggle cashback command | `update_logs/1.0.9.yml` | Removed | Replaced by `/genssettings` GUI. |
+| Periodic auto-save & save-on-stop | `update_logs/1.1.1.yml` | Removed | Replaced by coalesced async writes (`DatabaseManager`). |
+| `auto-save.enabled`, `shift-pickup` | `Settings.java:47`, `NextGens.java:354,359` | Dead keys | Still read by `Settings` / bStats despite removal from `config.yml`. |
+| `database.immediate-saving` | `config.yml:36` | Dead key | Present in YAML, never read in Java. |
+| `commands.removeall` | `update_logs/1.1.1.yml` | Renamed | Now `/gens removegenerators`. |
+| `FabledSkyblock` hook | `plugin.yml:23`, `update_logs/1.0.9.yml` | Removed/Absent | Still in `plugin.yml` `softdepend`; zero Java code. |
+| `PlotSquared` & `SquirrelID` | `pom.xml:213-229` | Unused deps | Zero Java references; not in `plugin.yml`. |
+| `com.mysql.jdbc.Driver` | `DatabaseManager.java:58` | Deprecated | Legacy MySQL Connector/J class name. |
+| `new URL(String)` | `DiscordWebHook.java:145` | Deprecated (Java 20+) | Compiles with deprecation warning on JDK 21/25. |
+| `User#invitationMap` & invite methods | `User.java:30,256-291` | Unused | Never called by `TrustCommand`. |
+| `Drop#shouldUse()` | `Drop.java:60` | Unused | Never called. |
+| `GeneratorPreventionListener#getTopInventory()` | `GeneratorPreventionListener.java:220-229` | Unused | Private dead method. |
+| `HologramManager#unregister()` | `HologramManager.java:59` | Unused internally | Public extension hook. |
+| `DiscordWebHook` rich embed helpers | `DiscordWebHook.java` | Unused internally | `Footer`, `Thumbnail`, `Image`, `Author`, `Field`, `avatarUrl`, `tts`. |
+| `messages.global-reset`, `global-repair`, `give-all` | `config.yml` | Unused keys | No matching command paths. |
