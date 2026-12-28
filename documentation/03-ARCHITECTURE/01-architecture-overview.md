@@ -19,7 +19,7 @@ related_documents:
 
 # Architecture Overview
 
-NextGens follows a **layered, manager-centric monolithic Bukkit plugin architecture** with **manual constructor dependency injection** anchored in `NextGens` (`JavaPlugin`). There is no DI framework (no Guice/Spring) and no multi-module Maven layout — all 114 Java classes reside in a single Maven artifact shaded with `MDLib`, `HikariCP`, and `bStats`.
+NextGens follows a **layered, manager-centric monolithic Bukkit plugin architecture** with **manual constructor dependency injection** anchored in `NextGens` (`JavaPlugin`). There is no DI framework (no Guice/Spring) and no multi-module Maven layout — all 114 Java classes reside in a single Maven artifact shaded with `MDLib` and `HikariCP` (`bStats` removed in `1.3.7`).
 
 ## System Context Diagram
 
@@ -36,7 +36,6 @@ flowchart LR
     NextGens <-->|Prices / Sellwands| Shop["ShopGUIPlus / WildTools /\nDeluxeSellwands"]
     NextGens <-->|SQL (JDBC)| DB[("SQLite / MySQL")]
     NextGens -->|HTTPS POST JSON| Discord["Discord Webhook API"]
-    NextGens -->|Telemetry / Checks| Net["bStats (19417) & Spigot API (111857)"]
 ```
 
 ## Architectural Layers

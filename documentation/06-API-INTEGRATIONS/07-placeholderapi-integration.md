@@ -16,7 +16,7 @@ related_documents:
 # PlaceholderAPI Integration (`GensExpansion`)
 
 Cross-referenced with vendor documentation [Placeholders](https://docs.blocksmith.studio/nextgens/placeholders) (`EXTERNAL`).
-- **Identifier**: `nextgens` | **Author**: `aglerr` | **Version**: `1.0` (hardcoded) | **`persist()`**: `true`.
+- **Identifier**: `nextgens` | **Author**: `NewGreivin` | **Version**: `1.0` (hardcoded) | **`persist()`**: `true`.
 
 > [!WARNING]
 > **Null Player Bug (`GensExpansion.java:65`)**: `final User user = this.userManager.getUser(player);` runs unconditionally BEFORE checking which placeholder was requested — passing `player == null` throws `NullPointerException` even for global placeholders (`total_generator`, `corrupt_time`, `event_name`, `event_time`, `event_isactive`).

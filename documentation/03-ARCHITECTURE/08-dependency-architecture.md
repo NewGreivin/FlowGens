@@ -23,7 +23,6 @@ flowchart LR
     subgraph Shaded["Bundled Inside NextGens-1.3.7.jar (Relocated)"]
         MDLib["MDLib 2.4.9\n→ .nextgens.mdlib"]
         Hikari["HikariCP 7.1.0\n→ .nextgens.database.hikaricp"]
-        bStats["bstats-bukkit 3.1.0\n→ .nextgens.utils.bstats"]
     end
 
     subgraph Required["Server Plugins (depend)"]
@@ -62,4 +61,4 @@ flowchart LR
 ```
 
 ## Relocation Rules (`pom.xml:36-49`)
-Relocating `com.zaxxer.hikari`, `org.bstats`, and `com.muhammaddaffa.mdlib` prevents classpath clashes with other plugins shipping different versions of those libraries. `plugin.yml` sets `load: POSTWORLD` so worlds exist before chunk indices and hooks initialize.
+Relocating `com.zaxxer.hikari` and `com.muhammaddaffa.mdlib` prevents classpath clashes with other plugins shipping different versions of those libraries (`org.bstats` removed in `1.3.7`). `plugin.yml` sets `load: POSTWORLD` so worlds exist before chunk indices and hooks initialize.

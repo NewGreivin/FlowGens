@@ -24,13 +24,13 @@ related_documents:
 
 ## 1. Project Description
 
-**NextGens** (`com.muhammaddaffa:NextGens`, version `1.3.7` unreleased, `api-version: '1.21'`, `folia-supported: true`, author `aglerr` / Blocksmith Studio) is a Minecraft Spigot/Paper/Folia **Gens Tycoon** plugin that manages block-based resource generators, tiered upgrades, random and scheduled global events, generator corruption/outages, an economy/selling pipeline with additive multipliers and sellwands, inventory and generator auto-sell, pending overflow refund delivery, configurable GUIs, hologram providers, Discord webhook notifications, and soft integrations with skyblock, shop, protection, and placeholder plugins.
+**NextGens** (`com.muhammaddaffa:NextGens`, version `1.3.7` unreleased, `api-version: '1.21'`, `folia-supported: true`, author `NewGreivin`) is a Minecraft Spigot/Paper/Folia **Gens Tycoon** plugin that manages block-based resource generators, tiered upgrades, random and scheduled global events, generator corruption/outages, an economy/selling pipeline with additive multipliers and sellwands, inventory and generator auto-sell, pending overflow refund delivery, configurable GUIs, hologram providers, Discord webhook notifications, and soft integrations with skyblock, shop, protection, and placeholder plugins.
 
 **Status**: `VERIFIED` — all technical claims in this repository are derived directly from static reverse-engineering of the workspace source code at commit `bf537ab` (branch `master`).
 
 - **Java Source Files**: `114` files (`10,624` raw lines / `9,020` non-blank lines)
 - **Bundled Resource Files**: `16` files (`plugin.yml`, 12 runtime/example YAML configs, 2 extra generator packs, `data.yml`)
-- **Primary Artifact**: `target/NextGens-1.3.7.jar` (shaded with HikariCP, bStats, MDLib; built with JDK 25 emitting Java 21 bytecode)
+- **Primary Artifact**: `target/NextGens-1.3.7.jar` (shaded with HikariCP and MDLib; built with JDK 25 emitting Java 21 bytecode; bStats and Spigot UpdateChecker removed)
 - **Minimum Dependencies**: `Vault`, `PlaceholderAPI` (`depend` in `plugin.yml`)
 
 ## 2. Purpose of This Documentation
@@ -167,7 +167,7 @@ Modules from the template framework that are **`NOT IMPLEMENTED`**: Quests/Missi
 
 - **Methodology**: Every single Java file (`114/114`) and resource file (`16/16`) plus `pom.xml`, `CHANGELOG.md`, `AGENTS.md`, `CODEX_WORKFLOW.md`, `.github/workflows/build-test-jar.yml`, `docs/holograms.md`, `docs/refunds.md`, and `update_logs/*.yml` were inspected directly in read-only mode.
 - **Documentation Gaps (`UNVERIFIED`)**:
-  - Shaded dependency internals of `com.muhammaddaffa:MDLib:2.4.9` (source not present in workspace) — covers `ExecutorManager`, `RoutedCommand`, `FastInv`, `Config`, `ConfigUpdater`, `ItemBuilder`, `VaultEconomy`, `Common`, `Logger`, `TimeUtils`, `LocationUtils`, `UpdateChecker`.
+  - Shaded dependency internals of `com.muhammaddaffa:MDLib:2.4.9` (source not present in workspace) — covers `ExecutorManager`, `RoutedCommand`, `FastInv`, `Config`, `ConfigUpdater`, `ItemBuilder`, `VaultEconomy`, `Common`, `Logger`, `TimeUtils`, `LocationUtils`. *(Note: `MDLib.inject()`/`onEnable()` verified via bytecode not to start telemetry or update checks.)*
   - External private regression suite referenced in `AGENTS.md` and `docs/refunds.md` (not stored in this repository).
   - Live runtime behavior on Paper, Spigot, and Folia servers with live optional plugins.
   - Full verbatim text of the 6 `docs.blocksmith.studio/nextgens/*` pages (domain not fully indexed via web search; incorporated from indexed Blocksmith/GitBook summaries and cross-checked against workspace `docs/` and source).

@@ -24,6 +24,6 @@ related_documents:
 ## Maven Lifecycle Highlights
 1. **Resource Filtering** (`pom.xml:65-70`): Replaces `${project.version}` in `plugin.yml` (note: `<filtering>true</filtering>` applies to ALL files under `src/main/resources/`!).
 2. **Compile**: `maven-compiler-plugin:3.15.0` with `<release>21</release>` on JDK 25.
-3. **Shade** (`package` phase): `maven-shade-plugin:3.6.2` bundles and relocates `HikariCP`, `bStats`, and `MDLib`, writing `dependency-reduced-pom.xml` (`createDependencyReducedPom: true`).
+3. **Shade** (`package` phase): `maven-shade-plugin:3.6.2` bundles and relocates `HikariCP` and `MDLib` (`bStats` removed in `1.3.7`), writing `dependency-reduced-pom.xml` (`createDependencyReducedPom: true`).
 4. **Distributable Selection**: Exactly one primary `target/NextGens-*.jar` excluding `original-*` and `*-shaded.jar`, verified to contain `plugin.yml`, with SHA-256 checksum recorded.
 *(Warning: Maven `<filtering>true</filtering>` across all resources can inadvertently substitute `${...}` strings if added to YAML messages or URLs!)*

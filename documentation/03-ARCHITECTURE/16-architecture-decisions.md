@@ -23,7 +23,7 @@ related_documents:
 | ID | Decision | Rationale / Evidence | Trade-offs |
 |---|---|---|---|
 | `ADR-001` | **Build with JDK 25, emit Java 21 bytecode (`<release>21</release>`)** | Supports modern JDK while letting older 1.21 server bytecode remappers/ASM read the JAR (`AGENTS.md`, `pom.xml:16`). | Cannot use Java 22–25 language/stdlib features. |
-| `ADR-002` | **Shade & relocate `MDLib`, `HikariCP`, and `bStats`** | Prevents classpath collisions; self-contained single JAR (`pom.xml:36-49`). | Larger artifact; `MDLib` source opaque in repo. |
+| `ADR-002` | **Shade & relocate `MDLib` and `HikariCP`** | Prevents classpath collisions; self-contained single JAR (`pom.xml:36-45`). *(`bStats` removed in `1.3.7`.)* | Larger artifact; `MDLib` source opaque in repo. |
 | `ADR-003` | **Reuse server-provided JDBC drivers** | Avoids bloat and conflicts with server SQLite/MySQL drivers (`AGENTS.md`). | Relies on server supplying driver class (`com.mysql.jdbc.Driver` is legacy!). |
 | `ADR-004` | **Lazy chunk-indexed generator loading (`ChunkCoord`)** | Reduces startup memory and avoids touching unloaded worlds (`GeneratorManager.java`, `ChunkCoord.java`). | Extra `SELECT owner, location` scan on boot + async chunk-load hop. |
 | `ADR-005` | **Coalesced async generator DB writes; drop periodic auto-save** | Introduced to stop restart dupes and DB leaks (`update_logs/1.1.1.yml`, `DatabaseManager.java`). | Risk of losing unpersisted `User` settings toggles (`PlayerSettingsInventory`) or `RepairCommand` edits. |

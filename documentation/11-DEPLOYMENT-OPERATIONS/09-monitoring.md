@@ -15,10 +15,8 @@ related_documents:
 
 # Monitoring & Telemetry
 
-- **bStats Metrics** (`NextGens.java:62,348-371`): Plugin ID `19417`.
-  - Custom `SimplePie` charts: `corruption`, `auto_save` *(dead key!)*, `place_permission`, `online_only`, `anti_explosion`, `disable_drop_place`, `shift_pickup` *(dead key!)*, `island_pickup`, `upgrade_gui`, `close_on_purchase`, `close_on_no_money`, `hook_shopguiplus`, `drop_on_break`, `broken_pickup`.
-  - Custom `SingleLineChart`: `total_generators` (reports loaded `activeGenerators.size()`).
-- **Spigot Update Checker** (`NextGens.java:376-383`): Polls resource `111857` every 24h asynchronously; notifies OPs and `nextgens.notifyupdate` on join. Stopped cleanly on shutdown (`CHANGELOG.md` 1.3.7).
+- **bStats Metrics**: **Removed in `1.3.7`** (previously plugin ID `19417`, `bstats-bukkit:3.1.0` deleted from `pom.xml` and `NextGens.java`).
+- **Spigot Update Checker**: **Removed in `1.3.7`** (previously resource `111857` / `nextgens.notifyupdate` deleted from `NextGens.java`).
 - **Database Pool Monitoring**: HikariCP `leakDetectionThreshold` set to `360,000 ms` (6 min).
 - **Discord Event Alerts**: `webhook.yml` posts global event start/end alerts (not errors/metrics).
 - **Prometheus / JMX / `/status` command**: **`NOT IMPLEMENTED`**.

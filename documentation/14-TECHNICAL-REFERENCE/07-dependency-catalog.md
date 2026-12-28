@@ -18,7 +18,7 @@ related_documents:
 |---|---|---|---|---|---|
 | `com.muhammaddaffa` | `MDLib` | `2.4.9` | compile (shaded) | Yes | Relocated → `.nextgens.mdlib` |
 | `com.zaxxer` | `HikariCP` | `7.1.0` | compile (shaded) | Yes | Relocated → `.nextgens.database.hikaricp` |
-| `org.bstats` | `bstats-bukkit` | `3.1.0` | compile (shaded) | Yes | Relocated → `.nextgens.utils.bstats` |
+| `org.bstats` | `bstats-bukkit` | *(removed)* | — | **No** | Deleted from `pom.xml` and shaded JAR in `1.3.7` |
 | `org.spigotmc` | `spigot-api` | `1.21.11-R0.1-SNAPSHOT` | provided | Yes | Core server API |
 | `com.github.MilkBowl` | `VaultAPI` | `1.7.1` | provided | Yes | Required (`depend`) |
 | `me.clip` | `placeholderapi` | `2.12.3` | provided | Yes | Required (`depend`) |

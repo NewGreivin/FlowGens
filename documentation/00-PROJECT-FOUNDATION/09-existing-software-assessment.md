@@ -33,7 +33,7 @@ Inspected on `2026-12-28` at commit `bf537ab` on branch `master` (clean working 
 | Test files (`src/test/`) | `0` | Maintained outside the repo in a private external workspace per `AGENTS.md`. |
 | Existing repo docs | `6` | `AGENTS.md`, `CHANGELOG.md`, `CODEX_WORKFLOW.md`, `docs/holograms.md`, `docs/refunds.md`, `update_logs/` (4 files: `1.0.9`, `1.1.0`, `1.1.1`, `1.2.2`). |
 | CI / Build files | `5` | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`, `.github/workflows/build-test-jar.yml`. |
-| Shaded dependencies | `3` | `MDLib:2.4.9`, `HikariCP:7.1.0`, `bstats-bukkit:3.1.0` (relocated under `com.muhammaddaffa.nextgens.*`). |
+| Shaded dependencies | `2` | `MDLib:2.4.9`, `HikariCP:7.1.0` (relocated under `com.muhammaddaffa.nextgens.*`). *(`bstats-bukkit:3.1.0` removed in `1.3.7`.)* |
 | Provided dependencies | `16` | Spigot API `1.21.11-R0.1-SNAPSHOT`, VaultAPI `1.7.1`, PlaceholderAPI `2.12.3`, ShopGUIPlus `3.2.0`, SuperiorSkyblockAPI `2026.3`, BentoBox `3.23.4`, DecentHolograms `2.10.2`, HolographicDisplays `3.0.5`, FancyHolograms `2.10.0`, WildToolsAPI `2026.3`, DeluxeSellwandsAPI `32c`, LWC `2.4.2`, AdvancedChestsAPI `3.3`, PlotSquared `7.6.0` (core+bukkit), SquirrelID `0.3.2`, Slimefun4 `RC-37`, Bolt `1.2.22` (17 POM entries counting PlotSquared core+bukkit). |
 
 ## 2. Type Breakdown Across the 114 Java Files

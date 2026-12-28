@@ -29,7 +29,7 @@ related_documents:
 | **Platform Support** | Spigot, Paper, Folia | `1.21+` | `folia-supported: true` (`plugin.yml:10`) | `VERIFIED` |
 | **Core Utility Framework** | `com.muhammaddaffa:MDLib` | `2.4.9` | Shaded → `com.muhammaddaffa.nextgens.mdlib` | `VERIFIED` |
 | **Connection Pooling** | `com.zaxxer:HikariCP` | `7.1.0` | Shaded → `com.muhammaddaffa.nextgens.database.hikaricp` | `VERIFIED` |
-| **Telemetry** | `org.bstats:bstats-bukkit` | `3.1.0` | Shaded → `com.muhammaddaffa.nextgens.utils.bstats` | `VERIFIED` |
+| **Telemetry** | *Removed* (`org.bstats:bstats-bukkit` deleted in `1.3.7`) | — | Not bundled | `VERIFIED` |
 | **Database Engines** | SQLite / MySQL | Server JDBC | Reused from server classpath (`AGENTS.md`) | `VERIFIED` |
 | **HTTP Client (Discord)** | JDK `HttpsURLConnection` | Standard JDK | `DiscordWebHook.java` | `VERIFIED` |
 | **Config Format** | Bukkit YAML | Standard | 16 resource files | `VERIFIED` |

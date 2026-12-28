@@ -50,7 +50,6 @@ sequenceDiagram
     NG->>NG: commands(), listeners(), hooks(), tasks()
     NG->>RM: start()
     NG->>EM: startTask()
-    NG->>NG: updateCheck() (async)
     NG->>GM: requestChunkLoad(chunk) for all loaded chunks
     Note over NG: +40 ticks later: reload generators & async refreshActiveGenerator()
 ```

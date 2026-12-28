@@ -22,7 +22,8 @@ related_documents:
 |---|---|---|---|
 | Toggle cashback command | `update_logs/1.0.9.yml` | Removed | Replaced by `/genssettings` GUI. |
 | Periodic auto-save & save-on-stop | `update_logs/1.1.1.yml` | Removed | Replaced by coalesced async writes (`DatabaseManager`). |
-| `auto-save.enabled`, `shift-pickup` | `Settings.java:47`, `NextGens.java:354,359` | Dead keys | Still read by `Settings` / bStats despite removal from `config.yml`. |
+| `bStats` metrics & Spigot/BuiltByBit updater | `NextGens.java`, `pom.xml` | Removed (`1.3.7`) | Deleted `BSTATS_ID`, `SPIGOT_ID`, `BUILTBYBIT_ID`, `bstats-bukkit`, and `UpdateChecker` hook. |
+| `auto-save.enabled`, `shift-pickup` | `Settings.java:47` | Dead key | `auto-save.enabled` still read by `Settings` despite removal from `config.yml`. (`shift-pickup` was only read by removed bStats.) |
 | `database.immediate-saving` | `config.yml:36` | Dead key | Present in YAML, never read in Java. |
 | `commands.removeall` | `update_logs/1.1.1.yml` | Renamed | Now `/gens removegenerators`. |
 | `FabledSkyblock` hook | `plugin.yml:23`, `update_logs/1.0.9.yml` | Removed/Absent | Still in `plugin.yml` `softdepend`; zero Java code. |

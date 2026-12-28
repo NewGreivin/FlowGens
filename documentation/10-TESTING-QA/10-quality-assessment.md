@@ -23,6 +23,6 @@ related_documents:
 | **Correctness** | Fair | Multiple critical/high logic bugs (`EventManager`, `SellDataCalculator`, `CorruptionTask`, `GeneratorTask`, `RepairGensCommand`, `ViewCommand`, `GensExpansion`, YAML mismatches). |
 | **Thread & Folia Safety** | Weak | Good in `RefundManager` & `GeneratorManager`; violated in `GeneratorTask`, `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, particle helpers, `RepairCommand`. |
 | **Security & Input Hygiene** | Fair | Parameterized SQL is clean; gaps in cashback cap, webhook SSRF/escaping, numeric bounds validation, synchronous `getOfflinePlayer`. |
-| **Observability** | Fair | Good startup/persistence logs + bStats + update checker; silent `ALTER TABLE` catches, lost Discord error bodies, stale bStats keys. |
+| **Observability** | Fair | Good startup/persistence logs; silent `ALTER TABLE` catches and lost Discord error bodies. *(bStats & update checker removed in `1.3.7`.)* |
 | **Testability (In-Repo)** | Low | Zero `src/test/` files; static `NextGens.getInstance()` / `NextGens.*_CONFIG` singletons hinder isolated unit testing. |
 | **Documentation Alignment** | Fair | `docs/holograms.md` & `docs/refunds.md` are high quality, though `docs/holograms.md` lags `pom.xml` on FancyHolograms version and `config.yml` help text is out of sync with commands. |

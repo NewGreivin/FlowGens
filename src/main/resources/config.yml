@@ -5,15 +5,11 @@
 #  ██║╚████║██╔══╝░░░██╔██╗░░░░██║░░░██║░░╚██╗██╔══╝░░██║╚████║░╚═══██╗
 #  ██║░╚███║███████╗██╔╝╚██╗░░░██║░░░╚██████╔╝███████╗██║░╚███║██████╔╝
 #  ╚═╝░░╚══╝╚══════╝╚═╝░░╚═╝░░░╚═╝░░░░╚═════╝░╚══════╝╚═╝░░╚══╝╚═════╝░
-#                           NextGens by aglerr
+#                           NextGens by NewGreivin
 #                    The future of gens tycoon plugin
 ##############################################################################
 # We are aiming to be the #1 gens tycoon plugin on the market
 # We want to provide simple and rich configuration, so you can customize it the way you like
-# Don't hesitate to give suggestions or report bug reports on our discord server (link below)
-#
-# If you have any questions feel free to contact me on discord 'mdaffa' or
-# join our discord support server at https://discord.io/md-temple
 ##############################################################################
 
 # Should we auto update your config?
@@ -446,7 +442,7 @@ messages:
     - '&6[NextGens] &eThese players have access to your generators: &7{members}'
     - '&6[NextGens] &eAlso, you have access to &7{member_with} &egenerators.'
   help-normal:
-    - '&6&lNextGens &7- by aglerr'
+    - '&6&lNextGens &7- by NewGreivin'
     - '&6/genshop &7- open up the generator shop gui.'
     - '&6/upgradegens &7- open up the upgrade menu'
     - '&6/pickupgens &7- pickup all of your generators.'
@@ -459,7 +455,7 @@ messages:
     - '&6/gens trust remove <player> &7- untrust player from accessing your gens'
     - '&6/gens trust list &7- show the players that you trust'
   help:
-    - '&6&lNextGens &7- by aglerr'
+    - '&6&lNextGens &7- by NewGreivin'
     - '&6/genshop [player] &7- open up the generator shop gui'
     - '&6/upgradegens &7- open up the upgrade menu'
     - '&6/pickupgens [player] &7- pickup all of specific player generators'

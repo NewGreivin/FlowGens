@@ -21,7 +21,7 @@ related_documents:
 
 ## Summary
 
-**NextGens** is a commercial Minecraft Gens/Tycoon plugin developed by **aglerr** (`com.muhammaddaffa`, Blocksmith Studio) and built for Bukkit-derivative servers supporting Minecraft `1.21+` (`Spigot`, `Paper`, and `Folia`). Its core value proposition is providing a complete, configurable generator-driven economy loop where players acquire, place, protect, repair, upgrade, and monetize tiered resource generators while competing under dynamic global events and world boosts.
+**NextGens** is a commercial Minecraft Gens/Tycoon plugin currently attributed to **NewGreivin** (forked from `com.muhammaddaffa`, Blocksmith Studio) and built for Bukkit-derivative servers supporting Minecraft `1.21+` (`Spigot`, `Paper`, and `Folia`). Its core value proposition is providing a complete, configurable generator-driven economy loop where players acquire, place, protect, repair, upgrade, and monetize tiered resource generators while competing under dynamic global events and world boosts.
 
 | Attribute | Value | Verification |
 |---|---|---|
@@ -34,9 +34,9 @@ related_documents:
 | Folia Support | `folia-supported: true` | `VERIFIED` (`plugin.yml:10`) |
 | Load Phase | `POSTWORLD` | `VERIFIED` (`plugin.yml:8`) |
 | Required Dependencies | `Vault`, `PlaceholderAPI` | `VERIFIED` (`plugin.yml:9`) |
-| Author / Website | `aglerr` / `https://muhammaddaffa.com` | `VERIFIED` (`plugin.yml:5,7`) |
-| Spigot / BuiltByBit IDs | `111857` / `30903` | `VERIFIED` (`NextGens.java:63-64`) |
-| bStats Plugin ID | `19417` | `VERIFIED` (`NextGens.java:62`) |
+| Author / Website | `NewGreivin` / `https://muhammaddaffa.com` | `VERIFIED` (`plugin.yml:5,7`) |
+| Spigot / BuiltByBit IDs | *Removed* (`111857` / `30903` deleted in `1.3.7`) | `VERIFIED` (`NextGens.java`) |
+| bStats Plugin ID | *Removed* (`19417` and `bstats-bukkit` deleted in `1.3.7`) | `VERIFIED` (`NextGens.java`, `pom.xml`) |
 | Vendor Docs | `https://docs.blocksmith.studio/nextgens/features-and-installation` | `EXTERNAL` |
 
 ## What the Plugin Does

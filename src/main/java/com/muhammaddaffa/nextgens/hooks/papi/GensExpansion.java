@@ -41,7 +41,7 @@ public class GensExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getAuthor() {
-        return "aglerr";
+        return "NewGreivin";
     }
 
     @Override

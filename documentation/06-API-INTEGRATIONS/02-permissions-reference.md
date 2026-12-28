@@ -45,7 +45,7 @@ related_documents:
 | `nextgens.generator.*` | OP *(undeclared)* | Bypass per-generator placement permission (`place-permission: true`) | `GeneratorPlaceListener.java:108` |
 | `nextgens.autosell.inv` | OP *(explicit entry!)* | Enable inventory autosell toggle *(scans `getEffectivePermissions()` literally!)* | `Autosell.java:31-36` |
 | `nextgens.autosell.gens` | OP *(undeclared)* | Enable generator drop autosell toggle & execution | `Autosell.java:38-40` |
-| `nextgens.notifyupdate` | OP *(undeclared)* | Receive Spigot update checker notice on join | `NextGens.java:381` |
+| `nextgens.notifyupdate` | *Removed in `1.3.7`* | Previously used by Spigot update checker (deleted) | — |
 
 ## Dynamic / Parameterized Permission Nodes
 
