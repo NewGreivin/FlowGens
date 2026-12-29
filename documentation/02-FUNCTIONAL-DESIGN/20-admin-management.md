@@ -27,7 +27,7 @@ Administrative capabilities are exposed via `nextgens.admin` subcommands under `
 | `removemax` | `<player> <amount>` | `user.removeBonus(amount)` (clamps `< 0`) + async save. | Negative `amount` actually adds bonus! |
 | `resetmax` | `<player>` | Sets `bonus = 0` + async save. | Help text claims `<player\|all>`, but only `OnlinePlayerArg` implemented. |
 | `addmultiplier` (`addmulti`) | `<player> <amount>` | `user.addMultiplier(amount)` + async save. | No NaN/Infinity/negative/limit check. |
-| `removemultiplier` (`removemulti`) | `<player> <amount>` | `user.removeMultiplier(amount)` + async save. | Sender key typo `multiplier-decrease` vs `multiplier-decrase` in `config.yml`. |
+| `removemultiplier` (`removemulti`) | `<player> <amount>` | `user.removeMultiplier(amount)` + async save. | Sender key `messages.multiplier-decrease` fixed in `1.3.7`. |
 | `setmultiplier` (`setmulti`) | `<player> <amount>` | `user.setMultiplier(amount)` + async save. | No NaN/Infinity/negative/limit check. |
 | `sellwand` (`sellwands`) | `<player> <multiplier> <uses>` | Gives PDC sellwand via `Common.addInventoryItem`. | No validation; `uses == 0` becomes unlimited! |
 | `repair` | `<player>` | Sets `corrupted = false` on player's active gens. | Runs async unsynchronized, **never calls `saveActiveGenerator`**, no `"all"`. |

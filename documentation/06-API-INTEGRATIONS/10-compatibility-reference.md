@@ -27,5 +27,5 @@ related_documents:
 | **Folia** | `folia-supported: true` | `RefundManager`, `GeneratorManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` use region/entity dispatch or lazy chunk cleanup; `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, `ViewInventory`, and particle helpers still have Folia thread-safety violations (`PARTIALLY VERIFIED`). |
 | **SQLite** | Server-provided `org.sqlite.JDBC` | Default backend. |
 | **MySQL / MariaDB** | Server-provided driver | Legacy class name `com.mysql.jdbc.Driver` + `location TEXT UNIQUE` strict-mode DDL issue! |
-| **FancyHolograms** | `2.10.0` (POM) / `2.9.1` (`docs/holograms.md`) | Optional; only loaded when enabled & selected/fallback. |
+| **FancyHolograms** | `2.10.0` (`pom.xml` & `docs/holograms.md`) | Optional; only loaded when enabled & selected/fallback. |
 | **Live Verification** | `UNVERIFIED` | No live Minecraft, Folia, or third-party plugin session was executed during this static documentation audit. |

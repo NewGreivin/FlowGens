@@ -69,7 +69,7 @@ Inspected on `2026-12-28` at commit `bf537ab` on branch `master` (clean working 
 | `RSK-010` | **HIGH** *(Fixed in `1.3.7`)* | `Utils.java:82-137` | ~~**Uncapped cashback exploit & wrong display**: `nextgens.cashback.<n>` has no `<= 100` cap (`> 100` creates infinite money); message displays pre-event `cashback` instead of `cashbackEvent.getPercentage()`.~~ — clamped to `[0, 100]` pre- and post-event; displays post-event percentage. |
 | `RSK-011` | **HIGH** *(Fixed in `1.3.7`)* | `GensExpansion.java:62-171` | ~~**PAPI NPE & broken placeholder**: Unconditional `userManager.getUser(player)` throws NPE on null player even for global placeholders; `statistics_earnings_string` replaces `.` with `,` before `Double.parseDouble`, always returning `"0"`.~~ — global placeholders evaluated before player/user lookup; `(long) earnings` returned directly; null guards and case-insensitive `statistics_gens_`. |
 | `RSK-012` | **HIGH** *(Fixed in `1.3.7`)* | `PlayerSettingsInventory.java` | ~~**Settings never persisted**: Toggling cashback/autosell never calls `userRepository.saveUser(user)`.~~ — persists asynchronously via `userRepository.saveUser(user)` on change. |
-| `RSK-013` | **MEDIUM** | `RemoveMultiplierCommand.java:31` vs `config.yml:409` | **Config key typo**: Code reads `messages.multiplier-decrease`; YAML defines `messages.multiplier-decrase`. |
+| `RSK-013` | **MEDIUM** *(Fixed in `1.3.7`)* | `RemoveMultiplierCommand.java:31`, `config.yml:422` | ~~**Config key typo**: Code reads `messages.multiplier-decrease`; YAML defines `messages.multiplier-decrase`.~~ — renamed to `messages.multiplier-decrease`. |
 | `RSK-014` | **MEDIUM** | `ViewCommand.java:26-27` | **Self `/gens view` broken**: Passing no argument yields `name = null` -> `getUser((String) null)` -> `messages.invalid-user`. |
 | `RSK-015` | **MEDIUM** | `PlayableSound.java:25-26` | **Double sound playback**: Calls `optional.get().play(...)` AND `optional.ifPresent(sound -> sound.play(...))`. |
 | `RSK-016` | **MEDIUM** | `AutosellManager.java:14-30` | **Ignored permission interval**: `Autosell.getAutosellInventoryInterval(player)` is never used for timing; global `autosell.inventory-interval` always applies. |
@@ -77,7 +77,7 @@ Inspected on `2026-12-28` at commit `bf537ab` on branch `master` (clean working 
 
 ## 5. Documentation & Internal Metadata Drift
 
-- `docs/holograms.md:21` cites `de.oliver:FancyHolograms:2.9.1`; `pom.xml:273` declares `2.10.0`.
+- ~~`docs/holograms.md:21` cites `de.oliver:FancyHolograms:2.9.1`; `pom.xml:273` declares `2.10.0`.~~ *(Synced to `2.10.0` in `1.3.7`.)*
 - `config.yml` `messages.help` advertises `/gens resetmax <player|all>` and `/gens repair <player|all>`, neither of which implements `all` (both use `OnlinePlayerArg`). `messages.global-reset`, `messages.global-repair`, and `messages.give-all` are unused. `/gens startcorruption` is missing from `messages.help`.
 - `NextGens#connectMetrics()` and `Settings.java` still reference removed keys `auto-save.enabled` and `shift-pickup`.
 - `DatabaseManager#connect()` sets legacy MySQL driver class `com.mysql.jdbc.Driver`.

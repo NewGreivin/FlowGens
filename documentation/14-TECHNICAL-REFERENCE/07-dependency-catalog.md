@@ -27,7 +27,7 @@ related_documents:
 | `world.bentobox` | `bentobox` | `3.23.4` | provided | Yes | `BentoListener`, `SellwandListener` |
 | `com.github.decentsoftware-eu` | `decentholograms` | `2.10.2` | provided | Yes | `DecentHologramsProvider` |
 | `me.filoghost.holographicdisplays` | `holographicdisplays-api` | `3.0.5` | provided | Yes | `HolographicDisplaysProvider` |
-| `de.oliver` | `FancyHolograms` | `2.10.0` | provided | Yes | `FancyHologramProvider` *(repo doc cites `2.9.1`)* |
+| `de.oliver` | `FancyHolograms` | `2.10.0` | provided | Yes | `FancyHologramProvider` |
 | `com.bgsoftware` | `WildToolsAPI` | `2026.3` | provided | Yes | `NextGens#hooks()` |
 | `com.github.N0RSKA` | `DeluxeSellwandsAPI` | `32c` | provided | Yes | `NextGens#hooks()` |
 | `com.griefcraft` | `lwc` | `2.4.2` | provided | Yes | `SellwandListener` |

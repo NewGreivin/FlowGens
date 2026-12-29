@@ -18,10 +18,8 @@ registration never disables NextGens or other server plugins.
 
 Supported configuration values are `DecentHolograms`, `FancyHologram` (also
 `FancyHolograms`), and `HolographicDisplays`. The FancyHolograms integration
-uses `de.oliver:FancyHolograms:2.9.1`, the version shown in the
-[official API getting-started guide](https://fancyinnovations.com/docs/minecraft-plugins/fancyholograms/api/getting-started)
-when checked on October 18, 2026. No dependency upgrade is needed. Only the
-selected provider needs to be installed. Diagnose a missing API class using
+compiles against `de.oliver:FancyHolograms:2.10.0` (declared in `pom.xml`).
+Only the selected provider needs to be installed. Diagnose a missing API class using
 the actual loaded plugin and API, rather than inferring compatibility from a
 plugin version string alone.
 

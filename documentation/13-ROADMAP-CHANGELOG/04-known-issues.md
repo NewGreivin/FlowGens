@@ -29,7 +29,7 @@ All issues below were discovered directly during static analysis of commit `bf53
 10. ~~**`Utils#performCashback()`** (`Utils.java:82-137`)~~ — **FIXED in `1.3.7`** (clamps permission & post-event percentage to `[0, 100]`, guards finite positive amounts, displays post-event percentage).
 11. ~~**`GensExpansion`** (`GensExpansion.java:62-171`)~~ — **FIXED in `1.3.7`** (global placeholders run before player/user lookup, `statistics_earnings_string` returns `(long) earnings`, null guards, case-insensitive `statistics_gens_`).
 12. ~~**`PlayerSettingsInventory`**~~ — **FIXED in `1.3.7`** (persists changed toggles asynchronously via `userRepository.saveUser(user)`).
-13. **`RemoveMultiplierCommand` vs `config.yml:409`** — `multiplier-decrease` vs `multiplier-decrase`. (**MEDIUM**)
+13. ~~**`RemoveMultiplierCommand` vs `config.yml:422`**~~ — **FIXED in `1.3.7`** (renamed `multiplier-decrase` → `multiplier-decrease`).
 14. **`ViewCommand`** (`ViewCommand.java:26-27`) — `/gens view` without arg fails with `invalid-user`. (**MEDIUM**)
 15. **`PlayableSound`** (`PlayableSound.java:25-26`) — Plays every `XSound` twice. (**MEDIUM**)
 16. **`AutosellManager`** (`AutosellManager.java:14-30`) — Ignores per-player `nextgens.autosell.inv.<sec>` interval. (**MEDIUM**)

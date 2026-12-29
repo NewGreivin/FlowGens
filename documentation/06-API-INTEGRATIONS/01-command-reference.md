@@ -46,7 +46,7 @@ Cross-referenced with vendor documentation [Commands & Permissions](https://docs
 | `removemax` | — | `removemax <player> <amount>` | `nextgens.admin` | Any | Online players | `RemoveMaxCommand` | Negative int adds bonus. |
 | `resetmax` | — | `resetmax <player>` | `nextgens.admin` | Any | Online players | `ResetMaxCommand` | Help says `<player\|all>`, only `OnlinePlayerArg` implemented. |
 | `addmultiplier` | `addmulti` | `addmultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `AddMultiplierCommand` | No NaN/Inf/neg/limit check. |
-| `removemultiplier` | `removemulti` | `removemultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `RemoveMultiplierCommand` | Reads `messages.multiplier-decrease` (YAML typo: `multiplier-decrase`). |
+| `removemultiplier` | `removemulti` | `removemultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `RemoveMultiplierCommand` | Reads `messages.multiplier-decrease` (fixed in `1.3.7`). |
 | `setmultiplier` | `setmulti` | `setmultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `SetMultiplierCommand` | No NaN/Inf/neg/limit check. |
 | `repair` | — | `repair <player>` | `nextgens.admin` | Any | Online players | `RepairCommand` | Async unsynced; **never saves**; no `"all"`. |
 | `removegenerators` | — | `removegenerators <player>` | `nextgens.admin` | Any | Online players | `RemoveGeneratorsCommand` | No `STOPPING` check. *(Historically called `removeall` in `1.1.1.yml`.)* |

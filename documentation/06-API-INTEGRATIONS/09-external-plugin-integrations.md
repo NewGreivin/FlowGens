@@ -23,7 +23,7 @@ related_documents:
 
 ## Hologram Plugins
 - **DecentHolograms** (`2.10.2`): `DHAPI.createHologram` / `DHAPI.getHologram(name).destroy()`. No pre-existence check on create.
-- **FancyHolograms** (`2.10.0` in `pom.xml`, `2.9.1` cited in `docs/holograms.md`): Direct API imports (`FancyHologramsPlugin`, `TextHologramData`). Non-persistent (`setPersistent(false)`). Reads `holograms.fancyholograms.*` (`billboard`, `scale`, `text-alignment`, `text-shadow`, `see-through`, `background`). Note: `parseBackground` lacks `.trim()` and rejects ARGB hex.
+- **FancyHolograms** (`2.10.0` in `pom.xml` and `docs/holograms.md`): Direct API imports (`FancyHologramsPlugin`, `TextHologramData`). Non-persistent (`setPersistent(false)`). Reads `holograms.fancyholograms.*` (`billboard`, `scale`, `text-alignment`, `text-shadow`, `see-through`, `background`). Note: `parseBackground` lacks `.trim()` and rejects ARGB hex.
 - **HolographicDisplays** (`3.0.5`): `HolographicDisplaysAPI.get(plugin).createHologram(Position.of(loc))`. Ignores `name`, matches by exact `Location` on destroy.
 
 ## Skyblock Plugins

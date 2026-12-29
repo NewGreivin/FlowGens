@@ -419,7 +419,7 @@ messages:
   event-stop: '&6[NextGens] &aYou have forced stop the event'
   multiplier-increase: '&6[NextGens] &aYou have increased &e{player} &amultiplier by &e{multiplier}x &7(total: {total}x)'
   increased-multiplier: '&6[NextGens] &aYour multiplier has been increased by &e{multiplier}x &7(total: {total}x)'
-  multiplier-decrase: '&6[NextGens] &aYou have decreased &e{player} &amultiplier by &e{multiplier}x &7(total: {total}x)'
+  multiplier-decrease: '&6[NextGens] &aYou have decreased &e{player} &amultiplier by &e{multiplier}x &7(total: {total}x)'
   decreased-multiplier: '&6[NextGens] &cYour multiplier has been decreased by &e{multiplier}x &7(total: {total}x)'
   set-multiplier: '&6[NextGens] &aYou have set &e{player} &amultiplier to &e{multiplier}x'
   multiplier-set: '&6[NextGens] &aYour multiplier has been set to &e{multiplier}x'

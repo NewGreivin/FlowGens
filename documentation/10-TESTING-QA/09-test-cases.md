@@ -53,4 +53,4 @@ related_documents:
 | `TC-HOOK-003` | DeluxeSellwands | Price handler on non-sellable item | Returns `null` | **FAILS** — unboxing NPE risk |
 | `TC-API-001` | API | Call `GeneratorAPI#giveGenerator(uuid, id)` | Queues in `RefundManager` | Verified in source |
 | `TC-CMD-001` | Pickup | `/pickupgens` with `broken-pickup: false` | Skips corrupted gens | Verified in source |
-| `TC-CMD-002` | RemMult | `/gens removemultiplier <p> 1` | Sender receives decrease message | **FAILS** — YAML key typo (`RSK-013`) |
+| `TC-CMD-002` | RemMult | `/gens removemultiplier <p> 1` | Sender receives decrease message | Fixed in `1.3.7` — key renamed to `multiplier-decrease` (`RSK-013`) |
