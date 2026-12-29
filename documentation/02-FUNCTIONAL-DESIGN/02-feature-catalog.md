@@ -51,7 +51,7 @@ related_documents:
 | `FEAT-REF-001` | Pending Overflow Generator Delivery Queue | System | `RefundManager`, `RefundListener` | `MOD-REF-001` | `VERIFIED` |
 | `FEAT-HOLO-001` | Multi-Provider Hologram Abstraction | System | `HologramManager` + 3 providers | `MOD-HOLO-001` | `VERIFIED` |
 | `FEAT-DISC-001` | Async Batched Discord Event Webhooks | System | `DiscordExecute`, `DiscordWebHook` | `MOD-DISC-001` | `VERIFIED` |
-| `FEAT-HOOK-001` | Skyblock Cleanup Hooks (SSB2, BentoBox) | System | `SSB2Listener`, `BentoListener` | `MOD-HOOK-001` | `PARTIALLY VERIFIED` (not island-scoped) |
+| `FEAT-HOOK-001` | Skyblock Cleanup Hooks (SSB2, BentoBox) | System | `SSB2Listener`, `BentoListener` | `MOD-HOOK-001` | `VERIFIED` *(island-scoped in `1.3.7`)* |
 | `FEAT-HOOK-002` | PlaceholderAPI Expansion (23 placeholders) | System | `GensExpansion` | `MOD-HOOK-001` | `PARTIALLY VERIFIED` (null NPE, earnings bug) |
 | `FEAT-HOOK-003` | External Price/Protection Hooks | System | `WildTools`, `DeluxeSellwands`, `LWC`, `Bolt`, `AdvancedChests`, `ShopGUIPlus` | `MOD-HOOK-001` | `VERIFIED` |
 | `FEAT-API-001` | Public `GeneratorAPI` & 11 Events | Developers | `NextGens.getApi()`, `api.events.*` | `MOD-API-001` | `VERIFIED` |

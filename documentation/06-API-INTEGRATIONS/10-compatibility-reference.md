@@ -24,7 +24,7 @@ related_documents:
 | **Minecraft API Floor** | `1.21` (`api-version: '1.21'`) | Compiled against `spigot-api:1.21.11-R0.1-SNAPSHOT`. `item-model` uses `ItemMeta#setItemModel(NamespacedKey)`, which requires `1.21.4+` if configured. |
 | **Java Runtime** | Java `21+` | Emitted bytecode `<release>21</release>`; built with JDK `25`. |
 | **Spigot / Paper** | `1.21+` | Primary targets (`CHANGELOG.md` 1.3.7 fixed loading on 1.21). |
-| **Folia** | `folia-supported: true` | `RefundManager` & `GeneratorManager` use region/entity dispatch; `GeneratorTask`, `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, `PickupCommand`, `ViewInventory`, `SSB2Listener`, `BentoListener`, and particle helpers still have Folia thread-safety violations (`PARTIALLY VERIFIED`). |
+| **Folia** | `folia-supported: true` | `RefundManager`, `GeneratorManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` use region/entity dispatch or lazy chunk cleanup; `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, `ViewInventory`, and particle helpers still have Folia thread-safety violations (`PARTIALLY VERIFIED`). |
 | **SQLite** | Server-provided `org.sqlite.JDBC` | Default backend. |
 | **MySQL / MariaDB** | Server-provided driver | Legacy class name `com.mysql.jdbc.Driver` + `location TEXT UNIQUE` strict-mode DDL issue! |
 | **FancyHolograms** | `2.10.0` (POM) / `2.9.1` (`docs/holograms.md`) | Optional; only loaded when enabled & selected/fallback. |

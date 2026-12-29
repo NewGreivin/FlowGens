@@ -80,7 +80,7 @@ related_documents:
 | `FR-032` | Allow players to manage trusted members via `/gens trust add/remove/list`. | `TrustCommand` | `VERIFIED` |
 | `FR-033` | Queue undeliverable generator items under `items.<uuid>` in `data.yml`, retry online players every second, and remind once per minute. | `RefundManager`, `RefundListener` | `VERIFIED` |
 | `FR-034` | Provide admin commands for giving generators, modifying bonus max/multipliers, removing all generators of a player, and reloading configs. | `GiveCommand`, `AddMaxCommand`, `RemoveMaxCommand`, `ResetMaxCommand`, `AddMultiplierCommand`, `RemoveMultiplierCommand`, `SetMultiplierCommand`, `RemoveGeneratorsCommand`, `ReloadCommand` | `VERIFIED` |
-| `FR-035` | Refund/remove player generators on SuperiorSkyblock2 and BentoBox disband/kick/leave/ban/join events according to `island-pickup`. | `SSB2Listener`, `BentoListener` | `PARTIALLY VERIFIED` (wipes all worlds, not island-scoped) |
+| `FR-035` | Refund/remove player generators on SuperiorSkyblock2 and BentoBox disband/kick/leave/ban events according to `island-pickup`. | `SSB2Listener`, `BentoListener` | `VERIFIED` *(island-scoped across loaded/unloaded chunks with lazy cleanup in `1.3.7`; `TeamJoinEvent` wipe removed)* |
 | `FR-036` | Expose 23 PlaceholderAPI placeholders under `%nextgens_*%`. | `GensExpansion` | `VERIFIED` *(null-player NPE and `statistics_earnings_string` fixed in `1.3.7`)* |
 | `FR-037` | Expose `GeneratorAPI` and 11 custom Bukkit events for third-party plugins. | `GeneratorAPI`, `api.events.*` | `VERIFIED` |
 | `FR-038` | Integrate WildTools and DeluxeSellwands price providers using `GeneratorAPI#getWorth()`. | `NextGens#hooks()` | `VERIFIED` |

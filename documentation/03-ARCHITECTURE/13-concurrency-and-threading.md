@@ -37,7 +37,7 @@ related_documents:
 | `DiscordExecute` worker | `asyncTimer` | Delay `1`, period `send-interval-ticks` | **Mostly safe** (`ConcurrentLinkedQueue`, `AtomicBoolean`); reads `WEBHOOK_CONFIG` unsynchronized. |
 | Particles (`Place`/`Break`/`Fix`/`Update`) | `async` | One-shot | **UNSAFE**: calls `world.spawnParticle()` / `createBlockData()` off main/region thread. |
 | `RepairCommand` | `async` | One-shot | **UNSAFE**: mutates `active.setCorrupted(false)` unsynchronized. |
-| `PickupCommand`, `ViewInventory`, `SSB2Listener`, `BentoListener` | Caller thread | On command/event | **UNSAFE on Folia**: calls `block.setType(Material.AIR)` without region dispatch. |
+| `ViewInventory` | Caller thread | On GUI click | **UNSAFE on Folia**: calls `block.setType(Material.AIR)` without region dispatch. *(`PickupCommand`, `SSB2Listener`, and `BentoListener` now use `GeneratorManager#removeOwnerGeneratorsAsync` with region dispatch / lazy cleanup since `1.3.7`.)* |
 | `TrustCommand` | Command thread | On command | **Blocking**: calls `Bukkit.getOfflinePlayer(String)` synchronously. |
 
 ## Locking Hierarchy Warning

@@ -48,7 +48,7 @@ related_documents:
 | `TC-REF-001` | Refunds | Login with pending `items.<uuid>` | Fills free slots, keeps overflow | Verified in source |
 | `TC-HOLO-001` | Holograms | Only DecentHolograms installed | Starts with DH, no FH error | Verified in source |
 | `TC-DISC-001` | Discord | Blank URL event fires | Silently skipped | **FAILS** — retries 3× & warns |
-| `TC-HOOK-001` | Skyblock | Leave island on SSB2 w/ gen on other world | Removes only island gens | **FAILS** — wipes all worlds (`RSK-008`) |
+| `TC-HOOK-001` | Skyblock | Leave island on SSB2 w/ gen on other world | Removes only island gens | Fixed in `1.3.7` — island-scoped + lazy cleanup (`RSK-008`) |
 | `TC-HOOK-002` | PAPI | Parse `%nextgens_total_generator%` with `null` player | Returns count | Fixed in `1.3.7` — global placeholders run first (`RSK-011`) |
 | `TC-HOOK-003` | DeluxeSellwands | Price handler on non-sellable item | Returns `null` | **FAILS** — unboxing NPE risk |
 | `TC-API-001` | API | Call `GeneratorAPI#giveGenerator(uuid, id)` | Queues in `RefundManager` | Verified in source |

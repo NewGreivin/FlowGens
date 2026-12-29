@@ -37,5 +37,6 @@ related_documents:
 | `GeneratorBreakEvent` | `GeneratorDupeFixListener` | `HIGHEST` | `true` |
 | `GeneratorGenerateItemEvent` | `GeneratorWorldDropMultiplier` | `NORMAL` | `false` |
 | `ExplosiveToolBreakBlocksEvent` *(Slimefun)* | `GeneratorSlimefunPreventionListener` *(dead typo!)* | `NORMAL` | `false` |
-| `IslandPreclearEvent`, `TeamKickEvent`, `TeamJoinEvent`, `TeamLeaveEvent` *(BentoBox)* | `BentoListener` | `HIGHEST` | `true` |
-| `IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent`, `BlockStackEvent` *(SSB2)* | `SSB2Listener` | `MONITOR` | `true` (except `BlockStackEvent`: `false`) |
+| `IslandPreclearEvent`, `TeamKickEvent`, `TeamLeaveEvent` *(BentoBox)* | `BentoListener` | `HIGHEST` | `true` |
+| `IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent` *(SSB2)* | `SSB2Listener` | `MONITOR` | `true` |
+| `BlockStackEvent` *(SSB2)* | `SSB2Listener` | `HIGHEST` | `true` |

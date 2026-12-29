@@ -24,6 +24,6 @@ For the complete numbered Risk Register (`RSK-001`–`RSK-030`) with exact line 
 5. ~~**`RSK-010` (`HIGH`)**: Uncapped `nextgens.cashback.<n>` (>100% infinite money exploit).~~ *(Fixed in `1.3.7`.)*
 6. ~~**`RSK-005` (`HIGH`)**: `"Slimfun"` typo disables Slimefun explosive tool protection completely.~~ *(Fixed in `1.3.7`.)*
 7. ~~**`RSK-007` (`HIGH`)**: `GeneratorBreakListener` leaves ghost generator when breaking corrupted gen with `animation-break: true`.~~ *(Fixed in `1.3.7`.)*
-8. **`RSK-008` (`HIGH`)**: `BentoListener` & `SSB2Listener` wipe ALL player generators across all worlds on island events.
+8. ~~**`RSK-008` (`HIGH`)**: `BentoListener` & `SSB2Listener` wipe ALL player generators across all worlds on island events.~~ *(Fixed in `1.3.7` — island-scoped with lazy unloaded-chunk cleanup and per-UUID anti-dupe lock.)*
 9. ~~**`RSK-009` (`HIGH`)**: `UpgradeGensInventory` delay-0 `runTaskTimer` race leaks repeating upgrade tasks.~~ *(Fixed in `1.3.7`.)*
 10. ~~**`RSK-011` (`HIGH`)**: `GensExpansion` NPE on null player + `statistics_earnings_string` always returns `"0"`.~~ *(Fixed in `1.3.7`.)*

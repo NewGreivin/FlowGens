@@ -29,7 +29,7 @@ related_documents:
 | Prevent explosion damage | `anti-explosion` (`true`) | `GeneratorPreventionListener` | Mutates at `MONITOR` without `ignoreCancelled`. |
 | Prevent water/piston/decay/fade/falling/sponge | *(always on)* | `GeneratorPreventionListener` | **Lava not blocked!** Sponge checks sponge block, not absorbed blocks. |
 | Prevent Slimefun explosive tools | *(always on when Slimefun enabled)* | `GeneratorSlimefunPreventionListener` | Enabled when `Slimefun` is enabled (`NextGens.java:267`; typo fixed in `1.3.7`). |
-| Prevent SSB2 block stacking | *(always on)* | `SSB2Listener#onPlayerPlace()` | Cancels at `MONITOR` (violates contract). |
+| Prevent SSB2 block stacking | *(always on)* | `SSB2Listener#onPlayerPlace()` | Cancels at `HIGHEST` with `ignoreCancelled = true` *(Fixed in `1.3.7`)*. |
 | Repair owner-only | `repair-owner-only` (`true`) | `GeneratorActionHelper#canRepair()` | Owner + trusted members allowed. |
 | Sellwand same-chunk enforcement | `sellwand.force-same-chunk` (`false`) | `SellwandListener` | — |
 | Sellwand container protections | *(auto-detected)* | `SellwandListener#hasAccess()` | Bolt, LWC, SSB2, BentoBox, AdvancedChests. |

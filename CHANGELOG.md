@@ -18,6 +18,8 @@
 [+] Capped cashback percentages to [0, 100] in Utils#getCashback and Utils#performCashback (post-event), guarded finite positive amounts, and displayed the post-event percentage in messages.cashback.
 [+] Fixed GensExpansion null-player NPE on global placeholders, fixed statistics_earnings_string formatting without NumberFormatException/int overflow, added null guards, and made statistics_gens_ case-insensitive.
 [+] Persisted PlayerSettingsInventory toggle changes asynchronously via UserRepository#saveUser.
+[+] Fixed BentoListener and SSB2Listener (RSK-008): scoped generator removal to the affected island (inIslandSpace / isInside), removed blind TeamJoinEvent wipe in BentoBox, moved SSB2 BlockStackEvent cancellation from MONITOR to HIGHEST (ignoreCancelled = true), added bounded retries when an owner removal is already in flight, and skipped empty refund calls.
+[+] Added high-scale generator pickup/removal pipeline for loaded and unloaded chunks: indexed owner in nextgens_generator (idx_nextgens_generator_owner), added nextgens_pending_removals for deferred lazy AIR cleanup on natural chunk load (never forcing chunk loads), switched GeneratorManager#getActiveGenerator(UUID) to O(k) per-owner lookup, added anti-dupe per-UUID removal lock, made /pickupgens global and async-safe with region block clearing, and grouped RefundManager#giveGeneratorItems by generator type.
 
 ## 1.3.6 — Released
 

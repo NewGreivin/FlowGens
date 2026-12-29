@@ -34,8 +34,8 @@ NextGens both **consumes** Bukkit/third-party events (14 listener classes) and *
 | `HandSellListener` | Always | `PlayerInteractEvent` | `HIGHEST`, `ignoreCancelled=true` (skips air click?) |
 | `RefundListener` | Always | `PlayerJoinEvent` | Default (`NORMAL`) |
 | `GeneratorWorldDropMultiplier` | Always | `GeneratorGenerateItemEvent` | Default (`NORMAL`) |
-| `SSB2Listener` | `SuperiorSkyblock2` present | 4 island events + `BlockStackEvent` | **`MONITOR` cancel bug** on `BlockStackEvent` |
-| `BentoListener` | `BentoBox` present | 4 island/team events | `HIGHEST` mutation risk |
+| `SSB2Listener` | `SuperiorSkyblock2` present | 4 island events (`MONITOR`) + `BlockStackEvent` (`HIGHEST`, `ignoreCancelled=true`) | Island-scoped async removal (`isInside`) *(Fixed in `1.3.7`)* |
+| `BentoListener` | `BentoBox` present | 3 island/team events (`HIGHEST`, `ignoreCancelled=true`) | Island-scoped async removal (`inIslandSpace`); `TeamJoinEvent` wipe removed *(Fixed in `1.3.7`)* |
 | `GeneratorSlimefunPreventionListener` | `"Slimefun"` enabled *(Fixed in `1.3.7`)* | `ExplosiveToolBreakBlocksEvent` | Registered when Slimefun is enabled |
 
 ## Event Publication Points

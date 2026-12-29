@@ -27,8 +27,8 @@ related_documents:
 - **HolographicDisplays** (`3.0.5`): `HolographicDisplaysAPI.get(plugin).createHologram(Position.of(loc))`. Ignores `name`, matches by exact `Location` on destroy.
 
 ## Skyblock Plugins
-- **BentoBox** (`3.23.4`): `BentoListener` (`IslandPreclearEvent`, `TeamKickEvent`, `TeamJoinEvent`, `TeamLeaveEvent` at `HIGHEST`, `ignoreCancelled=true`); `SellwandListener` checks `islandAt.getMemberSet().contains(uuid)` (blocks wilderness/coop!).
-- **SuperiorSkyblock2** (`2026.3`): `SSB2Listener` (`IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent`, `BlockStackEvent` at `MONITOR` — cancels `BlockStackEvent` illegally at `MONITOR`!); `SellwandListener` checks player island UUID == island-at UUID.
+- **BentoBox** (`3.23.4`): `BentoListener` (`IslandPreclearEvent`, `TeamKickEvent`, `TeamLeaveEvent` at `HIGHEST`, `ignoreCancelled=true`; `TeamJoinEvent` wipe removed in `1.3.7`), island-scoped via `island.inIslandSpace(location)` with lazy unloaded-chunk cleanup (`nextgens_pending_removals`) and bounded retry; `SellwandListener` checks `islandAt.getMemberSet().contains(uuid)` (blocks wilderness/coop!).
+- **SuperiorSkyblock2** (`2026.3`): `SSB2Listener` (`IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent` at `MONITOR`, `ignoreCancelled=true`; `BlockStackEvent` at `HIGHEST`, `ignoreCancelled=true` — fixed in `1.3.7`), island-scoped via `island.isInside(location)` with lazy unloaded-chunk cleanup and bounded retry; `SellwandListener` checks player island UUID == island-at UUID.
 - **Critical Bug in Both**: `check()` removes **ALL** generators owned by the player across every world/island (not scoped to the affected island), calls `refundGenerators` even when empty, and never calls `GeneratorTask.destroy(active)`.
 
 ## Protection & Container Plugins

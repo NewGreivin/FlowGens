@@ -22,6 +22,6 @@ related_documents:
 - Wire `Autosell#getAutosellInventoryInterval(player)` into `AutosellManager`.
 - Support offline players in admin commands (`OfflinePlayer` lookup by cache/UUID instead of `OnlinePlayerArg`).
 - Add `HologramManager#load()` reload support and dynamic command registration.
-- Add Folia region/entity scheduling across `GeneratorTask`, `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, `PickupCommand`, `ViewInventory`, `SSB2Listener`, `BentoListener`, and particle helpers.
+- Add Folia region/entity scheduling across `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, `ViewInventory`, and particle helpers. *(`GeneratorTask`, `PickupCommand`, `SSB2Listener`, and `BentoListener` updated in `1.3.7`.)*
 - Add schema versioning & SQLite ↔ MySQL migration command.
 - Pre-compute drop weight tables in `Generator` instead of shuffling an `ArrayList` every drop.
