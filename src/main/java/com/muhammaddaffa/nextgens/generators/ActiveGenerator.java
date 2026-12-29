@@ -5,14 +5,16 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ActiveGenerator {
 
     private final UUID owner;
     private final Location location;
-    private Generator generator;
-    private double timer;
-    private boolean corrupted;
+    private volatile Generator generator;
+    private volatile double timer;
+    private volatile boolean corrupted;
+    private final AtomicBoolean dispatchPending = new AtomicBoolean(false);
 
     public ActiveGenerator(UUID owner, Location location, Generator generator) {
         this.owner = owner;
@@ -66,6 +68,18 @@ public class ActiveGenerator {
 
     public void setCorrupted(boolean corrupted) {
         this.corrupted = corrupted;
+    }
+
+    public boolean tryClaimDispatch() {
+        return this.dispatchPending.compareAndSet(false, true);
+    }
+
+    public void releaseDispatch() {
+        this.dispatchPending.set(false);
+    }
+
+    public boolean isDispatchPending() {
+        return this.dispatchPending.get();
     }
 
     public boolean isChunkLoaded() {

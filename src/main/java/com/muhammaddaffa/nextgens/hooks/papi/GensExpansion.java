@@ -8,7 +8,7 @@ import com.muhammaddaffa.nextgens.events.managers.EventManager;
 import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.generators.runnables.CorruptionTask;
-import com.muhammaddaffa.nextgens.sell.multipliers.SellMultiplierProvider;
+import com.muhammaddaffa.nextgens.sell.SellDataCalculator;
 import com.muhammaddaffa.nextgens.sell.multipliers.SellMultiplierRegistry;
 import com.muhammaddaffa.nextgens.users.models.User;
 import com.muhammaddaffa.nextgens.users.UserManager;
@@ -109,25 +109,13 @@ public class GensExpansion extends PlaceholderExpansion {
             return Common.digits(user.getEarnings());
         }
         if (params.equalsIgnoreCase("multiplier")) {
-            double multiplier = 0.0;
-            for (SellMultiplierProvider provider : registry.getMultipliers()) {
-                multiplier += provider.getMultiplier(player, user, null);
-            }
-            return Common.digits(multiplier);
+            return Common.digits(SellDataCalculator.resolveTotalMultiplier(player, user, null));
         }
         if (params.equalsIgnoreCase("multiplier_short")) {
-            double multiplier = 0.0;
-            for (SellMultiplierProvider provider : registry.getMultipliers()) {
-                multiplier += provider.getMultiplier(player, user, null);
-            }
-            return Common.format(multiplier);
+            return Common.format(SellDataCalculator.resolveTotalMultiplier(player, user, null));
         }
         if (params.equalsIgnoreCase("multiplier_raw")) {
-            double multiplier = 0.0;
-            for (SellMultiplierProvider provider : registry.getMultipliers()) {
-                multiplier += provider.getMultiplier(player, user, null);
-            }
-            return ((int) multiplier) + "";
+            return ((int) SellDataCalculator.resolveTotalMultiplier(player, user, null)) + "";
         }
         if (params.equalsIgnoreCase("currentplaced")) {
             return Common.digits(this.generatorManager.getGeneratorCount(player));

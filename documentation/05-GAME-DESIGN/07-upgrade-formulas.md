@@ -21,11 +21,11 @@ related_documents:
 
 Every formula below is transcribed directly from Java source code (`VERIFIED`):
 
-## 1. Sell Payout (`SellDataCalculator.java:18-38`)
-$$M_{\text{raw}} = \sum_{p \in \text{providers},\; p > 0} p$$
-$$M = \begin{cases} \min(M_{\text{raw}}, L) & \text{if limit enabled} \\ M_{\text{raw}} & \text{otherwise} \end{cases}$$
-$$\text{FinalAmount} = \begin{cases} V \cdot (M + 1) & \text{if } M < 1 \\ V \cdot M & \text{if } M \ge 1 \end{cases}$$
-*(Warning: discontinuity at $M = 1$!)*
+## 1. Sell Payout (`SellDataCalculator.java`)
+$$M_{\text{raw}} = \sum_{p \in \text{providers},\; \text{finite}(p) \land p > 0} p \quad (\text{defaults to } 1.0 \text{ if no provider is active})$$
+$$M = \begin{cases} \min(M_{\text{raw}}, L) & \text{if limit enabled and finite } L \ge 0 \\ M_{\text{raw}} & \text{otherwise} \end{cases}$$
+$$\text{FinalAmount} = V \cdot M$$
+*(Computed with `BigDecimal` for exact decimal precision; no `+1` offset and no artificial `1.0` floor — fixed in `1.3.7`.)*
 
 ## 2. Production Interval (`GeneratorTask.java:148-167`)
 $$I_{\text{eff}} = I_{\text{base}} - \frac{I_{\text{base}} \cdot W_{\%}}{100} - \frac{I_{\text{base}} \cdot E_{\%}}{100}$$

@@ -17,10 +17,10 @@ related_documents:
 
 All issues below were discovered directly during static analysis of commit `bf537ab`:
 
-1. **`EventManager#getRandomEvent()` & `#getNextEvent()`** (`EventManager.java:43-84`) — Inverted chance check + `StackOverflowError` + wrap-around `onlyByCommand` bypass + `load()` mutating template event. (**CRITICAL**)
-2. **`SellDataCalculator`** (`SellDataCalculator.java:34-38`) — Multiplier discontinuity cliff (`0.99 → 1.99×`, `1.0 → 1.0×`). (**CRITICAL**)
-3. **`GeneratorTask`** (`GeneratorTask.java:42,59,109,148-235`) — Unsynchronized `HashMap` `hologramMap`, broken `containsValue(CorruptedHologram)`, async Bukkit calls, lag-induced duplicate drop dispatch, unclamped negative interval, NPE on command-only autosell, `flush()` skipping cleanup if HolographicDisplays installed. (**CRITICAL**)
-4. **`CorruptionTask`** (`CorruptionTask.java:80-118`) — Broadcasts before deferred `sync()` increments count; ignores per-gen `corrupted.enabled`; `nextDouble(101)` bound bug. (**CRITICAL**)
+1. ~~**`EventManager#getRandomEvent()` & `#getNextEvent()`**~~ — **FIXED in `1.3.7`** (non-recursive weighted selection, `CopyOnWriteArrayList`, `volatile` state, template cloning).
+2. ~~**`SellDataCalculator`**~~ — **FIXED in `1.3.7`** (direct `BigDecimal` `baseAmount * totalMultiplier`, supports `< 1.0`, defaults to `1.0x` only when no provider contributes, respects `player-multiplier-limit`, reused by `GensExpansion`).
+3. ~~**`GeneratorTask`**~~ — **FIXED in `1.3.7`** (`ConcurrentHashMap`, `dispatchPending` lag-dupe guard, `0.25s` interval floor, per-tick caches, safe Paper/Spigot main thread + Folia region dispatch, command-only drop null check).
+4. ~~**`CorruptionTask`**~~ — **FIXED in `1.3.7`** (checks `corrupted.enabled`, `nextDouble(100.0) < chance`, `HashSet` blacklist, batched `sync()` before broadcast).
 5. **`NextGens#hooks()`** (`NextGens.java:274`) — `"Slimfun"` typo disables Slimefun hook. (**HIGH**)
 6. **`RepairGensCommand`** (`RepairGensCommand.java:15`) — Missing `commands.repair_gens.enabled` in default `config.yml` disables `/repairgens`. (**HIGH**)
 7. **`GeneratorBreakListener`** (`GeneratorBreakListener.java:111-114`) — Missing `event.setCancelled(true)` on corrupted break with `animation-break: true`. (**HIGH**)

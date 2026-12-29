@@ -43,16 +43,12 @@ NextGens does **not** ship a currency ledger (`EXTERNAL`: delegates all balances
 
 If `player-multiplier-limit.enabled: true`, clamps `totalMultiplier = min(totalMultiplier, limit)`.
 
-**Exact Payout Formula (`SellDataCalculator.java:33-38`)**:
-```java
-if (totalMultiplier < 1) {
-    finalAmount = totalValue * (totalMultiplier + 1);
-} else {
-    finalAmount = totalValue * totalMultiplier;
-}
-```
-> [!WARNING]
-> **Verified Discontinuity Bug (`RSK-002`)**: Crossing `1.0` causes a cliff drop: `0.5 → 1.5×`, `0.99 → 1.99×`, **`1.0 → 1.0×`**, `1.5 → 1.5×`.
+**Exact Payout Formula (`SellDataCalculator.java`)**:
+- Sums all finite positive multipliers from the 5 providers using `BigDecimal` arithmetic.
+- If no provider contributes a positive multiplier, defaults to `1.0x` for backward compatibility.
+- If `player-multiplier-limit.enabled: true` and `limit` is finite and `>= 0`, clamps `totalMultiplier` to `limit`.
+- Computes `finalAmount = baseAmount * totalMultiplier` directly (no `+1` offset and no artificial `Math.max(1.0, ...)` floor), so multipliers `< 1.0` (e.g. `0.50x → $50` on `$100`) apply literally.
+- Reused directly by `GensExpansion` (`%nextgens_multiplier*%`).
 
 ## Selling Execution Paths
 

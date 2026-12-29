@@ -1,9 +1,7 @@
 package com.muhammaddaffa.nextgens.events.managers;
 
 import com.muhammaddaffa.mdlib.task.ExecutorManager;
-import com.muhammaddaffa.mdlib.utils.Common;
 import com.muhammaddaffa.mdlib.utils.Config;
-import com.muhammaddaffa.mdlib.utils.Executor;
 import com.muhammaddaffa.mdlib.utils.Logger;
 import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.discord.DiscordExecute;
@@ -13,16 +11,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public class EventManager {
 
-    private final List<Event> eventList = new ArrayList<>();
+    private final List<Event> eventList = new CopyOnWriteArrayList<>();
 
-    private Event activeEvent;
-    private int index;
-    private Double waitTime;
+    private volatile Event activeEvent;
+    private volatile int index;
+    private volatile Double waitTime;
 
     public List<Event> getEvents() {
         return new ArrayList<>(this.eventList);
@@ -42,46 +41,105 @@ public class EventManager {
 
     @NotNull
     public Event getRandomEvent() {
-        List<Event> list = new ArrayList<>(this.eventList);
-        // shuffle the list
-        Collections.shuffle(list);
-        // get random event
-        Event event = list.get(ThreadLocalRandom.current().nextInt(list.size()));
-        // check for chance
-        // check for is only command
-        if (ThreadLocalRandom.current().nextDouble(100.0) < event.getChance() || event.isOnlyByCommand()) {
-            return this.getRandomEvent();
+        Event selected = this.selectRandomEvent();
+        if (selected == null) {
+            throw new IllegalStateException("No eligible events are configured");
         }
-        // check for same event
-        if (this.activeEvent != null && event.getId().equals(this.activeEvent.getId())) {
-            return this.getRandomEvent();
+        return selected;
+    }
+
+    @Nullable
+    private Event selectRandomEvent() {
+        List<Event> snapshot = this.getEvents();
+        if (snapshot.isEmpty()) {
+            return null;
         }
-        return event;
+
+        List<Event> eligible = new ArrayList<>(snapshot.size());
+        for (Event event : snapshot) {
+            double chance = event.getChance();
+            if (!event.isOnlyByCommand() && Double.isFinite(chance) && chance > 0) {
+                eligible.add(event);
+            }
+        }
+        if (eligible.isEmpty()) {
+            for (Event event : snapshot) {
+                if (!event.isOnlyByCommand()) {
+                    eligible.add(event);
+                }
+            }
+        }
+        if (eligible.isEmpty()) {
+            return null;
+        }
+
+        Event current = this.activeEvent;
+        List<Event> candidates = eligible;
+        if (current != null && eligible.size() > 1) {
+            List<Event> withoutCurrent = new ArrayList<>(eligible.size());
+            for (Event event : eligible) {
+                if (!event.getId().equals(current.getId())) {
+                    withoutCurrent.add(event);
+                }
+            }
+            if (!withoutCurrent.isEmpty()) {
+                candidates = withoutCurrent;
+            }
+        }
+
+        double totalWeight = 0.0;
+        for (Event event : candidates) {
+            double weight = event.getChance();
+            if (Double.isFinite(weight) && weight > 0) {
+                totalWeight += weight;
+            }
+        }
+        if (totalWeight <= 0.0) {
+            return candidates.get(ThreadLocalRandom.current().nextInt(candidates.size())).clone();
+        }
+
+        double roll = ThreadLocalRandom.current().nextDouble(totalWeight);
+        double cumulative = 0.0;
+        for (Event event : candidates) {
+            double weight = event.getChance();
+            if (Double.isFinite(weight) && weight > 0) {
+                cumulative += weight;
+                if (roll < cumulative) {
+                    return event.clone();
+                }
+            }
+        }
+        return candidates.get(candidates.size() - 1).clone();
     }
 
     @NotNull
     public Event getNextEvent(boolean count) {
-        int next = this.index + 1;
-        // check if the next event is existed or not
-        if (!Common.isValid(this.eventList, next)) {
-            // assign the index to the first one
-            if (count) {
-                this.index = 0;
+        Event selected = this.selectNextEvent(count);
+        if (selected == null) {
+            throw new IllegalStateException("No eligible events are configured");
+        }
+        return selected;
+    }
+
+    @Nullable
+    private Event selectNextEvent(boolean count) {
+        List<Event> snapshot = this.getEvents();
+        if (snapshot.isEmpty()) {
+            return null;
+        }
+        int size = snapshot.size();
+        int start = this.index;
+        for (int offset = 1; offset <= size; offset++) {
+            int candidateIndex = Math.floorMod(start + offset, size);
+            Event candidate = snapshot.get(candidateIndex);
+            if (!candidate.isOnlyByCommand()) {
+                if (count) {
+                    this.index = candidateIndex;
+                }
+                return candidate.clone();
             }
-            // if there is no next event
-            // return the first event
-            return this.eventList.get(0).clone();
         }
-        // assign the index to the next event
-        if (count) {
-            this.index = next;
-        }
-        // if the next event is present, check for availability
-        Event event = this.eventList.get(next);
-        if (event.isOnlyByCommand()) {
-            return this.getNextEvent(count).clone();
-        }
-        return event.clone();
+        return null;
     }
 
     public void loadEvents() {
@@ -110,19 +168,21 @@ public class EventManager {
     }
 
     public void refresh() {
-        if (this.activeEvent == null) {
+        Event current = this.activeEvent;
+        if (current == null) {
             return;
         }
-        String eventId = this.activeEvent.getId();
-        double duration = this.activeEvent.getDuration();
+        String eventId = current.getId();
+        double duration = current.getDuration();
         // get the new event object
         Event refreshed = this.getEvent(eventId);
         // end the event if the event is not exist
         if (refreshed == null) {
             this.forceEnd();
         } else {
-            this.activeEvent = refreshed;
-            this.activeEvent.setDuration(duration);
+            Event cloned = refreshed.clone();
+            cloned.setDuration(duration);
+            this.activeEvent = cloned;
         }
     }
 
@@ -164,20 +224,22 @@ public class EventManager {
             // Reset the wait time
             this.waitTime = this.getDefaultWaitTime();
 
-            // Assign the next event
-            this.activeEvent = this.isRandom()
-                    ? this.getRandomEvent().clone()
-                    : this.getNextEvent(true).clone();
+            // Assign the next event safely without risking recursion/empty-list errors
+            Event next = this.isRandom()
+                    ? this.selectRandomEvent()
+                    : this.selectNextEvent(true);
+            if (next == null) {
+                return;
+            }
+            this.activeEvent = next;
 
             this.sendDiscordEventNotification("start-message", Map.of(
-                    "{event-name}", this.activeEvent.getDisplayName(),
-                    "{duration}", String.valueOf(this.activeEvent.getDuration())
+                    "{event-name}", Objects.requireNonNullElse(next.getDisplayName(), next.getId()),
+                    "{duration}", String.valueOf(next.getDuration())
             ));
 
             // Send start messages
-            if (this.activeEvent != null) {
-                this.activeEvent.sendStartMessage();
-            }
+            next.sendStartMessage();
 
             return;
         }
@@ -187,49 +249,52 @@ public class EventManager {
     }
 
     private void whenEventIsRunning() {
+        Event current = this.activeEvent;
         // If no event is running, return early
-        if (this.activeEvent == null) {
+        if (current == null) {
             return;
         }
 
         // Ensure duration is properly set
-        if (this.activeEvent.getDuration() <= 0) {
+        if (current.getDuration() <= 0) {
             // End the current event
             this.sendDiscordEventNotification("end-message", Map.of(
-                    "{event-name}", this.activeEvent.getDisplayName(),
+                    "{event-name}", Objects.requireNonNullElse(current.getDisplayName(), current.getId()),
                     "{next-duration}", String.valueOf(this.getDefaultWaitTime())
             ));
-            this.activeEvent.sendEndMessage();
+            current.sendEndMessage();
             this.activeEvent = null;
             return;
         }
 
         // Decrease the duration
-        this.activeEvent.setDuration(Math.max(0, this.activeEvent.getDuration() - 0.1)); // Avoid negative duration
+        current.setDuration(Math.max(0, current.getDuration() - 0.1)); // Avoid negative duration
     }
 
     public void forceStart(Event event) {
         // assign the active event
-        this.activeEvent = event.clone();
+        Event cloned = event.clone();
+        this.activeEvent = cloned;
         this.sendDiscordEventNotification("start-message", Map.of(
-                "{event-name}", this.activeEvent.getDisplayName(),
-                "{duration}", String.valueOf(this.activeEvent.getDuration())
+                "{event-name}", Objects.requireNonNullElse(cloned.getDisplayName(), cloned.getId()),
+                "{duration}", String.valueOf(cloned.getDuration())
         ));
         // send start messages
-        this.activeEvent.sendStartMessage();
+        cloned.sendStartMessage();
         // reset back the wait time
         this.waitTime = this.getDefaultWaitTime();
     }
 
     public boolean forceEnd() {
-        if (this.activeEvent == null) {
+        Event current = this.activeEvent;
+        if (current == null) {
             return false;
         }
         this.sendDiscordEventNotification("end-message", Map.of(
-                "{event-name}", this.activeEvent.getDisplayName(),
+                "{event-name}", Objects.requireNonNullElse(current.getDisplayName(), current.getId()),
                 "{next-duration}", String.valueOf(this.getDefaultWaitTime())
         ));
-        this.activeEvent.sendEndMessage();
+        current.sendEndMessage();
         this.activeEvent = null;
         this.waitTime = this.getDefaultWaitTime();
         return true;
@@ -258,16 +323,19 @@ public class EventManager {
         FileConfiguration config = NextGens.DATA_CONFIG.getConfig();
         // get the saved data
         String eventId = config.getString("events.id");
-        if (eventId != null && this.getEvent(eventId) != null) {
-            Event event = this.getEvent(eventId);
-            event.setDuration(config.getDouble("events.timer"));
-            // set the active event to this one
-            this.activeEvent = event;
+        if (eventId != null) {
+            Event template = this.getEvent(eventId);
+            if (template != null) {
+                Event restored = template.clone();
+                restored.setDuration(config.getDouble("events.timer"));
+                // set the active event without mutating the template
+                this.activeEvent = restored;
+            }
         }
-        int waitTime = config.getInt("event-wait-time");
+        double waitTime = config.getDouble("event-wait-time");
         int index = config.getInt("event-index");
         // assign the variables
-        this.waitTime = config.get("event-wait-time") == null ? this.getDefaultWaitTime() : waitTime;
+        this.waitTime = config.get("event-wait-time") == null ? this.getDefaultWaitTime() : Math.max(0.0, waitTime);
         this.index = config.get("event-index") == null ? -1 : index;
     }
     public void save() {

@@ -17,10 +17,10 @@ related_documents:
 
 | ID | Severity | Location | Finding Summary |
 |---|---|---|---|
-| `RSK-001` | CRITICAL | `EventManager.java:43-84` | Inverted random chance (`chance: 100` → `StackOverflowError`), infinite recursion in `getNextEvent()`, wrap-around bypass, template mutation in `load()`. |
-| `RSK-002` | CRITICAL | `SellDataCalculator.java:34-38` | Multiplier cliff: `< 1` adds `+1`, `>= 1` does not (`0.99 → 1.99×`, `1.0 → 1.0×`). |
-| `RSK-003` | CRITICAL | `GeneratorTask.java` | Async Bukkit calls, plain `HashMap` `hologramMap`, lag-induced dupe dispatch, negative interval, NPE on command-only autosell, broken `containsValue`. |
-| `RSK-004` | CRITICAL | `CorruptionTask.java:80-118` | Broadcast checks count before deferred `sync()` increments; ignores `corrupted.enabled`; `nextDouble(101)` bound. |
+| `RSK-001` | CRITICAL *(Fixed in `1.3.7`)* | `EventManager.java` | ~~Inverted random chance / `StackOverflowError` / template mutation~~ — replaced with non-recursive weighted selection, `CopyOnWriteArrayList`, `volatile` state, and template cloning. |
+| `RSK-002` | CRITICAL *(Fixed in `1.3.7`)* | `SellDataCalculator.java`, `GensExpansion.java` | ~~Multiplier cliff at `1.0`~~ — now uses direct `BigDecimal` multiplication `finalAmount = baseAmount * totalMultiplier` (no `+1`, no artificial `1.0` floor; defaults to `1.0x` only when no multiplier provider is active), respects `player-multiplier-limit`, and is reused by `%nextgens_multiplier*%`. |
+| `RSK-003` | CRITICAL *(Fixed in `1.3.7`)* | `GeneratorTask.java`, `ActiveGenerator.java` | ~~Async Bukkit calls, plain `HashMap`, lag dupe, negative interval, command-only autosell NPE~~ — now uses `ConcurrentHashMap`, `dispatchPending` claim + immediate timer reset, `0.25s` floor, per-tick player/chunk caches, main-thread on Paper/Spigot and region dispatch on Folia. |
+| `RSK-004` | CRITICAL *(Fixed in `1.3.7`)* | `CorruptionTask.java` | ~~Broadcast race, ignored `corrupted.enabled`, `nextDouble(101)`~~ — now filters `corrupted.enabled` + `HashSet` blacklist, rolls `nextDouble(100.0) < chance`, batches events + broadcast in one `sync()` call. |
 | `RSK-005` | HIGH | `NextGens.java:274` | `"Slimfun"` typo disables Slimefun protection listener. |
 | `RSK-006` | HIGH | `RepairGensCommand.java:15` | Missing `commands.repair_gens.enabled` disables `/repairgens` by default. |
 | `RSK-007` | HIGH | `GeneratorBreakListener.java:111-114` | Missing `event.setCancelled(true)` on corrupted break (`animation-break: true`) creates ghost generator. |

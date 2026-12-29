@@ -37,9 +37,9 @@ Cross-referenced with vendor documentation [Placeholders](https://docs.blocksmit
 | `%nextgens_statistics_earnings_formatted%` | `equalsIgnoreCase` | `Utils.formatBalance((long) user.getEarnings())` | Truncates double → long |
 | `%nextgens_statistics_earnings_string%` | `equalsIgnoreCase` | Replaces `,`→`""`, `.`→`,` then `Double.parseDouble` | **BUG**: Comma-decimal breaks `Double.parseDouble` → always returns `"0"`! |
 | `%nextgens_statistics_earnings%` | `equalsIgnoreCase` | `Common.digits(user.getEarnings())` | — |
-| `%nextgens_multiplier%` | `equalsIgnoreCase` | `Common.digits(sum(providers))` | Raw sum (does NOT apply `player-multiplier-limit`!) |
-| `%nextgens_multiplier_short%` | `equalsIgnoreCase` | `Common.format(sum(providers))` | Raw sum |
-| `%nextgens_multiplier_raw%` | `equalsIgnoreCase` | `((int) sum(providers)) + ""` | Truncates to int |
+| `%nextgens_multiplier%` | `equalsIgnoreCase` | `Common.digits(SellDataCalculator.resolveTotalMultiplier(...))` | Matches payout (uses `player-multiplier-limit` & default `1.0x`) |
+| `%nextgens_multiplier_short%` | `equalsIgnoreCase` | `Common.format(SellDataCalculator.resolveTotalMultiplier(...))` | Matches payout |
+| `%nextgens_multiplier_raw%` | `equalsIgnoreCase` | `((int) SellDataCalculator.resolveTotalMultiplier(...)) + ""` | Truncates to int |
 | `%nextgens_currentplaced%` | `equalsIgnoreCase` | `Common.digits(generatorManager.getGeneratorCount(player))` | — |
 | `%nextgens_max%` | `equalsIgnoreCase` | `Common.digits(userManager.getMaxSlot(player))` | — |
 | `%nextgens_total_generator%` | `equalsIgnoreCase` | `Common.digits(activeGenerators.size())` | Loaded gens only! |
