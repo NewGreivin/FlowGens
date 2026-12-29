@@ -17,8 +17,8 @@ related_documents:
 
 | Setting | SQLite (`mysql.enabled: false`, default) | MySQL (`mysql.enabled: true`) |
 |---|---|---|
-| Driver Class | `org.sqlite.JDBC` | `com.mysql.jdbc.Driver` *(legacy class name; modern Connector/J uses `com.mysql.cj.jdbc.Driver`)* |
-| JDBC URL | `jdbc:sqlite:plugins/NextGens/generators.db` | `jdbc:mysql://<host>:<port>/<database>?useSSL=<useSSL>` |
+| Driver Class | `org.sqlite.JDBC` | Auto-detected: `com.mysql.cj.jdbc.Driver` → `com.mysql.jdbc.Driver` → `org.mariadb.jdbc.Driver` (or JDBC `ServiceLoader`) |
+| JDBC URL | `jdbc:sqlite:<pluginDataFolder>/generators.db` | `jdbc:mysql://<host>:<port>/<database>?useSSL=<useSSL>` |
 | Pool Name | `NextGens Database Pool` | `NextGens Database Pool` |
 | Max Pool Size | `10` | `50` (`minimumIdle: 5`) |
 | Max Lifetime | `1,000,000 ms` (~16.7m) | `1,000,000 ms` |

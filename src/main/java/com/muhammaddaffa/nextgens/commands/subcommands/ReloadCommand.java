@@ -10,6 +10,7 @@ import com.muhammaddaffa.nextgens.cache.WorldBoostCache;
 import com.muhammaddaffa.nextgens.events.managers.EventManager;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.generators.runnables.GeneratorTask;
+import com.muhammaddaffa.nextgens.generators.runnables.NotifyTask;
 import com.muhammaddaffa.nextgens.utils.Settings;
 import com.muhammaddaffa.nextgens.worth.WorthManager;
 
@@ -24,6 +25,7 @@ public class ReloadCommand {
                     // actually reload the config
                     Config.reload();
                     Settings.init();
+                    NotifyTask.start(generatorManager);
                     // remove all holograms
                     GeneratorTask.flush();
                     // load back the generator

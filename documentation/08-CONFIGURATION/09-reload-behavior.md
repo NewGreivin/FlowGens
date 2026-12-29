@@ -17,7 +17,7 @@ related_documents:
 
 Exact execution sequence in `ReloadCommand.java:24-44`:
 1. `Config.reload()` (reloads all registered MDLib `Config` instances).
-2. `Settings.init()` (refreshes static `config.yml` & `corrupt_gui.yml` fields).
+2. `Settings.init()` (refreshes static `config.yml` & `corrupt_gui.yml` fields) and `NotifyTask.start(generatorManager)` (restarts broken-generator reminder timer with the updated `corruption.notify.interval`).
 3. `GeneratorTask.flush()` (destroys holograms unless `HolographicDisplays` installed).
 4. `generatorManager.loadGenerators()` (synchronous clear & reload).
 5. `ExecutorManager.getProvider().async(generatorManager::refreshActiveGenerator)` (updates live `ActiveGenerator` definitions asynchronously).
@@ -32,5 +32,4 @@ Exact execution sequence in `ReloadCommand.java:24-44`:
 - Hologram provider selection (`holograms.type` — `HologramManager#load()` runs only in `onEnable()`).
 - Database backend/credentials (`mysql.*` — `DatabaseManager#connect()` runs only in `onEnable()`).
 - Hook registrations (`WildTools`, `DeluxeSellwands`, `SSB2`, `BentoBox`, `Bolt`, `LWC`, `Slimefun`).
-- `NotifyTask` interval timer (only started during `finishStartup()`).
 - `RefundManager` queue (preserved intentionally without clearing per `docs/refunds.md`).

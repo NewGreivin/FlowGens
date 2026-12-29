@@ -1,12 +1,12 @@
 package com.muhammaddaffa.nextgens.generators.listeners.helpers;
 
-import com.muhammaddaffa.mdlib.task.ExecutorManager;
 import com.muhammaddaffa.mdlib.utils.Common;
 import com.muhammaddaffa.mdlib.utils.Placeholder;
 import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
 import com.muhammaddaffa.nextgens.generators.Generator;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
+import com.muhammaddaffa.nextgens.generators.runnables.GeneratorTask;
 import com.muhammaddaffa.nextgens.utils.Utils;
 import com.muhammaddaffa.nextgens.utils.VisualAction;
 import org.bukkit.block.Block;
@@ -26,6 +26,7 @@ public class GeneratorFixHelper {
                 if (!GeneratorActionHelper.withdraw(player, generator.fixCost(),
                         () -> canRepair(player, manager, active, generator))) return;
                 active.setCorrupted(false);
+                GeneratorTask.destroy(active);
                 manager.saveActiveGenerator(active);
             } finally {
                 GeneratorActionHelper.release(active);
@@ -36,12 +37,10 @@ public class GeneratorFixHelper {
         VisualAction.send(player, NextGens.DEFAULT_CONFIG.getConfig(), "corrupt-fix-options", new Placeholder()
                 .add("{gen}", generator.displayName())
                 .add("{cost}", Common.digits(generator.fixCost())));
-        // play particle
-        ExecutorManager.getProvider().async(() -> {
-            if (NextGens.DEFAULT_CONFIG.getConfig().getBoolean("corrupt-fix-options.particles")) {
-                GeneratorParticle.successParticle(block, generator);
-            }
-        });
+        // play particle safely on owning region/main thread
+        if (NextGens.DEFAULT_CONFIG.getConfig().getBoolean("corrupt-fix-options.particles")) {
+            GeneratorParticle.successParticle(block, generator);
+        }
         // give cashback to the player
         Utils.performCashback(player, NextGens.getInstance().getUserManager(), generator.fixCost());
     }
@@ -75,6 +74,7 @@ public class GeneratorFixHelper {
                         () -> canRepairAll(player, generatorManager, corrupted, tiers))) return;
                 corrupted.forEach(active -> {
                     active.setCorrupted(false);
+                    GeneratorTask.destroy(active);
                     generatorManager.saveActiveGenerator(active);
                 });
                 NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.fix-all");

@@ -11,30 +11,49 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class DiscordExecute {
 
     private static final int MAX_DELIVERY_ATTEMPTS = 3;
     private static final int CONTENT_CHARACTER_LIMIT = 2_000;
     private static final int EMBED_DESCRIPTION_CHARACTER_LIMIT = 4_096;
+    private static final int MAX_QUEUED_CHUNKS = 256;
 
     private static final Queue<QueuedMessage> messageQueue = new ConcurrentLinkedQueue<>();
+    private static final AtomicInteger queuedCount = new AtomicInteger(0);
     private static final AtomicBoolean queueWorkerRunning = new AtomicBoolean(false);
+    private static volatile GensRunnable activeWorker;
 
     private DiscordExecute() {
     }
 
     public static void sendDiscordNotification(JavaPlugin plugin, String message) {
-        if (message == null || message.isBlank()) {
+        if (NextGens.STOPPING || plugin == null || message == null || message.isBlank()) {
+            return;
+        }
+
+        FileConfiguration config = NextGens.WEBHOOK_CONFIG.getConfig();
+        String webhookUrl = config.getString("webhook-event.url", "").trim();
+        if (webhookUrl.isEmpty()) {
+            // Webhook delivery is optional and disabled by default when URL is blank.
+            return;
+        }
+        if (!DiscordWebHook.isValidWebhookUrl(webhookUrl)) {
+            plugin.getLogger().warning("Invalid Discord webhook URL in webhook.yml; skipping notification.");
             return;
         }
 
         for (int start = 0; start < message.length(); start += CONTENT_CHARACTER_LIMIT) {
             int end = Math.min(start + CONTENT_CHARACTER_LIMIT, message.length());
-            messageQueue.add(new QueuedMessage(message.substring(start, end), 0));
+            if (!enqueue(new QueuedMessage(message.substring(start, end), 0))) {
+                plugin.getLogger().warning("Discord notification queue is full; dropping excess message chunk.");
+                break;
+            }
         }
 
         if (queueWorkerRunning.compareAndSet(false, true)) {
@@ -44,14 +63,22 @@ public final class DiscordExecute {
             ));
 
             try {
-                new GensRunnable() {
+                GensRunnable worker = new GensRunnable() {
                     @Override
                     public void run() {
+                        if (NextGens.STOPPING) {
+                            clearQueue();
+                            queueWorkerRunning.set(false);
+                            activeWorker = null;
+                            cancel();
+                            return;
+                        }
                         if (messageQueue.isEmpty()) {
                             queueWorkerRunning.set(false);
 
                             // A producer may have queued a message while the worker was stopping.
                             if (messageQueue.isEmpty() || !queueWorkerRunning.compareAndSet(false, true)) {
+                                activeWorker = null;
                                 cancel();
                             }
                             return;
@@ -59,16 +86,69 @@ public final class DiscordExecute {
 
                         sendQueuedMessages(plugin);
                     }
-                }.runTaskTimerAsynchronously(plugin, 1L, interval);
+                };
+                activeWorker = worker;
+                worker.runTaskTimerAsynchronously(plugin, 1L, interval);
             } catch (RuntimeException exception) {
+                activeWorker = null;
                 queueWorkerRunning.set(false);
                 throw exception;
             }
         }
     }
 
+    public static void shutdown() {
+        GensRunnable worker = activeWorker;
+        activeWorker = null;
+        if (worker != null) {
+            try {
+                worker.cancel();
+            } catch (RuntimeException ignored) {
+            }
+        }
+        clearQueue();
+        queueWorkerRunning.set(false);
+    }
+
+    private static boolean enqueue(QueuedMessage item) {
+        while (true) {
+            int current = queuedCount.get();
+            if (current >= MAX_QUEUED_CHUNKS) {
+                return false;
+            }
+            if (queuedCount.compareAndSet(current, current + 1)) {
+                messageQueue.add(item);
+                return true;
+            }
+        }
+    }
+
+    private static QueuedMessage pollQueue() {
+        QueuedMessage msg = messageQueue.poll();
+        if (msg != null) {
+            queuedCount.updateAndGet(v -> Math.max(0, v - 1));
+        }
+        return msg;
+    }
+
+    private static void clearQueue() {
+        messageQueue.clear();
+        queuedCount.set(0);
+    }
+
     private static void sendQueuedMessages(JavaPlugin plugin) {
         FileConfiguration config = NextGens.WEBHOOK_CONFIG.getConfig();
+        String webhookUrl = config.getString("webhook-event.url", "").trim();
+        if (webhookUrl.isEmpty()) {
+            clearQueue();
+            return;
+        }
+        if (!DiscordWebHook.isValidWebhookUrl(webhookUrl)) {
+            clearQueue();
+            plugin.getLogger().warning("Invalid Discord webhook URL in webhook.yml; discarding queued notifications.");
+            return;
+        }
+
         boolean embedEnabled = config.getBoolean("webhook-event.embed.enabled");
         int characterLimit = embedEnabled ? EMBED_DESCRIPTION_CHARACTER_LIMIT : CONTENT_CHARACTER_LIMIT;
         int batchLimit = Math.max(1, config.getInt(
@@ -90,18 +170,15 @@ public final class DiscordExecute {
                 break;
             }
 
-            messageQueue.poll();
-            queuedMessages.add(queuedMessage);
-            characterCount += separatorLength + queuedMessage.content().length();
+            QueuedMessage polled = pollQueue();
+            if (polled == null) {
+                break;
+            }
+            queuedMessages.add(polled);
+            characterCount += separatorLength + polled.content().length();
         }
 
         if (queuedMessages.isEmpty()) {
-            return;
-        }
-
-        String webhookUrl = config.getString("webhook-event.url", "");
-        if (webhookUrl.isBlank()) {
-            requeueOrDiscard(plugin, queuedMessages, "webhook URL is not configured");
             return;
         }
 
@@ -125,11 +202,16 @@ public final class DiscordExecute {
     }
 
     private static void requeueOrDiscard(JavaPlugin plugin, List<QueuedMessage> messages, String reason) {
+        if (NextGens.STOPPING) {
+            return;
+        }
         int discarded = 0;
 
         for (QueuedMessage message : messages) {
             if (message.attempts() + 1 < MAX_DELIVERY_ATTEMPTS) {
-                messageQueue.add(new QueuedMessage(message.content(), message.attempts() + 1));
+                if (!enqueue(new QueuedMessage(message.content(), message.attempts() + 1))) {
+                    discarded++;
+                }
             } else {
                 discarded++;
             }
@@ -143,8 +225,11 @@ public final class DiscordExecute {
     }
 
     public static Color color(String color) {
+        if (color == null || color.isBlank()) {
+            return Color.WHITE;
+        }
         try {
-            Field field = Color.class.getField(color.toUpperCase());
+            Field field = Color.class.getField(color.trim().toUpperCase(Locale.ROOT));
             return (Color) field.get(null);
         } catch (Exception e) {
             Logger.warning("Invalid color, reverting to WHITE");

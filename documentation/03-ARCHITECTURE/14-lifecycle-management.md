@@ -56,13 +56,14 @@ sequenceDiagram
 
 ## Shutdown Sequence (`NextGens#onDisable()`)
 
-1. Set `STOPPING = true` (blocks breaks, pickups, upgrades, repairs, chunk loads, refund deliveries).
-2. `refundManager.stop()` (stops timer, clears `scheduled` and `nextReminder`).
-3. `ExecutorManager.shutdown()` (cancels scheduled tasks & stops update checker — see `CHANGELOG.md` 1.3.7).
-4. `GeneratorTask.flush()` (destroys holograms unless `HolographicDisplays` plugin is installed — bug!).
-5. `save()`: calls `refundManager.saveAll()` and `eventManager.save()` (`data.yml`).
-6. `dbm.close()` (sets `closing = true`, runs `flushGeneratorWrites()`, logs severe error if unsaved writes remain, closes HikariCP pool).
-7. `MDLib.shutdown()` (runs last in `finally` so persistence errors can still log!).
+1. Set `STOPPING = true` (blocks breaks, pickups, upgrades, repairs, chunk loads, refund deliveries, Discord enqueues).
+2. `DiscordExecute.shutdown()` (cancels active webhook worker and clears bounded queue).
+3. `refundManager.stop()` (stops timer, clears `scheduled` and `nextReminder`).
+4. `ExecutorManager.shutdown()` (cancels scheduled tasks).
+5. `GeneratorTask.flush()` (destroys holograms).
+6. `save()`: calls `refundManager.saveAll()`, `eventManager.save()` (`data.yml`), and `sellManager.flushDirtyUsersNow()` (persists dirty generator-autosell `User` stats).
+7. `dbm.close()` (sets `closing = true`, runs `flushGeneratorWrites()`, logs severe error if unsaved writes remain, closes HikariCP pool).
+8. `MDLib.shutdown()` (runs last in `finally` so persistence errors can still log!).
 
-> [!WARNING]
-> **Shutdown Omissions**: `onDisable()` does **not** call `userRepository.saveUsers(...)` (relying on immediate per-command/per-sell saves; `PlayerSettingsInventory` toggles and `GeneratorTask` autosell stats can be lost!) and does **not** drain `DiscordExecute.messageQueue`.
+> [!NOTE]
+> **Shutdown Persistence (`1.3.7`)**: `PlayerSettingsInventory` toggles save immediately on click, `SellManager` flushes dirty generator-autosell user stats inside `save()`, and `DiscordExecute.shutdown()` stops the webhook worker cleanly before `ExecutorManager.shutdown()`.

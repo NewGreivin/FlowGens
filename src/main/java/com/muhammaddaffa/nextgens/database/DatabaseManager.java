@@ -41,7 +41,8 @@ public class DatabaseManager {
     public void connect() {
         // get all variables we want
         FileConfiguration config = NextGens.DEFAULT_CONFIG.getConfig();
-        String path = "plugins/NextGens/generators.db";
+        File dataFolder = NextGens.getInstance().getDataFolder();
+        File sqliteFile = new File(dataFolder, "generators.db");
         // create the hikari config
         HikariConfig hikari = new HikariConfig();
         hikari.setConnectionTestQuery("SELECT 1");
@@ -63,7 +64,10 @@ public class DatabaseManager {
             boolean useSSL = config.getBoolean("mysql.useSSL");
             Logger.info("Trying to connect to the MySQL database...");
 
-            hikari.setDriverClassName("com.mysql.jdbc.Driver");
+            String driverClassName = resolveMysqlDriverClassName();
+            if (driverClassName != null) {
+                hikari.setDriverClassName(driverClassName);
+            }
             hikari.setJdbcUrl(String.format("jdbc:mysql://%s:%d/%s?useSSL=%b",
                     host, port, database, useSSL));
             hikari.setUsername(user);
@@ -78,15 +82,17 @@ public class DatabaseManager {
             this.mysql = false;
             hikari.setConnectionTestQuery("SELECT 1");
             hikari.setDriverClassName("org.sqlite.JDBC");
-            hikari.setJdbcUrl("jdbc:sqlite:" + path);
+            hikari.setJdbcUrl("jdbc:sqlite:" + sqliteFile.getAbsolutePath());
             hikari.setMaximumPoolSize(10);
 
             Logger.info("Trying to connect to the SQLite database...");
-            // create the file if it's not exist
+            // create the file inside NextGens' plugin data folder if it does not exist
             try {
-                File file = new File(path);
-                if (!file.exists()) {
-                    file.createNewFile();
+                if (!dataFolder.exists() && !dataFolder.mkdirs()) {
+                    Logger.warning("Could not create plugin data directory: " + dataFolder.getAbsolutePath());
+                }
+                if (!sqliteFile.exists()) {
+                    sqliteFile.createNewFile();
                 }
                 this.dataSource = new HikariDataSource(hikari);
                 Logger.info("Successfully established connection with SQLite database!");
@@ -98,14 +104,38 @@ public class DatabaseManager {
         }
     }
 
+    static String resolveMysqlDriverClassName() {
+        for (String candidate : List.of(
+                "com.mysql.cj.jdbc.Driver",
+                "com.mysql.jdbc.Driver",
+                "org.mariadb.jdbc.Driver"
+        )) {
+            try {
+                Class.forName(candidate, false, DatabaseManager.class.getClassLoader());
+                return candidate;
+            } catch (ClassNotFoundException ignored) {
+            }
+        }
+        return null;
+    }
+
     public void createGeneratorTable() {
-        this.executeUpdate("CREATE TABLE IF NOT EXISTS " + GENERATOR_TABLE + " (" +
+        String createGeneratorTableSql = this.mysql
+                ? "CREATE TABLE IF NOT EXISTS " + GENERATOR_TABLE + " (" +
+                "owner VARCHAR(255), " +
+                "location VARCHAR(255) UNIQUE, " +
+                "generator_id VARCHAR(128), " +
+                "timer DECIMAL(18,2), " +
+                "is_corrupted INT" +
+                ");"
+                : "CREATE TABLE IF NOT EXISTS " + GENERATOR_TABLE + " (" +
                 "owner VARCHAR(255), " +
                 "location TEXT UNIQUE, " +
                 "generator_id TEXT, " +
                 "timer DECIMAL(18,2), " +
                 "is_corrupted INT" +
-                ");");
+                ");";
+        this.executeUpdate(createGeneratorTableSql);
         // Index owner for fast O(log N + k) lookups during global pickups and island cleanups.
         if (this.mysql) {
             this.executeUpdate("CREATE INDEX idx_nextgens_generator_owner ON " + GENERATOR_TABLE + " (owner);", ex -> {});
@@ -280,6 +310,32 @@ public class DatabaseManager {
                 }
             }
             return deleted;
+        }
+    }
+
+    public void repairOwnedGenerators(String ownerUuid) throws SQLException {
+        if (ownerUuid == null || ownerUuid.isBlank()) {
+            return;
+        }
+        synchronized (this.generatorWriteLock) {
+            this.flushGeneratorWritesLocked();
+            String updateSql = "UPDATE " + GENERATOR_TABLE + " SET is_corrupted = 0 WHERE owner = ? AND is_corrupted != 0";
+            try (Connection connection = this.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(updateSql)) {
+                statement.setString(1, ownerUuid);
+                statement.executeUpdate();
+            }
+        }
+    }
+
+    public void repairAllCorruptedGenerators() throws SQLException {
+        synchronized (this.generatorWriteLock) {
+            this.flushGeneratorWritesLocked();
+            String updateSql = "UPDATE " + GENERATOR_TABLE + " SET is_corrupted = 0 WHERE is_corrupted != 0";
+            try (Connection connection = this.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(updateSql)) {
+                statement.executeUpdate();
+            }
         }
     }
 

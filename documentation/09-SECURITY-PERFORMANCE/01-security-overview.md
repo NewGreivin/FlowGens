@@ -26,9 +26,9 @@ This section documents **read-only static audit findings** across security, perm
 
 | Severity | Count | Primary Categories |
 |---|---|---|
-| **CRITICAL** | 4 | Infinite recursion/inverted chance (`EventManager`), multiplier cliff (`SellDataCalculator`), `GeneratorTask` multi-thread/lag-dupe, `CorruptionTask` race/ignored flag |
-| **HIGH** | 8 | Slimefun typo, `/repairgens` disabled by default, corrupted break ghost generator, skyblock global wipe, `UpgradeGensInventory` delay-0 task leak, uncapped cashback exploit, PAPI null-player NPE + earnings bug, unsaved settings toggles |
-| **MEDIUM** | 5 | `RepairCommand` async/unsaved, `DiscordWebHook` SSRF/escaping/mentions, `ViewInventory` bypasses, `User` linear lookups / blocking `TrustCommand`, MySQL DDL *(`PlayableSound`, `AutosellManager`, `SellwandManager`, `GeneratorPreventionListener`, `GeneratorUpgradeListener`, `SellManager`, `DeluxeSellwands`, and `delayMap` fixed in `1.3.7`)* |
-| **LOW** | 9+ | Minor config typos, dead fields/imports, unused `database.immediate-saving`, deprecated `new URL(String)`, double formatting limits |
+| **CRITICAL** | 0 *(4 fixed in `1.3.7`)* | Infinite recursion/inverted chance (`EventManager`), multiplier cliff (`SellDataCalculator`), `GeneratorTask` multi-thread/lag-dupe, `CorruptionTask` race/ignored flag |
+| **HIGH** | 0 *(8 fixed in `1.3.7`)* | Slimefun typo, `/repairgens` disabled by default, corrupted break ghost generator, skyblock global wipe, `UpgradeGensInventory` delay-0 task leak, uncapped cashback exploit, PAPI null-player NPE + earnings bug, unsaved settings toggles |
+| **MEDIUM** | 0 *(17 fixed in `1.3.7`)* | `RSK-013`–`RSK-029` all resolved in `1.3.7` (`RepairCommand`, `DiscordWebHook`/`DiscordExecute`, `DatabaseManager` MySQL DDL/driver, `TrustCommand`/`UserManager` `O(1)` name cache + async lookup, `ViewInventory`, Folia/main-thread particles & `NotifyTask`, sellwands, prevention/upgrade listeners, `SellManager` rollback + dirty-user batching, price hooks) |
+| **LOW** | 9+ (`RSK-030`) | Minor config/help-text drift, dead fields/imports, unused `database.immediate-saving`, positional `ResultSet` reads in `UserRepository`, `FormatBalance` tier ceiling |
 
 *(Detailed risk register in [`10-known-security-risks.md`](10-known-security-risks.md) and [`../14-TECHNICAL-REFERENCE/08-risk-register.md`](../14-TECHNICAL-REFERENCE/08-risk-register.md).)*

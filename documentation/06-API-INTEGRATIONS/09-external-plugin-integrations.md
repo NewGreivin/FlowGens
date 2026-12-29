@@ -45,6 +45,6 @@ related_documents:
 - `GeneratorSlimefunPreventionListener` cancels `ExplosiveToolBreakBlocksEvent` when `Slimefun` is enabled (`NextGens.java:267`; `"Slimfun"` typo fixed in `1.3.7`).
 
 ## Discord Webhooks (`discord/`)
-- Async batched worker (`DiscordExecute`) using `HttpsURLConnection` (`DiscordWebHook`, 10s connect/read timeouts, max 3 retries, `2,000` char split, `4,096` embed limit).
+- Async batched worker (`DiscordExecute`) using `HttpsURLConnection` (`DiscordWebHook`, 10s connect/read timeouts, max 3 retries, `2,000` char split, `4,096` embed limit, bounded `256`-chunk queue).
 - Placeholders: `{event-name}`, `{duration}`, `{next-duration}`.
-- **Issues**: Blank default URL retries 3× with warnings; no shutdown drain; SSRF/non-HTTPS `ClassCastException`; incomplete JSON escaping (`\t`, `\b`, `\f`, control chars); no `allowed_mentions`; deprecated `new URL(String)`.
+- **Hardening (`1.3.7`)**: Silent early exit when `webhook-event.url` is blank; strict `https://` official Discord domain + `/api/webhooks/` validation (`URI#toURL`, redirects disabled); full RFC 8259 JSON escaping (`\t`, `\b`, `\f`, control chars `U+0000`–`U+001F`); `"allowed_mentions":{"parse":[]}`; clean stop via `DiscordExecute.shutdown()` in `NextGens#onDisable()`.

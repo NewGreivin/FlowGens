@@ -12,6 +12,7 @@ import com.muhammaddaffa.nextgens.commands.*;
 import com.muhammaddaffa.nextgens.database.ChunkCoord;
 import com.muhammaddaffa.nextgens.database.DatabaseManager;
 import com.muhammaddaffa.nextgens.database.listeners.GeneratorLoadChunkListener;
+import com.muhammaddaffa.nextgens.discord.DiscordExecute;
 import com.muhammaddaffa.nextgens.events.managers.EventManager;
 import com.muhammaddaffa.nextgens.generators.listeners.*;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
@@ -183,6 +184,7 @@ public final class NextGens extends JavaPlugin {
     public void onDisable() {
         STOPPING = true;
         try {
+            DiscordExecute.shutdown();
             this.refundManager.stop();
             ExecutorManager.shutdown();
             try {

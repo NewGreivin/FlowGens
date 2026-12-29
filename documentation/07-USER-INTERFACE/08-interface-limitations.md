@@ -20,8 +20,8 @@ related_documents:
 1. **`UpgradeInventory`**: Calls `PlaceholderAPI.setPlaceholders(null, ...)` with `null` player (player placeholders fail); ignores `enchantments`/`flags` YAML keys on display items; confirm button still triggers upgrade error on maxed generators; doesn't visually preview failing `upgrade-requirements`.
 2. **`FixInventory`**: Ignores `enchantments`/`flags` YAML keys on display items; no `PlaceholderAPI` parsing; `{remaining}` shows negative value.
 3. **`UpgradeGensInventory`**: Silent left-click gives zero feedback; delay-0 `UpgradeTask` race can leak repeating task; changing page during bulk upgrade causes progress item to overwrite wrong slots; `totalSpent == 0` suppresses completion message.
-4. **`ViewInventory`**: `title.replace("{player}", user.getName())` NPEs on null name; reads `generator-break-options` from `view_gui.yml` instead of `config.yml`; accepts any click type despite `"Left-Click"` lore; lets players pick up corrupted gens regardless of `broken-pickup`.
+4. **`ViewInventory`**: Accepts any click type despite `"Left-Click"` lore *(null name/world guards, `broken-pickup` & `NextGens.STOPPING` enforcement, `config.yml` `generator-break-options`, and Folia-safe block clearing fixed in `1.3.7`)*.
 5. **`ShopInventory` / `ViewInventory`**: Any `DUMMY` or nav item carrying `commands:` runs as console on click.
-6. **`PlayerSettingsInventory`**: Toggles are not persisted to database on click.
+6. ~~**`PlayerSettingsInventory`**: Toggles are not persisted to database on click.~~ *(Fixed in `1.3.7`.)*
 7. **No Dialog/Anvil/Chat Search**: No search bar, sorting, or bulk quantity selector in any GUI.
 8. **No Built-in MiniMessage**: Uses legacy `&` and `#RRGGBB` format via MDLib (`UNVERIFIED` whether MDLib supports MiniMessage).

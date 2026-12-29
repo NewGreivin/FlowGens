@@ -33,6 +33,12 @@
 [+] Replaced GeneratorDupeFixListener.delayMap with ConcurrentHashMap and evicted expired/disconnected entries on break and PlayerQuitEvent (RSK-024).
 [+] Hardened SellManager: added SellCommandUseEvent dispatch, pre-deposit stack zeroing, post-credit exception check, non-overwriting slot rollback, thread-safe User stats, and coalesced 5s batch persistence + shutdown flush for generator autosales (RSK-025).
 [+] Fixed nullable Double unboxing NPE in DeluxeSellwands and WildTools price provider hooks (RSK-027).
+[+] Fixed /gens repair <player|all> to repair both loaded and unloaded corrupted generators safely, destroy corrupted holograms, persist repaired state to SQL, and support the global "all" target (RSK-018).
+[+] Hardened DiscordWebHook and DiscordExecute: skipped notifications silently when webhook-event.url is blank, enforced HTTPS Discord domains without redirects (URI#toURL), escaped full RFC 8259 control characters, added allowed_mentions={"parse":[]}, bounded the queue, and stopped cleanly on shutdown (RSK-022).
+[+] Hardened DatabaseManager: kept SQLite generators.db inside NextGens#getDataFolder() (creating parent folders if needed), auto-detected modern MySQL/MariaDB JDBC drivers (com.mysql.cj.jdbc.Driver fallback), and used VARCHAR(255) UNIQUE on MySQL to satisfy strict key-length rules (RSK-023).
+[+] Eliminated main-thread lag and NPEs in /gens trust and User lookups: added O(1) UUID<->name caching in UserManager/User, moved uncached OfflinePlayer(String) lookups off the main thread with syntax validation and per-player spam protection, fixed null-name handling in User#getMemberNames/isMember/removeMember, and added messages.invalid-target to config.yml (RSK-026).
+[+] Fixed ViewInventory pickup handling: enforced NextGens.STOPPING and broken-pickup (sending messages.pickup-broken), read generator-break-options from main config.yml instead of view_gui.yml, guarded nullable user/world names, and cleared blocks via GeneratorManager#clearGeneratorBlock for Folia/lazy-chunk safety (RSK-028).
+[+] Dispatched generator particles and corruption reminder sounds on their owning main/region/entity threads (GeneratorParticle with cached BlockData, GeneratorPlaceListener, GeneratorBreakListener, GeneratorFixHelper, GeneratorUpdateHelper, and NotifyTask with Folia EntityScheduler + reload support) (RSK-029).
 
 ## 1.3.6 — Released
 

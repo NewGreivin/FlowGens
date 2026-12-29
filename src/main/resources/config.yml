@@ -428,6 +428,7 @@ messages:
   cashback: '&6[NextGens] &aYou have received ${amount} in {percentage}% cashback from your last transaction.'
   corrupt-gens: '&6[NextGens] &aYou have executed the corruption event!'
   invalid-user: '&6[NextGens] &cThere is no user with that name!'
+  invalid-target: '&6[NextGens] &cThat player has never joined the server!'
   remove-all: '&6[NextGens] &aYou have removed all &e{player} &agenerators!'
   fix-all: '&6[NextGens] &aYou have repaired all corrupted generators!'
   fix-empty: '&6[NextGens] &cYou don''t have a corrupted generators!'

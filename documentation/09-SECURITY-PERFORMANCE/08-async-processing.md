@@ -25,16 +25,13 @@ All confirmed unsafe off-thread / cross-region Bukkit API calls discovered in `s
 
 | File & Line | Call Made Off Main/Region Thread | Context | Risk |
 |---|---|---|---|
-| `GeneratorTask.java:78,109-122` | `world.isChunkLoaded()`, `CorruptedHologram#spawn()`/`destroy()`, `Bukkit.getPlayer(UUID)` | `asyncTimer(20, 5)` | Paper/Folia async access exception; third-party hologram plugin crashes; `HashMap` CME. |
-| `NotifyTask.java:72` | `player.playSound(player.getLocation(), ...)` | `asyncTimer` | Unsafe async entity/sound call. |
-| `GeneratorPlaceListener.java:157-161` | `GeneratorParticle.successParticle()` (`spawnParticle`, `createBlockData`) | `ExecutorManager#async()` | Unsafe async world/particle mutation. |
-| `GeneratorBreakListener.java:184` | `block.getWorld().spawnParticle(...)` | `ExecutorManager#async()` | Unsafe async world/particle mutation. |
-| `GeneratorFixHelper.java:40-44` | `GeneratorParticle.successParticle()` | `ExecutorManager#async()` | Unsafe async world/particle mutation. |
-| `GeneratorUpdateHelper.java:80-84` | `GeneratorParticle.successParticle()` | `ExecutorManager#async()` | Unsafe async world/particle mutation. |
-| `RepairCommand.java:20-27` | `active.setCorrupted(false)` + `sendMessage` | `ExecutorManager#async()` | Race with `CorruptionTask` / `GeneratorFixHelper` / `PickupCommand`; unsaved! |
-| `GeneratorManager.java:611` | `active.getLocation().getBlock().getType()` | Called from `async(refreshActiveGenerator)` | Unsafe async block read! |
+| `GeneratorTask.java` | `world.isChunkLoaded()`, `CorruptedHologram#spawn()`/`destroy()`, `Bukkit.getPlayer(UUID)` | Main thread (Spigot/Paper) or `region` (Folia) | Fixed in `1.3.7`. |
+| `NotifyTask.java` | `player.playSound(player.getLocation(), ...)` | `asyncTimer` → `sync` (+ Folia `EntityScheduler`) | Fixed in `1.3.7`. |
+| `GeneratorPlaceListener.java`, `GeneratorBreakListener.java`, `GeneratorFixHelper.java`, `GeneratorUpdateHelper.java` | `GeneratorParticle.successParticle()` / `breakParticle()` (`spawnParticle`, cached `BlockData`) | Owning main thread or Folia `region` | Fixed in `1.3.7`. |
+| `RepairCommand.java` | `GeneratorManager#repairOwnerGeneratorsAsync` / `repairAllGeneratorsAsync` | Synchronized memory + async SQL + `sync` message callback | Fixed in `1.3.7`. |
+| `GeneratorManager.java:611` | `active.getLocation().getBlock().getType()` | Called from `async(refreshActiveGenerator)` only if `active.getGenerator() == null` | Rare fallback path; unsafe async block read if triggered. |
 | `AutosellManager.java` | `player.getInventory()`, `VaultEconomy.deposit()` | Global `syncTimer` + Folia `EntityScheduler` | Fixed in `1.3.7` (dispatched onto owning `EntityScheduler` on Folia). |
-| `UpgradeGensInventory.java:171-249` | `upgradeGenerator()`, `gui.setItem()`, `VaultEconomy` | Global `syncTimer` | **Folia unsafe** (not dispatched to region/entity scheduler). |
-| `ViewInventory.java:92` | `block.setType(Material.AIR)` | GUI click thread | **Folia unsafe** if chunk owned by different region. *(`PickupCommand`, `SSB2Listener`, and `BentoListener` now dispatch region-safely or defer to lazy chunk cleanup since `1.3.7`.)* |
-| `EventManager.java:165-210` | `eventList`, `activeEvent`, `waitTime`, `WEBHOOK_CONFIG` | `asyncTimer(20, 2)` | Unsynchronized shared mutable state + config reads. |
-| `DiscordExecute.java:71` | `NextGens.WEBHOOK_CONFIG.getConfig()` | `asyncTimer` | Unsynchronized YAML config read during reload. |
+| `UpgradeGensInventory.java` | `upgradeGenerator()`, `gui.setItem()`, `VaultEconomy` | Global `syncTimer` | Task leak fixed in `1.3.7`; still global `syncTimer` on Folia. |
+| `ViewInventory.java` | `GeneratorManager#clearGeneratorBlock` | Owning main thread / Folia `region` / lazy chunk cleanup | Fixed in `1.3.7`. |
+| `EventManager.java` | `eventList`, `activeEvent`, `waitTime` | `CopyOnWriteArrayList` + `volatile` state | Fixed in `1.3.7`. |
+| `DiscordExecute.java` | `NextGens.WEBHOOK_CONFIG.getConfig()` | `asyncTimer` (stopped via `DiscordExecute.shutdown()`) | Low risk during `/gens reload`. |

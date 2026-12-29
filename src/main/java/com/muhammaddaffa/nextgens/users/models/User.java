@@ -1,7 +1,8 @@
 package com.muhammaddaffa.nextgens.users.models;
 
+import com.muhammaddaffa.nextgens.NextGens;
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,6 +12,8 @@ import java.util.stream.Collectors;
 public class User {
 
     private final UUID uuid;
+    private volatile String cachedName;
+    private volatile boolean nameResolved;
     private int bonus;
     // multiplier system
     private double multiplier;
@@ -52,8 +55,53 @@ public class User {
         return uuid;
     }
 
+    public void setCachedName(String name) {
+        if (name != null && !name.isBlank()) {
+            this.cachedName = name;
+            this.nameResolved = true;
+        }
+    }
+
+    public String getCachedName() {
+        return this.cachedName;
+    }
+
     public String getName() {
-        return Bukkit.getOfflinePlayer(this.uuid).getName();
+        if (Bukkit.getServer() != null) {
+            Player online = Bukkit.getPlayer(this.uuid);
+            if (online != null) {
+                String onlineName = online.getName();
+                this.cachedName = onlineName;
+                this.nameResolved = true;
+                return onlineName;
+            }
+        }
+        String cached = this.cachedName;
+        if (cached != null || this.nameResolved || Bukkit.getServer() == null) {
+            return cached;
+        }
+        String offlineName = Bukkit.getOfflinePlayer(this.uuid).getName();
+        this.cachedName = offlineName;
+        this.nameResolved = true;
+        return offlineName;
+    }
+
+    public static String resolvePlayerName(UUID id) {
+        if (id == null) {
+            return null;
+        }
+        NextGens plugin = NextGens.getInstance();
+        if (plugin != null && plugin.getUserManager() != null) {
+            return plugin.getUserManager().getKnownName(id);
+        }
+        if (Bukkit.getServer() == null) {
+            return null;
+        }
+        Player online = Bukkit.getPlayer(id);
+        if (online != null) {
+            return online.getName();
+        }
+        return Bukkit.getOfflinePlayer(id).getName();
     }
 
     public int getBonus() {
@@ -209,10 +257,14 @@ public class User {
     }
 
     public List<String> getMemberNames() {
-        return this.memberSet.stream()
-                .map(Bukkit::getOfflinePlayer)
-                .map(OfflinePlayer::getName)
-                .collect(Collectors.toList());
+        List<String> names = new ArrayList<>(this.memberSet.size());
+        for (UUID id : this.memberSet) {
+            String name = resolvePlayerName(id);
+            if (name != null && !name.isBlank()) {
+                names.add(name);
+            }
+        }
+        return names;
     }
 
     public boolean isMember(UUID uuid) {
@@ -221,8 +273,11 @@ public class User {
     }
 
     public boolean isMember(String playerName) {
+        if (playerName == null || playerName.isBlank()) {
+            return false;
+        }
         for (String member : getMemberNames()) {
-            if (member.equalsIgnoreCase(playerName)) {
+            if (member != null && member.equalsIgnoreCase(playerName)) {
                 return true;
             }
         }
@@ -230,22 +285,35 @@ public class User {
     }
 
     public void addMember(UUID uuid) {
-        this.memberSet.add(uuid);
+        if (uuid != null) {
+            this.memberSet.add(uuid);
+        }
     }
 
     public void removeMember(UUID uuid) {
-        this.memberSet.remove(uuid);
+        if (uuid != null) {
+            this.memberSet.remove(uuid);
+        }
     }
 
-    public void removeMember(String playerName) {
-        for (UUID id : memberSet) {
-            String name = Bukkit.getOfflinePlayer(id).getName();
-            if (name != null) {
-                if (name.equalsIgnoreCase(playerName)) {
-                    memberSet.remove(id);
+    public UUID removeMemberAndGetId(String playerName) {
+        if (playerName == null || playerName.isBlank()) {
+            return null;
+        }
+        UUID removed = null;
+        for (UUID id : List.copyOf(this.memberSet)) {
+            String name = resolvePlayerName(id);
+            if (name != null && name.equalsIgnoreCase(playerName)) {
+                if (this.memberSet.remove(id) && removed == null) {
+                    removed = id;
                 }
             }
         }
+        return removed;
+    }
+
+    public void removeMember(String playerName) {
+        removeMemberAndGetId(playerName);
     }
 
     public void clearMember() {
@@ -274,6 +342,7 @@ public class User {
     public List<String> getInvitationNames() {
         return this.getValidInvitation().stream()
                 .map(User::getName)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 

@@ -442,6 +442,94 @@ public class GeneratorManager {
         return true;
     }
 
+    public void repairOwnerGeneratorsAsync(UUID owner, @Nullable Runnable onComplete) {
+        if (owner == null || NextGens.STOPPING) {
+            return;
+        }
+        boolean hasUnloaded;
+        synchronized (this) {
+            List<ActiveGenerator> loaded = this.getActiveGenerator(owner);
+            for (ActiveGenerator active : loaded) {
+                if (active != null && active.isCorrupted()) {
+                    active.setCorrupted(false);
+                    GeneratorTask.destroy(active);
+                    this.saveActiveGenerator(active);
+                }
+            }
+            hasUnloaded = loaded.size() < this.getGeneratorCount(owner);
+        }
+        if (!hasUnloaded) {
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
+        ExecutorManager.getProvider().async(() -> {
+            try {
+                this.dbm.repairOwnedGenerators(owner.toString());
+                synchronized (this) {
+                    for (ActiveGenerator active : this.getActiveGenerator(owner)) {
+                        if (active != null && active.isCorrupted()) {
+                            active.setCorrupted(false);
+                            GeneratorTask.destroy(active);
+                            this.saveActiveGenerator(active);
+                        }
+                    }
+                }
+            } catch (SQLException | RuntimeException ex) {
+                Logger.severe("Failed to repair unloaded generators for owner " + owner + ": " + ex.getMessage());
+                ex.printStackTrace();
+            } finally {
+                if (onComplete != null && !NextGens.STOPPING) {
+                    ExecutorManager.getProvider().sync(onComplete);
+                }
+            }
+        });
+    }
+
+    public void repairAllGeneratorsAsync(@Nullable Runnable onComplete) {
+        if (NextGens.STOPPING) {
+            return;
+        }
+        synchronized (this) {
+            for (ActiveGenerator active : this.activeGenerators.values()) {
+                if (active != null && active.isCorrupted()) {
+                    active.setCorrupted(false);
+                    GeneratorTask.destroy(active);
+                    this.saveActiveGenerator(active);
+                }
+            }
+        }
+        ExecutorManager.getProvider().async(() -> {
+            try {
+                this.dbm.repairAllCorruptedGenerators();
+                synchronized (this) {
+                    for (ActiveGenerator active : this.activeGenerators.values()) {
+                        if (active != null && active.isCorrupted()) {
+                            active.setCorrupted(false);
+                            GeneratorTask.destroy(active);
+                            this.saveActiveGenerator(active);
+                        }
+                    }
+                }
+            } catch (SQLException | RuntimeException ex) {
+                Logger.severe("Failed to repair unloaded corrupted generators globally: " + ex.getMessage());
+                ex.printStackTrace();
+            } finally {
+                if (onComplete != null && !NextGens.STOPPING) {
+                    ExecutorManager.getProvider().sync(onComplete);
+                }
+            }
+        });
+    }
+
+    public void clearGeneratorBlock(@Nullable Location loc) {
+        if (loc == null || loc.getWorld() == null) {
+            return;
+        }
+        this.clearBlockSafely(loc, LocationUtils.serialize(loc));
+    }
+
     private void clearBlockSafely(Location loc, String serialized) {
         World world = loc.getWorld();
         if (world == null) return;

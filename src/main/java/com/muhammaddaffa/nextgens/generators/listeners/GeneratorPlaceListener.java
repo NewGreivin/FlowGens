@@ -154,11 +154,9 @@ public record GeneratorPlaceListener(
                 .add("{current}", this.generatorManager.getGeneratorCount(player))
                 .add("{max}", this.userManager.getMaxSlot(player)));
 
-        ExecutorManager.getProvider().async(() -> {
-            if (config.getBoolean("generator-place-options.particles")) {
-                GeneratorParticle.successParticle(block, generator);
-            }
-        });
+        if (config.getBoolean("generator-place-options.particles")) {
+            GeneratorParticle.successParticle(block, generator);
+        }
     }
 
 }
