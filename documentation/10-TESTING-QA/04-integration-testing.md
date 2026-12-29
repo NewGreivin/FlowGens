@@ -25,5 +25,5 @@ related_documents:
 | **Skyblock** | Multi-island / multi-world players on SSB2 & BentoBox — verify island leave/disband behavior, `island-pickup: false` vs `true`, offline owner refunds. |
 | **Container Protections** | Sellwand against LWC, Bolt, SSB2, BentoBox, and multi-page AdvancedChests (`advancedchests-member-sell: false/true`). |
 | **ShopGUIPlus / WildTools / DeluxeSellwands** | Stack-size pricing accuracy, `null` worth handling in DeluxeSellwands (check NPE!). |
-| **Slimefun** | Verify explosive pickaxe against placed generators (currently fails due to `"Slimfun"` typo). |
+| **Slimefun** | Verify explosive pickaxe against placed generators (`"Slimfun"` typo fixed in `1.3.7`; live test still required). |
 | **Discord Webhooks** | Plain & embed payloads, blank URL behavior, HTTP 429/500 retry, shutdown with queued events. |

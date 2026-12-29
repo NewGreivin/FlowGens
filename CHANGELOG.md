@@ -11,6 +11,9 @@
 [+] Fixed SellDataCalculator to apply totalMultiplier directly with BigDecimal precision (finalAmount = baseAmount * totalMultiplier, supporting multipliers < 1.0 without +1 or artificial 1.0 floor, defaulting to 1.0x only when no multiplier provider is active) and reused it in PlaceholderAPI multipliers.
 [+] Hardened GeneratorTask for high generator counts and concurrency (ConcurrentHashMap holograms, O(1) per-tick player/chunk caching, main-thread execution on Spigot/Paper with region dispatch on Folia, dispatch claim to prevent lag-induced duplicate drops, clamped minimum interval, null-safe command-only autosell).
 [+] Fixed CorruptionTask broadcast race condition, per-generator corrupted.enabled enforcement, 0..100 chance roll, O(1) blacklist lookup, and batched sync dispatch.
+[+] Fixed Slimefun hook typo ("Slimfun" -> "Slimefun") so GeneratorSlimefunPreventionListener is registered when Slimefun is enabled.
+[+] Enabled /repairgens by default (added commands.repair_gens.enabled: true to config.yml and defaulted missing key to true in RepairGensCommand).
+[+] Fixed ghost generators when attempting to break a corrupted generator (cancelled BlockBreakEvent and PlayerInteractEvent when active.isCorrupted()).
 
 ## 1.3.6 — Released
 

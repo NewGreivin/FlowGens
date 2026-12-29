@@ -130,6 +130,7 @@ commands:
     command: genssettings
     aliases: [setting, settings, gensetting, gensettings, options, option]
   repair_gens:
+    enabled: true
     command: repairgens
     aliases: [repairgen, genrepair, gensrepair]
   upgrade_gens:

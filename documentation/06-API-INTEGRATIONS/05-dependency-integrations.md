@@ -33,7 +33,7 @@ related_documents:
 | **LWC** | `softdepend` | Yes | `canAccessProtection()` in `SellwandListener#hasAccess()`. |
 | **Bolt** | `softdepend` | Yes | `BoltAPI#canAccess(block, player, "interact")` in `SellwandListener#hasAccess()`. |
 | **AdvancedChests** | `softdepend` | Yes | Multi-page container selling in `SellwandListener#onInteract()`. |
-| **Slimefun** | `softdepend` | **Broken** | Typo `"Slimfun"` in `NextGens.java:274` prevents registration! |
+| **Slimefun** | `softdepend` | Yes *(Fixed in `1.3.7`)* | Registers `GeneratorSlimefunPreventionListener` when `Slimefun` is enabled (`NextGens.java:267`). |
 | **FabledSkyblock** | `softdepend` | No | Zero code references (`NOT IMPLEMENTED`). |
 | **AxBoosters** | `softdepend` | No | Zero code references (`NOT IMPLEMENTED`). |
 | **ItemsAdder** | `softdepend` | `UNVERIFIED` | Zero direct references in NextGens (may exist in shaded `MDLib`). |

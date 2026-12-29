@@ -56,4 +56,4 @@ related_documents:
 | `ItemsAdder` | `plugin.yml:24` | None (may be used via shaded `MDLib`) | `UNVERIFIED` |
 | `AxBoosters` | `plugin.yml:25` | None | `NOT IMPLEMENTED` |
 | `PlotSquared` (`7.6.0`) | `pom.xml:213-229` | None (not even in `plugin.yml`) | `NOT IMPLEMENTED` |
-| `Slimefun` | `plugin.yml:27`, `pom.xml:254-258` | Checked as `"Slimfun"` typo (`NextGens.java:274`) | `PARTIALLY VERIFIED` (disabled by typo) |
+| `Slimefun` | `plugin.yml:27`, `pom.xml:254-258` | Registers `GeneratorSlimefunPreventionListener` when enabled (`NextGens.java:267`; typo fixed in `1.3.7`) | `VERIFIED` |

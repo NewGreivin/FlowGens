@@ -36,7 +36,7 @@ NextGens both **consumes** Bukkit/third-party events (14 listener classes) and *
 | `GeneratorWorldDropMultiplier` | Always | `GeneratorGenerateItemEvent` | Default (`NORMAL`) |
 | `SSB2Listener` | `SuperiorSkyblock2` present | 4 island events + `BlockStackEvent` | **`MONITOR` cancel bug** on `BlockStackEvent` |
 | `BentoListener` | `BentoBox` present | 4 island/team events | `HIGHEST` mutation risk |
-| `GeneratorSlimefunPreventionListener` | `"Slimfun"` enabled (**typo!**) | `ExplosiveToolBreakBlocksEvent` | **Never registered** |
+| `GeneratorSlimefunPreventionListener` | `"Slimefun"` enabled *(Fixed in `1.3.7`)* | `ExplosiveToolBreakBlocksEvent` | Registered when Slimefun is enabled |
 
 ## Event Publication Points
 - `GeneratorLoadEvent`: `GeneratorManager#loadGenerators()`

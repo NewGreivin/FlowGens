@@ -21,9 +21,9 @@ All issues below were discovered directly during static analysis of commit `bf53
 2. ~~**`SellDataCalculator`**~~ — **FIXED in `1.3.7`** (direct `BigDecimal` `baseAmount * totalMultiplier`, supports `< 1.0`, defaults to `1.0x` only when no provider contributes, respects `player-multiplier-limit`, reused by `GensExpansion`).
 3. ~~**`GeneratorTask`**~~ — **FIXED in `1.3.7`** (`ConcurrentHashMap`, `dispatchPending` lag-dupe guard, `0.25s` interval floor, per-tick caches, safe Paper/Spigot main thread + Folia region dispatch, command-only drop null check).
 4. ~~**`CorruptionTask`**~~ — **FIXED in `1.3.7`** (checks `corrupted.enabled`, `nextDouble(100.0) < chance`, `HashSet` blacklist, batched `sync()` before broadcast).
-5. **`NextGens#hooks()`** (`NextGens.java:274`) — `"Slimfun"` typo disables Slimefun hook. (**HIGH**)
-6. **`RepairGensCommand`** (`RepairGensCommand.java:15`) — Missing `commands.repair_gens.enabled` in default `config.yml` disables `/repairgens`. (**HIGH**)
-7. **`GeneratorBreakListener`** (`GeneratorBreakListener.java:111-114`) — Missing `event.setCancelled(true)` on corrupted break with `animation-break: true`. (**HIGH**)
+5. ~~**`NextGens#hooks()`** (`NextGens.java:267`)~~ — **FIXED in `1.3.7`** (corrected `"Slimfun"` typo to `"Slimefun"`).
+6. ~~**`RepairGensCommand`** (`RepairGensCommand.java:15`)~~ — **FIXED in `1.3.7`** (added `commands.repair_gens.enabled: true` in `config.yml` and defaulted missing key to `true` in `RepairGensCommand`).
+7. ~~**`GeneratorBreakListener`** (`GeneratorBreakListener.java:111-115,132-136`)~~ — **FIXED in `1.3.7`** (cancels `BlockBreakEvent` and `PlayerInteractEvent` when `active.isCorrupted()`).
 8. **`BentoListener` & `SSB2Listener`** — Wipes all generators across all worlds/islands instead of island-scoped; leaks holograms; `SSB2Listener` cancels `BlockStackEvent` at `MONITOR`. (**HIGH**)
 9. **`UpgradeGensInventory`** (`UpgradeGensInventory.java:125-128`) — Delay-0 `runTaskTimer` race before `UPGRADE_RUNNERS.put()`; stale slot writes on page change; Folia thread hazard. (**HIGH**)
 10. **`Utils#performCashback()`** (`Utils.java:82-125`) — No `<= 100` cap on `nextgens.cashback.<n>`; message displays pre-event `cashback`. (**HIGH**)

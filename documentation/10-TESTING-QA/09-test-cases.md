@@ -19,8 +19,8 @@ related_documents:
 | `TC-GEN-001` | Load | Default `generators.yml` + `generators/` | 28 generators loaded | Passes (check non-YAML file edge case) |
 | `TC-GEN-002` | Place | Place gen at limit `10/10` | Cancelled + `messages.max-gen` | Verified in source |
 | `TC-GEN-003` | Drop Place | Place drop item w/ `disable-drop-place: true` | Cancelled | Verified in source |
-| `TC-GEN-004` | Break | Break corrupted gen (`animation-break: true`) | Block preserved + `pickup-broken` | **FAILS** — block breaks (`RSK-007`) |
-| `TC-GEN-005` | Protection | Slimefun explosive pickaxe near gen | Event cancelled | **FAILS** — `"Slimfun"` typo (`RSK-005`) |
+| `TC-GEN-004` | Break | Break corrupted gen (`animation-break: true`) | Block preserved + `pickup-broken` | Fixed in `1.3.7` — cancels event (`RSK-007`) |
+| `TC-GEN-005` | Protection | Slimefun explosive pickaxe near gen | Event cancelled | Fixed in `1.3.7` — typo corrected (`RSK-005`) |
 | `TC-GEN-006` | Production | World speed 60% + event speed 50% | Clamped min interval | **FAILS** — negative interval (`RSK-003`) |
 | `TC-GEN-007` | Drops | Command-only drop + `autosell.gens` | Commands run, no NPE | **FAILS** — `drop.getItem()` NPE (`RSK-003`) |
 | `TC-GEN-008` | Upgrade | Two concurrent shift-right-clicks | Exactly 1 upgrade & withdrawal | Guarded by `pending` set |
@@ -28,7 +28,7 @@ related_documents:
 | `TC-CORR-001` | Corruption | Run `/gens startcorruption` | Broadcast shows corrupted count | **FAILS** — broadcast race (`RSK-004`) |
 | `TC-CORR-002` | Notify | Wait `corruption.notify.interval` | Owner gets msg + sound | Async `playSound` hazard |
 | `TC-CORR-003` | Repair GUI | Confirm repair on broken gen | Charged `fixCost`, uncorrupted, saved | Verified in source |
-| `TC-CORR-004` | Bulk Repair | Player runs `/repairgens` | All owned gens repaired | **FAILS** — disabled by default (`RSK-006`) |
+| `TC-CORR-004` | Bulk Repair | Player runs `/repairgens` | All owned gens repaired | Fixed in `1.3.7` — enabled by default (`RSK-006`) |
 | `TC-EVT-001` | Random Event | Event with `chance: 100`, `random: true` | Event starts | **FAILS** — `StackOverflowError` (`RSK-001`) |
 | `TC-EVT-002` | Admin Event | `/gens startevent 2x_sell` | Event starts & Discord queued | Verified in source |
 | `TC-CACHE-001` | World Boost | Sell inside `example_world` | Adds `2.0` sell multiplier | Verified in source |

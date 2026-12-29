@@ -28,7 +28,7 @@ related_documents:
 | Block grindstone on gen items | *(always on)* | `GeneratorPreventionListener` (`PrepareGrindstoneEvent`) | — |
 | Prevent explosion damage | `anti-explosion` (`true`) | `GeneratorPreventionListener` | Mutates at `MONITOR` without `ignoreCancelled`. |
 | Prevent water/piston/decay/fade/falling/sponge | *(always on)* | `GeneratorPreventionListener` | **Lava not blocked!** Sponge checks sponge block, not absorbed blocks. |
-| Prevent Slimefun explosive tools | *(intended)* | `GeneratorSlimefunPreventionListener` | **Broken `"Slimfun"` typo in `NextGens.java:274`.** |
+| Prevent Slimefun explosive tools | *(always on when Slimefun enabled)* | `GeneratorSlimefunPreventionListener` | Enabled when `Slimefun` is enabled (`NextGens.java:267`; typo fixed in `1.3.7`). |
 | Prevent SSB2 block stacking | *(always on)* | `SSB2Listener#onPlayerPlace()` | Cancels at `MONITOR` (violates contract). |
 | Repair owner-only | `repair-owner-only` (`true`) | `GeneratorActionHelper#canRepair()` | Owner + trusted members allowed. |
 | Sellwand same-chunk enforcement | `sellwand.force-same-chunk` (`false`) | `SellwandListener` | — |

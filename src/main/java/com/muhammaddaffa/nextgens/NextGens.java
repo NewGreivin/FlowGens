@@ -264,7 +264,7 @@ public final class NextGens extends JavaPlugin {
             this.boltAPI = Bukkit.getServicesManager().load(BoltAPI.class);
         }
         // Slimefun integration
-        if (pm.isPluginEnabled("Slimfun")) {
+        if (pm.isPluginEnabled("Slimefun")) {
             Logger.info("Found Slimefun, registering hook...");
             pm.registerEvents(new GeneratorSlimefunPreventionListener(this.generatorManager), this);
         }

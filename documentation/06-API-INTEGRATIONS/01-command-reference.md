@@ -31,7 +31,7 @@ Cross-referenced with vendor documentation [Commands & Permissions](https://docs
 | `/nextgens` | `nextgen`, `ngens`, `ngen`, `gens`, `gen`, `generator`, `generators` | Always | *(none; `help` switches on `nextgens.admin`)* | Any | `/nextgens [help]` | `MainCommand` |
 | `/pickupgens` | `pickupgen`, `pickgens`, `pickgen` | `commands.pickup.enabled` (`true`) | `nextgens.pickup` (+ `.others`) | Player (or Console w/ target) | `/pickupgens [player]` | `PickupCommand` |
 | `/genssettings` | `setting`, `settings`, `gensetting`, `gensettings`, `options`, `option` | `commands.player_settings.enabled` (`true`) | `nextgens.settings` | Player only | `/genssettings` | `PlayerSettingsCommand` |
-| `/repairgens` | `repairgen`, `genrepair`, `gensrepair` | `commands.repair_gens.enabled` (**MISSING in default `config.yml` → `false`!**) | `nextgens.repairgens` | Player only | `/repairgens` | `RepairGensCommand` |
+| `/repairgens` | `repairgen`, `genrepair`, `gensrepair` | `commands.repair_gens.enabled` (`true`; default fallback `true`) | `nextgens.repairgens` | Player only | `/repairgens` | `RepairGensCommand` |
 | `/sell` | `[]` | Top-level `sell-command` (`true`) | `nextgens.sell` (+ `.others`) | Player (or Console w/ target) | `/sell [player]` | `SellCommand` *(overrides existing `/sell` next tick)* |
 | `/genshop` | `gensshop` | `commands.shop.enabled` (`true`) | `nextgens.shop` (+ `.others`) | Player (or Console w/ target) | `/genshop [player]` | `ShopCommand` |
 | `/upgradegens` | `[]` | `commands.upgrade_gens.enabled` (`true`) | `nextgens.upgradegens` | Player only | `/upgradegens` | `UpgradeGensCommand` |

@@ -20,10 +20,10 @@ related_documents:
 
 | Symptom | Verified Root Cause | Workaround |
 |---|---|---|
-| `/repairgens` says unknown command | `commands.repair_gens.enabled` missing from default `config.yml` (`RepairGensCommand.java:15`). | Add `enabled: true` under `commands.repair_gens:` and restart. |
+| `/repairgens` says unknown command *(Fixed in `1.3.7`)* | Older configs without `commands.repair_gens.enabled` previously defaulted to `false` (`RepairGensCommand.java:15`). | Upgrade to `1.3.7+` (defaults to `true`) or add `enabled: true` under `commands.repair_gens:` and restart. |
 | `/gens view` (no args) says no user | `ViewCommand.java:26-27` passes `null` to `getUser((String) null)`. | Pass your own name explicitly: `/gens view <yourName>`. |
 | `/gens removemultiplier` sends no sender msg | Code reads `messages.multiplier-decrease`; `config.yml:409` has typo `multiplier-decrase`. | Rename YAML key to `multiplier-decrease` and `/gens reload`. |
-| Slimefun pickaxe breaks generators | `NextGens.java:274` checks `"Slimfun"` typo instead of `"Slimefun"`. | No config workaround; requires source fix. |
+| Slimefun pickaxe breaks generators *(Fixed in `1.3.7`)* | Pre-`1.3.7` builds checked `"Slimfun"` typo instead of `"Slimefun"` (`NextGens.java:267`). | Upgrade to `1.3.7+`. |
 | `%nextgens_statistics_earnings_string%` is always `0` | `GensExpansion.java:99-105` replaces `.` with `,` before `Double.parseDouble`. | Use `%nextgens_statistics_earnings%` or `_formatted`. |
 | `StackOverflowError` when starting random event | `EventManager#getRandomEvent()` has inverted chance check (`chance: 100` always rejected!). | Keep `events.random: false` and lower `chance` values / ensure eligible events exist. |
 | Sounds play twice | `PlayableSound#play()` invokes `XSound#play()` twice. | No config workaround (other than custom sound names not matching `XSound`). |

@@ -33,6 +33,6 @@ related_documents:
 | `com.griefcraft` | `lwc` | `2.4.2` | provided | Yes | `SellwandListener` |
 | `com.github.DeadSilenceIV` | `AdvancedChestsAPI` | `3.3` | provided | Yes | `SellwandListener` |
 | `org.popcraft` | `bolt-bukkit` | `1.2.22` | provided | Yes | `NextGens#hooks()`, `SellwandListener` |
-| `com.github.Slimefun` | `Slimefun4` | `RC-37` | provided | Disabled (`"Slimfun"` typo) | `GeneratorSlimefunPreventionListener` |
+| `com.github.Slimefun` | `Slimefun4` | `RC-37` | provided | Enabled *(Fixed in `1.3.7`)* | `GeneratorSlimefunPreventionListener` |
 | `com.intellectualsites.plotsquared` | `plotsquared-core` / `plotsquared-bukkit` | `7.6.0` | provided | **No** | Unused; not in `plugin.yml` |
 | `org.enginehub` | `squirrelid` | `0.3.2` | provided | **No** | Unused; not in `plugin.yml` |

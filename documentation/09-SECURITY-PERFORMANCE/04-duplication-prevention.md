@@ -36,5 +36,5 @@ related_documents:
 | **`SellManager#sellInventories()` rollback on post-credit exception** | **MEDIUM** | `SellManager.java:148-161` | If Vault credits the player then throws `RuntimeException`, `finally` restores all sold items (dupe!). Unconditional `setItem(slot, stack)` can also overwrite newly placed items. |
 | **`activeSales` object-identity keying** | **LOW** | `SellManager.java:39,82-94` | Different `Inventory` wrapper instances backed by the same chest are not mutually excluded. |
 | **`ViewInventory` lacks `NextGens.STOPPING` check** | **LOW** | `ViewInventory.java:83-109` | Could unregister/refund during plugin disable transition. |
-| **Slimefun explosive pickaxe bypass** | **HIGH** | `NextGens.java:274` | `"Slimfun"` typo leaves `GeneratorSlimefunPreventionListener` unregistered. |
+| ~~**Slimefun explosive pickaxe bypass**~~ | **HIGH** *(Fixed in `1.3.7`)* | `NextGens.java:267` | ~~`"Slimfun"` typo leaves `GeneratorSlimefunPreventionListener` unregistered.~~ — typo corrected to `"Slimefun"`. |
 | **Lava flow / sponge absorption** | **LOW** | `GeneratorPreventionListener` | `onWaterFlow` checks water only; `SpongeAbsorbEvent` checks sponge block instead of absorbed blocks. |

@@ -109,6 +109,7 @@ public record GeneratorBreakListener(
 
         if (active.isCorrupted()) {
             notifyCorruptedGenerator(player);
+            event.setCancelled(true);
             return;
         }
 
@@ -132,6 +133,7 @@ public record GeneratorBreakListener(
 
         if (active.isCorrupted()) {
             notifyCorruptedGenerator(player);
+            event.setCancelled(true);
             return;
         }
 

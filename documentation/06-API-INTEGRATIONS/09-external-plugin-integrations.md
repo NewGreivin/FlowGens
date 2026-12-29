@@ -42,7 +42,7 @@ related_documents:
 - **DeluxeSellwands** (`32c`): Registers `"NEXTGENS"` price handler — **unboxes `Double` without null check (NPE risk when `getWorth` returns `null`)!**
 
 ## Slimefun (`RC-37`)
-- `GeneratorSlimefunPreventionListener` cancels `ExplosiveToolBreakBlocksEvent`, **never registered** because `NextGens.java:274` checks `"Slimfun"`.
+- `GeneratorSlimefunPreventionListener` cancels `ExplosiveToolBreakBlocksEvent` when `Slimefun` is enabled (`NextGens.java:267`; `"Slimfun"` typo fixed in `1.3.7`).
 
 ## Discord Webhooks (`discord/`)
 - Async batched worker (`DiscordExecute`) using `HttpsURLConnection` (`DiscordWebHook`, 10s connect/read timeouts, max 3 retries, `2,000` char split, `4,096` embed limit).
