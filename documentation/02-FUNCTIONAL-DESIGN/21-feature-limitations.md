@@ -43,4 +43,4 @@ related_documents:
 5. **No internal generator schema migration**: No version table or automated data upgrade tooling.
 6. **Non-English/custom formatting**: `FormatBalance` stops at `Q` (`10^15`) and casts earnings to `long`; some bundled lore uses European comma decimals (`$12,5`, `$187,5`).
 7. ~~**Command-line `/repairgens` disabled by default**: Missing `commands.repair_gens.enabled: true` in `config.yml`.~~ *(Fixed in `1.3.7`.)*
-8. **Single-threaded/unsafe Folia gaps**: Several tasks (`GeneratorTask`, `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, particle helpers) perform non-region/async Bukkit calls.
+8. **Single-threaded/unsafe Folia gaps**: Several tasks (`CorruptionTask`, `NotifyTask`, `UpgradeGensInventory`, `ViewInventory`, particle helpers) perform non-region/async Bukkit calls. *(`GeneratorTask`, `AutosellManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` updated in `1.3.7`.)*

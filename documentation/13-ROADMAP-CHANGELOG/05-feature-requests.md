@@ -19,9 +19,9 @@ related_documents:
 
 - Complete `<player|all>` support referenced in `config.yml` `messages.help` (`global-reset`, `global-repair`, `give-all`).
 - Wire `User#invitationMap` (60s invite expiry) into `/gens trust` for mutual consent.
-- Wire `Autosell#getAutosellInventoryInterval(player)` into `AutosellManager`.
+- ~~Wire `Autosell#getAutosellInventoryInterval(player)` into `AutosellManager`.~~ *(Completed in `1.3.7` via `Autosell#resolveInventoryInterval`.)*
 - Support offline players in admin commands (`OfflinePlayer` lookup by cache/UUID instead of `OnlinePlayerArg`).
 - Add `HologramManager#load()` reload support and dynamic command registration.
-- Add Folia region/entity scheduling across `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, `ViewInventory`, and particle helpers. *(`GeneratorTask`, `PickupCommand`, `SSB2Listener`, and `BentoListener` updated in `1.3.7`.)*
+- Add Folia region/entity scheduling across `CorruptionTask`, `NotifyTask`, `UpgradeGensInventory`, `ViewInventory`, and particle helpers. *(`GeneratorTask`, `AutosellManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` updated in `1.3.7`.)*
 - Add schema versioning & SQLite ↔ MySQL migration command.
 - Pre-compute drop weight tables in `Generator` instead of shuffling an `ArrayList` every drop.

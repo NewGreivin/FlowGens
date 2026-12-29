@@ -36,7 +36,7 @@ related_documents:
 | `FR-008` | Allow owners/trusted members to upgrade uncorrupted generators to `next-generator` via direct action or Upgrade GUI, enforcing `upgrade-requirements`, Vault cost, and firing `GeneratorUpgradeEvent`. | `GeneratorUpgradeListener`, `GeneratorUpdateHelper`, `UpgradeInventory` | `VERIFIED` |
 | `FR-009` | Provide a bulk Upgrade Generators GUI (`/upgradegens`) grouping active generators by ID with single (left-click) and animated batch (right-click) upgrades. | `UpgradeGensCommand`, `UpgradeGensInventory` | `VERIFIED` |
 | `FR-010` | Provide `/pickupgens [player]` to pick up all (optionally excluding corrupted) generators for a player via `RefundManager`. | `PickupCommand` | `VERIFIED` |
-| `FR-011` | Provide `/gens view [player]` GUI displaying placed generators with coordinates and click-to-pickup actions. | `ViewCommand`, `ViewInventory` | `PARTIALLY VERIFIED` (self-view bug when arg omitted) |
+| `FR-011` | Provide `/gens view [player]` GUI displaying placed generators with coordinates and click-to-pickup actions. | `ViewCommand`, `ViewInventory` | `VERIFIED` *(self-view fixed in `1.3.7`)* |
 | `FR-012` | Give configured starter generator(s) and execute welcome console commands once on a player's first join. | `PlayerJoinListener#onJoin()` | `VERIFIED` |
 
 ## Corruption & Repair (`FR-013` – `FR-017`)
@@ -68,7 +68,7 @@ related_documents:
 | `FR-025` | Stack additive sell multipliers from 5 providers (event, permission, sellwand, user, world) and optionally cap via `player-multiplier-limit`. | `SellMultiplierRegistry`, `SellDataCalculator` | `PARTIALLY VERIFIED` (discontinuity cliff at `1.0`) |
 | `FR-026` | Allow players to trigger full-inventory sell by interacting while holding a generator drop item (`hand-sell`). | `HandSellListener` | `VERIFIED` |
 | `FR-027` | Create, give, and execute persistent PDC sellwands on vanilla containers and AdvancedChests with protection checks (`Bolt`, `LWC`, `SuperiorSkyblock2`, `BentoBox`) and optional same-chunk enforcement. | `SellwandCommand`, `SellwandManager`, `SellwandListener` | `VERIFIED` |
-| `FR-028` | Support permission-gated inventory autosell and generator-drop autosell toggled via `/genssettings`. | `Autosell`, `AutosellManager`, `GeneratorTask`, `PlayerSettingsInventory` | `PARTIALLY VERIFIED` (ignores per-player interval; toggles not saved) |
+| `FR-028` | Support permission-gated inventory autosell and generator-drop autosell toggled via `/genssettings`. | `Autosell`, `AutosellManager`, `GeneratorTask`, `PlayerSettingsInventory` | `VERIFIED` *(per-player interval & toggle persistence fixed in `1.3.7`)* |
 | `FR-029` | Provide paginated Generator Shop GUI (`/genshop [player]`) with Vault purchases, pending delivery overflow handling, and optional custom command items. | `ShopCommand`, `ShopInventory` | `VERIFIED` |
 | `FR-030` | Award permission-based cashback percentage (`nextgens.cashback.<int>`) on upgrades and repairs, firing `PlayerCashbackEvent`. | `Utils#performCashback()` | `PARTIALLY VERIFIED` (no `<= 100` cap) |
 

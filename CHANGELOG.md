@@ -23,6 +23,9 @@
 [+] Moved the concurrent pickup busy notice from PickupCommand to config.yml under messages.pickup-in-progress ({player}).
 [+] Moved the console player-target usage message from PickupCommand, SellCommand, and ShopCommand to config.yml under messages.console-usage ({command}).
 [+] Fixed config.yml typo messages.multiplier-decrase -> messages.multiplier-decrease to match RemoveMultiplierCommand (RSK-013), and synced docs/holograms.md FancyHolograms version to 2.10.0 (matching pom.xml).
+[+] Fixed /gens view without arguments to open the executing player's own generator view while keeping /gens view <player> intact (RSK-014).
+[+] Removed duplicate XSound playback in PlayableSound#play and added null/blank guards (RSK-015).
+[+] Wired per-player nextgens.autosell.inv.<seconds> intervals (lowest positive wins, falling back to autosell.inventory-interval) into AutosellManager with single-pass permission resolution and Folia EntityScheduler dispatch (RSK-016).
 
 ## 1.3.6 — Released
 

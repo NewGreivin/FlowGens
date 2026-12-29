@@ -54,7 +54,7 @@ Cross-referenced with vendor documentation [Commands & Permissions](https://docs
 | `startevent` | — | `startevent <event\|random>` | `nextgens.admin` | Any | Event IDs + `random` | `StartEventCommand` | `event` ID case-sensitive; `random` hits `EventManager` bug. |
 | `stopevent` | — | `stopevent` | `nextgens.admin` | Any | — | `StopEventCommand` | — |
 | `startcorruption` | — | `startcorruption` | `nextgens.admin` | Any | — | `StartCorruptionCommand` | Missing from `config.yml` `messages.help`. |
-| `view` | — | `view [player]` | `nextgens.view` (+ `.others`) | Player only | Cached user names | `ViewCommand` | **Bug**: omitting `[player]` always returns `invalid-user`! |
+| `view` | — | `view [player]` | `nextgens.view` (+ `.others`) | Player only | Cached user names | `ViewCommand` | Opens own view when `[player]` is omitted *(fixed in `1.3.7`)*. |
 | `trust` | — | `trust <add\|remove\|list> [player]` | **NONE** | Player only | `add`: online players; `remove`: members | `TrustCommand` | Blocking `getOfflinePlayer(String)` on `add`. |
 | `reload` | — | `reload` | `nextgens.admin` | Any | — | `ReloadCommand` | Doesn't reload commands or `HologramManager`. |
 

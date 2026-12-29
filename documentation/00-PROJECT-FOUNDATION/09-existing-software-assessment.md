@@ -23,23 +23,23 @@ related_documents:
 
 ## 1. Repository Inventory Summary
 
-Inspected on `2026-12-28` at commit `bf537ab` on branch `master` (clean working tree):
+Inspected on `2026-12-28` at commit `9b622f8` on branch `develop` (clean working tree; initially baselined at `bf537ab` on `master`):
 
 | Category | Count | Details |
 |---|---|---|
-| Java source files (`src/main/java`) | `114` | `10,624` raw lines (`9,020` non-blank lines), `43` packages under `com.muhammaddaffa.nextgens`. |
+| Java source files (`src/main/java`) | `114` | `11,469` raw lines (`9,796` non-blank lines), `42` packages containing `.java` files under `com.muhammaddaffa.nextgens`. |
 | Resource files (`src/main/resources`) | `16` | `plugin.yml`, `config.yml`, `events.yml`, `generators.yml`, `generators_example.yml`, `generators/elemental_generators.yml`, `generators/orion_generators.yml`, `shop.yml`, `worth.yml`, `webhook.yml`, `data.yml`, 5 files under `gui/`. |
 | Bundled generator definitions | `28` | `24` in `generators.yml`, `2` in `elemental_generators.yml`, `2` in `orion_generators.yml`. |
 | Test files (`src/test/`) | `0` | Maintained outside the repo in a private external workspace per `AGENTS.md`. |
 | Existing repo docs | `6` | `AGENTS.md`, `CHANGELOG.md`, `CODEX_WORKFLOW.md`, `docs/holograms.md`, `docs/refunds.md`, `update_logs/` (4 files: `1.0.9`, `1.1.0`, `1.1.1`, `1.2.2`). |
 | CI / Build files | `5` | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`, `.github/workflows/build-test-jar.yml`. |
 | Shaded dependencies | `2` | `MDLib:2.4.9`, `HikariCP:7.1.0` (relocated under `com.muhammaddaffa.nextgens.*`). *(`bstats-bukkit:3.1.0` removed in `1.3.7`.)* |
-| Provided dependencies | `16` | Spigot API `1.21.11-R0.1-SNAPSHOT`, VaultAPI `1.7.1`, PlaceholderAPI `2.12.3`, ShopGUIPlus `3.2.0`, SuperiorSkyblockAPI `2026.3`, BentoBox `3.23.4`, DecentHolograms `2.10.2`, HolographicDisplays `3.0.5`, FancyHolograms `2.10.0`, WildToolsAPI `2026.3`, DeluxeSellwandsAPI `32c`, LWC `2.4.2`, AdvancedChestsAPI `3.3`, PlotSquared `7.6.0` (core+bukkit), SquirrelID `0.3.2`, Slimefun4 `RC-37`, Bolt `1.2.22` (17 POM entries counting PlotSquared core+bukkit). |
+| Provided dependencies | `18` | `18` `<scope>provided</scope>` POM entries (`17` libraries counting `plotsquared-core` + `plotsquared-bukkit` together): Spigot API `1.21.11-R0.1-SNAPSHOT`, VaultAPI `1.7.1`, PlaceholderAPI `2.12.3`, ShopGUIPlus `3.2.0`, SuperiorSkyblockAPI `2026.3`, BentoBox `3.23.4`, DecentHolograms `2.10.2`, HolographicDisplays `3.0.5`, FancyHolograms `2.10.0`, WildToolsAPI `2026.3`, DeluxeSellwandsAPI `32c`, LWC `2.4.2`, AdvancedChestsAPI `3.3`, PlotSquared `7.6.0` (core+bukkit), SquirrelID `0.3.2`, Slimefun4 `RC-37`, Bolt `1.2.22`. |
 
 ## 2. Type Breakdown Across the 114 Java Files
 
-- **Classes**: `93` (including `NextGens`, managers, listeners, commands, subcommands, GUIs, API events, providers, helpers)
-- **Records**: `14` (`AutosellManager`, `ChunkCoord`, `GeneratorLoadChunkListener`, `Drop`, `Generator`, `GeneratorBreakListener`, `GeneratorPlaceListener`, `GeneratorPreventionListener`, `GeneratorSlimefunPreventionListener`, `GeneratorUpgradeListener`, `PlayerJoinListener`, `BentoListener`, `SSB2Listener`, `HandSellListener`, `PlayableSound` — exact count `15`; see [`../14-TECHNICAL-REFERENCE/01-complete-class-index.md`](../14-TECHNICAL-REFERENCE/01-complete-class-index.md))
+- **Classes**: `94` (including `NextGens`, managers, listeners, commands, subcommands, GUIs, API events, providers, helpers)
+- **Records**: `15` (`AutosellManager`, `ChunkCoord`, `GeneratorLoadChunkListener`, `Drop`, `Generator`, `GeneratorBreakListener`, `GeneratorPlaceListener`, `GeneratorPreventionListener`, `GeneratorSlimefunPreventionListener`, `GeneratorUpgradeListener`, `PlayerJoinListener`, `BentoListener`, `SSB2Listener`, `HandSellListener`, `PlayableSound`; see [`../14-TECHNICAL-REFERENCE/01-complete-class-index.md`](../14-TECHNICAL-REFERENCE/01-complete-class-index.md))
 - **Interfaces**: `2` (`HologramProvider`, `SellMultiplierProvider`)
 - **Abstract classes**: `2` (`GensRequirement`, `GensRunnable`)
 - **Enums**: `1` top-level (`InteractAction`) + `1` nested (`Event.Type`)
@@ -57,10 +57,10 @@ Inspected on `2026-12-28` at commit `bf537ab` on branch `master` (clean working 
 
 | ID | Severity | Location | Verified Finding |
 |---|---|---|---|
-| `RSK-001` | **CRITICAL** | `EventManager.java:43-59` | **Inverted chance logic & infinite recursion**: `nextDouble(100.0) < event.getChance()` rejects `chance: 100` (causes `StackOverflowError`); `getNextEvent()` can also loop infinitely or bypass `onlyByCommand` on wrap. |
-| `RSK-002` | **CRITICAL** | `SellDataCalculator.java:34-38` | **Multiplier discontinuity cliff**: `totalMultiplier < 1` multiplies by `(m + 1)`, while `>= 1` multiplies by `m`. Thus `0.99` pays `1.99x`, whereas `1.0` pays `1.0x` (almost halving payout!). |
-| `RSK-003` | **CRITICAL** | `GeneratorTask.java:42,59,109,190-235` | **Multi-thread & dupe hazard**: Unsynchronized `HashMap` `hologramMap`, async Bukkit access (`isChunkLoaded`, `hologram.spawn/destroy`), duplicate region task dispatch under lag (`timer` reset occurs inside async-queued region task), negative interval possible with stacked boosts, NPE on command-only drop autosell. |
-| `RSK-004` | **CRITICAL** | `CorruptionTask.java:80-103` | **Broken broadcast & ignored flag**: Broadcasts `actuallyCorrupted` before deferred `sync(...)` callbacks increment it; ignores per-generator `corrupted.enabled` flag! |
+| `RSK-001` | **CRITICAL** *(Fixed in `1.3.7`)* | `EventManager.java` | ~~**Inverted chance logic & infinite recursion**: `nextDouble(100.0) < event.getChance()` rejects `chance: 100` (causes `StackOverflowError`); `getNextEvent()` can also loop infinitely or bypass `onlyByCommand` on wrap.~~ — replaced with non-recursive weighted selection, `CopyOnWriteArrayList`, `volatile` state, and template cloning. |
+| `RSK-002` | **CRITICAL** *(Fixed in `1.3.7`)* | `SellDataCalculator.java`, `GensExpansion.java` | ~~**Multiplier discontinuity cliff**: `totalMultiplier < 1` multiplies by `(m + 1)`, while `>= 1` multiplies by `m`. Thus `0.99` pays `1.99x`, whereas `1.0` pays `1.0x` (almost halving payout!).~~ — now uses direct `BigDecimal` multiplication `finalAmount = baseAmount * totalMultiplier` (no `+1`, no artificial `1.0` floor; defaults to `1.0x` only when no multiplier provider is active), respects `player-multiplier-limit`, and is reused by `%nextgens_multiplier*%`. |
+| `RSK-003` | **CRITICAL** *(Fixed in `1.3.7`)* | `GeneratorTask.java`, `ActiveGenerator.java` | ~~**Multi-thread & dupe hazard**: Unsynchronized `HashMap` `hologramMap`, async Bukkit access (`isChunkLoaded`, `hologram.spawn/destroy`), duplicate region task dispatch under lag (`timer` reset occurs inside async-queued region task), negative interval possible with stacked boosts, NPE on command-only drop autosell.~~ — now uses `ConcurrentHashMap`, `dispatchPending` claim + immediate timer reset, `0.25s` floor, per-tick player/chunk caches, main-thread execution on Spigot/Paper, and region dispatch on Folia. |
+| `RSK-004` | **CRITICAL** *(Fixed in `1.3.7`)* | `CorruptionTask.java` | ~~**Broken broadcast & ignored flag**: Broadcasts `actuallyCorrupted` before deferred `sync(...)` callbacks increment it; ignores per-generator `corrupted.enabled` flag!~~ — now filters `corrupted.enabled` + `HashSet` blacklist, rolls `nextDouble(100.0) < chance`, and batches events + broadcast in one `sync()` call. |
 | `RSK-005` | **HIGH** *(Fixed in `1.3.7`)* | `NextGens.java:267` | ~~**Typo disables Slimefun hook**: Checks `pm.isPluginEnabled("Slimfun")` instead of `"Slimefun"`.~~ — corrected to `"Slimefun"`. |
 | `RSK-006` | **HIGH** *(Fixed in `1.3.7`)* | `RepairGensCommand.java:15`, `config.yml:133` | ~~**`/repairgens` disabled by default**: Code gates registration on `commands.repair_gens.enabled`, which is absent in bundled `config.yml`.~~ — added `enabled: true` default and `getBoolean(..., true)` fallback. |
 | `RSK-007` | **HIGH** *(Fixed in `1.3.7`)* | `GeneratorBreakListener.java:111-115,132-136` | ~~**Ghost generator on corrupted break (`animation-break: true`)**: Does not cancel `BlockBreakEvent` when generator is corrupted, destroying the block while keeping DB record.~~ — cancels both `BlockBreakEvent` and `PlayerInteractEvent` when `active.isCorrupted()`. |
@@ -70,18 +70,20 @@ Inspected on `2026-12-28` at commit `bf537ab` on branch `master` (clean working 
 | `RSK-011` | **HIGH** *(Fixed in `1.3.7`)* | `GensExpansion.java:62-171` | ~~**PAPI NPE & broken placeholder**: Unconditional `userManager.getUser(player)` throws NPE on null player even for global placeholders; `statistics_earnings_string` replaces `.` with `,` before `Double.parseDouble`, always returning `"0"`.~~ — global placeholders evaluated before player/user lookup; `(long) earnings` returned directly; null guards and case-insensitive `statistics_gens_`. |
 | `RSK-012` | **HIGH** *(Fixed in `1.3.7`)* | `PlayerSettingsInventory.java` | ~~**Settings never persisted**: Toggling cashback/autosell never calls `userRepository.saveUser(user)`.~~ — persists asynchronously via `userRepository.saveUser(user)` on change. |
 | `RSK-013` | **MEDIUM** *(Fixed in `1.3.7`)* | `RemoveMultiplierCommand.java:31`, `config.yml:422` | ~~**Config key typo**: Code reads `messages.multiplier-decrease`; YAML defines `messages.multiplier-decrase`.~~ — renamed to `messages.multiplier-decrease`. |
-| `RSK-014` | **MEDIUM** | `ViewCommand.java:26-27` | **Self `/gens view` broken**: Passing no argument yields `name = null` -> `getUser((String) null)` -> `messages.invalid-user`. |
-| `RSK-015` | **MEDIUM** | `PlayableSound.java:25-26` | **Double sound playback**: Calls `optional.get().play(...)` AND `optional.ifPresent(sound -> sound.play(...))`. |
-| `RSK-016` | **MEDIUM** | `AutosellManager.java:14-30` | **Ignored permission interval**: `Autosell.getAutosellInventoryInterval(player)` is never used for timing; global `autosell.inventory-interval` always applies. |
+| `RSK-014` | **MEDIUM** *(Fixed in `1.3.7`)* | `ViewCommand.java:26-29` | ~~**Self `/gens view` broken**: Passing no argument yields `name = null` -> `getUser((String) null)` -> `messages.invalid-user`.~~ — defaults to `userManager.getUser(player)` when `name` is omitted/blank while preserving `/gens view <player>`. |
+| `RSK-015` | **MEDIUM** *(Fixed in `1.3.7`)* | `PlayableSound.java:19-30` | ~~**Double sound playback**: Calls `optional.get().play(...)` AND `optional.ifPresent(sound -> sound.play(...))`.~~ — plays once and skips null/blank sound names. |
+| `RSK-016` | **MEDIUM** *(Fixed in `1.3.7`)* | `AutosellManager.java`, `Autosell.java` | ~~**Ignored permission interval**: `Autosell.getAutosellInventoryInterval(player)` is never used for timing; global `autosell.inventory-interval` always applies.~~ — resolves lowest positive `nextgens.autosell.inv.<n>` (fallback `autosell.inventory-interval`) in one pass and dispatches via Folia `EntityScheduler`. |
 | `RSK-017` | **MEDIUM** | `generators.yml` & packs | **Severe lore/value mismatches**: `slime_generator` drop `'1'` sells for `40` (lore `$3600`); `netherite_generator` upgrade `10000` / repair `5000` (lore `$50M`); `space_generator` swapped drop values; `"Nethrite Generator"` typo. |
+
+*(Additional medium/low findings `RSK-018`–`RSK-030` remain open and are tracked in [`../14-TECHNICAL-REFERENCE/08-risk-register.md`](../14-TECHNICAL-REFERENCE/08-risk-register.md).)*
 
 ## 5. Documentation & Internal Metadata Drift
 
-- ~~`docs/holograms.md:21` cites `de.oliver:FancyHolograms:2.9.1`; `pom.xml:273` declares `2.10.0`.~~ *(Synced to `2.10.0` in `1.3.7`.)*
+- ~~`docs/holograms.md:21` cites `de.oliver:FancyHolograms:2.9.1`; `pom.xml:289` declares `2.10.0`.~~ *(Synced to `2.10.0` in `1.3.7`.)*
 - `config.yml` `messages.help` advertises `/gens resetmax <player|all>` and `/gens repair <player|all>`, neither of which implements `all` (both use `OnlinePlayerArg`). `messages.global-reset`, `messages.global-repair`, and `messages.give-all` are unused. `/gens startcorruption` is missing from `messages.help`.
-- `NextGens#connectMetrics()` and `Settings.java` still reference removed keys `auto-save.enabled` and `shift-pickup`.
-- `DatabaseManager#connect()` sets legacy MySQL driver class `com.mysql.jdbc.Driver`.
+- ~~`NextGens#connectMetrics()` and `shift-pickup` references.~~ *(Removed in `1.3.7`.)* `Settings.java:47` still reads the removed key `auto-save.enabled`.
+- `DatabaseManager.java:66` sets legacy MySQL driver class `com.mysql.jdbc.Driver`.
 
 ## 6. Overall Maturity Assessment
 
-NextGens `1.3.7` (unreleased) represents a **mature, feature-rich, production-used Gens plugin** undergoing active stability/compatibility hardening (1.21 loading, shutdown safety, refund queue isolation, FancyHolograms isolation, auto-sell multipliers). Its primary engineering debt lies in **thread-safety on Folia/async timers**, **unvalidated admin/config numeric inputs**, **minor command/config mismatches**, and **missing internal automated tests**.
+NextGens `1.3.7` (unreleased) represents a **mature, feature-rich, production-used Gens plugin** undergoing active stability/compatibility hardening (1.21 loading, shutdown safety, refund queue isolation, FancyHolograms isolation, auto-sell multipliers, telemetry removal, `RSK-001`–`RSK-016` fixes, `owner` SQL indexing with lazy unloaded-chunk cleanup, and externalized `pickup-in-progress`/`console-usage` messages). Its remaining engineering debt lies in **`RSK-017`–`RSK-030`**, **thread-safety on remaining Folia/async paths**, **unvalidated admin/config numeric inputs**, **minor command/config mismatches**, and **missing internal automated tests**.

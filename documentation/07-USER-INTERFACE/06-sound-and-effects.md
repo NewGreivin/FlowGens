@@ -19,7 +19,7 @@ related_documents:
 ## Configurable Sounds (`PlayableSound`)
 - Parsed from `sound.name`, `sound.volume`, `sound.pitch` inside `sell-options`, `generator-place-options`, `generator-break-options`, `generator-upgrade-options`, `corrupt-fix-options`.
 - Uses MDLib `XSound.of(name)`; if not found, falls back to raw `player.playSound(loc, name, volume, pitch)` (supports custom resource-pack sounds).
-- **Double Playback Bug (`PlayableSound.java:25-26`)**: Plays every valid `XSound` **twice** (`optional.get().play(...)` followed immediately by `optional.ifPresent(sound -> sound.play(...))`).
+- **Single Playback (`PlayableSound.java:19-30`)**: Resolves `XSound.of(this.name)` and plays once (falling back to `player.playSound(...)` for custom sound names), skipping null/blank sound names. *(Double-playback bug fixed in `1.3.7`.)*
 
 ## Hardcoded Sounds
 - `Utils.bassSound()`: `XSound.BLOCK_NOTE_BLOCK_BASS` (`1.0f, 2.0f`) on denials/errors.

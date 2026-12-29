@@ -17,7 +17,7 @@ related_documents:
 
 | Debt ID | Area | Description | Effort | Impact |
 |---|---|---|---|---|
-| `TD-001` | Concurrency | Refactor `GeneratorTask`, `CorruptionTask`, `NotifyTask`, `AutosellManager`, `UpgradeGensInventory`, and particle helpers to full Folia-safe region/entity scheduling. | High | High |
+| `TD-001` | Concurrency | Refactor `CorruptionTask`, `NotifyTask`, `UpgradeGensInventory`, `ViewInventory`, and particle helpers to full Folia-safe region/entity scheduling. *(`GeneratorTask`, `AutosellManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` updated in `1.3.7`.)* | High | High |
 | `TD-002` | Architecture | Reduce static singleton coupling (`NextGens.getInstance()`, `NextGens.*_CONFIG`) to enable clean unit testing without server mocks. | High | Medium |
 | `TD-003` | Persistence | Migrate `UserRepository` from positional `ResultSet` indices to column names; fix MySQL `TEXT UNIQUE` DDL; replace hardcoded SQLite path with `plugin.getDataFolder()`. | Medium | High |
 | `TD-004` | Memory | Add `ChunkUnloadEvent` eviction for `activeGenerators`/`LOADED_CHUNKS`, quit cleanup for `delayMap`, and LRU/unload policy for `UserManager.userMap`. | Medium | Medium |

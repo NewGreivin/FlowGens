@@ -30,9 +30,9 @@ related_documents:
 | `RSK-011` | HIGH *(Fixed in `1.3.7`)* | `GensExpansion.java:62-171` | ~~NPE on null player; `statistics_earnings_string` always `"0"`.~~ — handles global placeholders before player/user lookup, formats `(long) earnings` directly, adds config/null guards, makes `statistics_gens_` case-insensitive. |
 | `RSK-012` | HIGH *(Fixed in `1.3.7`)* | `PlayerSettingsInventory.java` | ~~Settings toggles never persisted via `saveUser(user)`.~~ — saves asynchronously via `UserRepository#saveUser(user)` whenever a setting changes. |
 | `RSK-013` | MEDIUM *(Fixed in `1.3.7`)* | `RemoveMultiplierCommand.java:31`, `config.yml:422` | ~~Reads `multiplier-decrease`; `config.yml:409` spells `multiplier-decrase`.~~ — renamed to `messages.multiplier-decrease`. |
-| `RSK-014` | MEDIUM | `ViewCommand.java:26-27` | `/gens view` without arg fails with `invalid-user`. |
-| `RSK-015` | MEDIUM | `PlayableSound.java:25-26` | Double `XSound` playback. |
-| `RSK-016` | MEDIUM | `AutosellManager.java:14-30` | Ignores per-player `nextgens.autosell.inv.<n>` interval; Folia unsafe. |
+| `RSK-014` | MEDIUM *(Fixed in `1.3.7`)* | `ViewCommand.java:26-29` | ~~`/gens view` without arg fails with `invalid-user`.~~ — defaults to `userManager.getUser(player)` when `name` is omitted/blank while preserving `/gens view <player>`. |
+| `RSK-015` | MEDIUM *(Fixed in `1.3.7`)* | `PlayableSound.java:19-30` | ~~Double `XSound` playback.~~ — removed duplicate `optional.ifPresent(...)` call and added null/blank guards. |
+| `RSK-016` | MEDIUM *(Fixed in `1.3.7`)* | `AutosellManager.java`, `Autosell.java` | ~~Ignores per-player `nextgens.autosell.inv.<n>` interval; Folia unsafe.~~ — resolves lowest positive `nextgens.autosell.inv.<n>` (fallback `autosell.inventory-interval`) in one pass and dispatches via Folia `EntityScheduler`. |
 | `RSK-017` | MEDIUM | `generators.yml` & add-on packs | Severe lore/price mismatches (`slime_generator`, `netherite_generator`, `anchor`, `space_generator`). |
 | `RSK-018` | MEDIUM | `RepairCommand.java:20-27` | Runs async unsynced; never persists repaired state; ignores `"all"`. |
 | `RSK-019` | MEDIUM | `SellwandManager.java:65-77` | `uses == 0` becomes `-1` (unlimited); no stack-size check. |

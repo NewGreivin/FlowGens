@@ -32,7 +32,7 @@ related_documents:
 | `CorruptionTask` | `asyncTimer` → `sync` | Delay `20`, period `20` | **UNSAFE**: broadcast runs before `sync` increments count; missing Folia region ownership check. |
 | `NotifyTask` | `asyncTimer` | `interval * 20` | **UNSAFE**: calls `player.playSound(player.getLocation(), ...)` async. |
 | `EventManager` | `asyncTimer` | Delay `20`, period `2` | **UNSAFE**: unsynchronized `eventList`/`activeEvent`/`waitTime`/`index`. |
-| `AutosellManager` | `syncTimer` | Delay `20`, period `20` | **UNSAFE on Folia**: accesses all online players' inventories from global region. |
+| `AutosellManager` | `syncTimer` | Delay `20`, period `20` | Safe on Paper/Spigot; dispatches per-player sales onto Folia `EntityScheduler` (`1.3.7`). |
 | `UpgradeGensInventory.UpgradeTask` | `syncTimer` | Delay `1`, period `upgradeSpeed` | Registered before start; synchronized `start()`/`stop()` *(still global sync timer on Folia)*. |
 | `DiscordExecute` worker | `asyncTimer` | Delay `1`, period `send-interval-ticks` | **Mostly safe** (`ConcurrentLinkedQueue`, `AtomicBoolean`); reads `WEBHOOK_CONFIG` unsynchronized. |
 | Particles (`Place`/`Break`/`Fix`/`Update`) | `async` | One-shot | **UNSAFE**: calls `world.spawnParticle()` / `createBlockData()` off main/region thread. |

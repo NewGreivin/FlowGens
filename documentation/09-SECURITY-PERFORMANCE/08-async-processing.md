@@ -33,7 +33,7 @@ All confirmed unsafe off-thread / cross-region Bukkit API calls discovered in `s
 | `GeneratorUpdateHelper.java:80-84` | `GeneratorParticle.successParticle()` | `ExecutorManager#async()` | Unsafe async world/particle mutation. |
 | `RepairCommand.java:20-27` | `active.setCorrupted(false)` + `sendMessage` | `ExecutorManager#async()` | Race with `CorruptionTask` / `GeneratorFixHelper` / `PickupCommand`; unsaved! |
 | `GeneratorManager.java:611` | `active.getLocation().getBlock().getType()` | Called from `async(refreshActiveGenerator)` | Unsafe async block read! |
-| `AutosellManager.java:18-28` | `player.getInventory()`, `VaultEconomy.deposit()` | Global `syncTimer` | **Folia unsafe** (not dispatched to player's `EntityScheduler`). |
+| `AutosellManager.java` | `player.getInventory()`, `VaultEconomy.deposit()` | Global `syncTimer` + Folia `EntityScheduler` | Fixed in `1.3.7` (dispatched onto owning `EntityScheduler` on Folia). |
 | `UpgradeGensInventory.java:171-249` | `upgradeGenerator()`, `gui.setItem()`, `VaultEconomy` | Global `syncTimer` | **Folia unsafe** (not dispatched to region/entity scheduler). |
 | `ViewInventory.java:92` | `block.setType(Material.AIR)` | GUI click thread | **Folia unsafe** if chunk owned by different region. *(`PickupCommand`, `SSB2Listener`, and `BentoListener` now dispatch region-safely or defer to lazy chunk cleanup since `1.3.7`.)* |
 | `EventManager.java:165-210` | `eventList`, `activeEvent`, `waitTime`, `WEBHOOK_CONFIG` | `asyncTimer(20, 2)` | Unsynchronized shared mutable state + config reads. |

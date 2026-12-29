@@ -39,10 +39,10 @@ related_documents:
 | `TC-ECON-005` | Hand-Sell | Right-click air holding drop item | Sells inventory | May skip due to `ignoreCancelled=true` |
 | `TC-ECON-006` | Cashback | Player has `nextgens.cashback.150` | Clamped to `<= 100%` | Fixed in `1.3.7` — clamped to `[0, 100]` (`RSK-010`) |
 | `TC-SWAND-001` | Sellwand | Create & use sellwand with `uses: 0` | Cannot use / breaks | **FAILS** — becomes `-1` unlimited |
-| `TC-AUTO-001` | Autosell | Player has `nextgens.autosell.inv.5` | Sells every `5s` | **FAILS** — uses global `20s` (`RSK-016`) |
+| `TC-AUTO-001` | Autosell | Player has `nextgens.autosell.inv.5` | Sells every `5s` | Fixed in `1.3.7` — uses lowest positive `nextgens.autosell.inv.<n>` (`RSK-016`) |
 | `TC-SHOP-001` | Shop | Buy gen with full inventory | Charged & queued in `data.yml` | Verified in source |
 | `TC-GUI-001` | Bulk Upgrade | Right-click maxed/unaffordable gen | Stops cleanly | Fixed in `1.3.7` — registered before 1-tick start (`RSK-009`) |
-| `TC-GUI-002` | View Self | Player runs `/gens view` (no arg) | Opens own gen list | **FAILS** — `invalid-user` (`RSK-014`) |
+| `TC-GUI-002` | View Self | Player runs `/gens view` (no arg) | Opens own gen list | Fixed in `1.3.7` — opens sender's view (`RSK-014`) |
 | `TC-USER-001` | Settings Save | Toggle setting & restart | Setting persists | Fixed in `1.3.7` — async `saveUser` (`RSK-012`) |
 | `TC-USER-002` | Trust | `/gens trust add <friend>` | Friend can upgrade/repair | Verified in source |
 | `TC-REF-001` | Refunds | Login with pending `items.<uuid>` | Fills free slots, keeps overflow | Verified in source |

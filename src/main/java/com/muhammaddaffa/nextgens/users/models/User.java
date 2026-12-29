@@ -23,7 +23,7 @@ public class User {
     private boolean toggleInventoryAutoSell = false;
     private boolean toggleGensAutoSell = false;
 
-    private int interval;
+    private volatile int interval;
 
     // member
     private final Set<UUID> memberSet = ConcurrentHashMap.newKeySet();

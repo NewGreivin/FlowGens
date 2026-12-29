@@ -43,7 +43,7 @@ related_documents:
 | `FEAT-ECON-005` | Hand-Sell Full Inventory | Player | `HandSellListener` (`RIGHT` on drop) | `MOD-ECON-001` | `VERIFIED` |
 | `FEAT-ECON-006` | Permission Cashback on Upgrade/Repair | Player | `Utils#performCashback()` | `MOD-ECON-001` | `PARTIALLY VERIFIED` (uncapped exploit) |
 | `FEAT-SWAND-001` | Persistent PDC Sellwands | Player/Admin | `/gens sellwand`, `SellwandListener` | `MOD-SWAND-001` | `VERIFIED` (`uses == 0` bug) |
-| `FEAT-AUTO-001` | Inventory & Generator Autosell + Settings GUI | Player | `AutosellManager`, `GeneratorTask`, `/genssettings` | `MOD-AUTO-001` | `PARTIALLY VERIFIED` (interval & save bugs) |
+| `FEAT-AUTO-001` | Inventory & Generator Autosell + Settings GUI | Player | `AutosellManager`, `GeneratorTask`, `/genssettings` | `MOD-AUTO-001` | `VERIFIED` *(interval & save fixed in `1.3.7`)* |
 | `FEAT-SHOP-001` | Paginated Generator Shop | Player/Staff | `/genshop [player]` (`ShopInventory`) | `MOD-SHOP-001` | `VERIFIED` |
 | `FEAT-GUI-002` | Generator List & Pickup View GUI | Player/Staff | `/gens view [player]` (`ViewInventory`) | `MOD-GUI-001` | `PARTIALLY VERIFIED` (self-view & config bugs) |
 | `FEAT-USER-001` | Player Data, Limits & Stats Persistence | System | `UserManager`, `UserRepository` | `MOD-USER-001` | `VERIFIED` |

@@ -27,7 +27,7 @@ NextGens has no separate `*Service` naming layer; domain logic is encapsulated i
 | `SellDataCalculator` | Additive multiplier sum, limit cap, payout formula | Stateless (static) | Pure function reading config |
 | `SellMultiplierRegistry` | Registry of 5 `SellMultiplierProvider`s | Stateful (`ArrayList`) | **None** |
 | `SellwandManager` | Sellwand PDC factory, executor, and lore updater | Stateless | Delegates lock to `SellManager` |
-| `AutosellManager` | 1s online-player inventory autosell ticker | Stateless record | Runs on global `syncTimer` |
+| `AutosellManager` | 1s online-player inventory autosell ticker | Stateless record | Global `syncTimer` + Folia `EntityScheduler` dispatch (`1.3.7`) |
 | `WorthManager` | Material & custom item worth lookup tables | Stateful (`HashMap`s) | **None** (reload race) |
 | `UserManager` | In-memory user cache, loading gate, max-slot calculation | Stateful (`ConcurrentHashMap`, `volatile loading`) | Thread-safe map |
 | `UserRepository` | SQL CRUD batching for `nextgens_user` | Stateless | JDBC try-with-resources |

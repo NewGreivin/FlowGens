@@ -24,7 +24,9 @@ public class ViewCommand {
                         return;
 
                     String name = ctx.get("name", String.class);
-                    User user = userManager.getUser(name);
+                    User user = (name == null || name.isBlank())
+                            ? userManager.getUser(player)
+                            : userManager.getUser(name);
                     if (user == null) {
                         NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.invalid-user");
                         return;
