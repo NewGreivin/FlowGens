@@ -26,7 +26,7 @@ Cross-referenced with vendor documentation [Features & Installation](https://doc
 5. **Post-install checklist** *(recommended based on verified defaults)*:
    - Set `holograms.type` if using a specific hologram provider (`docs/holograms.md`).
    - Add `enabled: true` under `commands.repair_gens:` if you want `/repairgens` enabled.
-   - Review `generators.yml` pricing (`slime_generator`, `netherite_generator`, `anchor_generator`, `space_generator`) and `worth.yml` (`stone`, `oak_wood`, `carrot`).
+   - Review `worth.yml` defaults (`stone`, `oak_wood`, `carrot`) to match your server economy *(bundled `generators.yml` & add-on pack pricing mismatches fixed in `1.3.7`)*.
    - ~~Fix `messages.multiplier-decrase` → `messages.multiplier-decrease` if desired.~~ *(Fixed in `1.3.7`.)*
    - Keep `events.random: false` until the inverted chance check bug is fixed.
    - Verify no player holds `nextgens.cashback.<n>` with `n > 100`.

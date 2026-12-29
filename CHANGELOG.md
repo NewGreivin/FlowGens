@@ -26,6 +26,7 @@
 [+] Fixed /gens view without arguments to open the executing player's own generator view while keeping /gens view <player> intact (RSK-014).
 [+] Removed duplicate XSound playback in PlayableSound#play and added null/blank guards (RSK-015).
 [+] Wired per-player nextgens.autosell.inv.<seconds> intervals (lowest positive wins, falling back to autosell.inventory-interval) into AutosellManager with single-pass permission resolution and Folia EntityScheduler dispatch (RSK-016).
+[+] Fixed bundled generator YAML typos and price/lore mismatches across generators.yml, orion_generators.yml, elemental_generators.yml, and shop.yml ("Nethrite" -> "Netherite", slime/melon/snow/space drop values & lore, coal drop lore, and tube_coral/netherite/anchor/omega/snow repair & upgrade costs) (RSK-017).
 
 ## 1.3.6 — Released
 

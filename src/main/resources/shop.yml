@@ -583,7 +583,7 @@ items:
     page: 2
     cost: 150000000
     material: NETHERITE_BLOCK
-    display-name: "#B77F44&lNethrite Generator"
+    display-name: "#B77F44&lNetherite Generator"
     glowing: false
     slots: [22]
     lore:

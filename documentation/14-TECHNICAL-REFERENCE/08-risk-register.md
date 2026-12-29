@@ -33,7 +33,7 @@ related_documents:
 | `RSK-014` | MEDIUM *(Fixed in `1.3.7`)* | `ViewCommand.java:26-29` | ~~`/gens view` without arg fails with `invalid-user`.~~ — defaults to `userManager.getUser(player)` when `name` is omitted/blank while preserving `/gens view <player>`. |
 | `RSK-015` | MEDIUM *(Fixed in `1.3.7`)* | `PlayableSound.java:19-30` | ~~Double `XSound` playback.~~ — removed duplicate `optional.ifPresent(...)` call and added null/blank guards. |
 | `RSK-016` | MEDIUM *(Fixed in `1.3.7`)* | `AutosellManager.java`, `Autosell.java` | ~~Ignores per-player `nextgens.autosell.inv.<n>` interval; Folia unsafe.~~ — resolves lowest positive `nextgens.autosell.inv.<n>` (fallback `autosell.inventory-interval`) in one pass and dispatches via Folia `EntityScheduler`. |
-| `RSK-017` | MEDIUM | `generators.yml` & add-on packs | Severe lore/price mismatches (`slime_generator`, `netherite_generator`, `anchor`, `space_generator`). |
+| `RSK-017` | MEDIUM *(Fixed in `1.3.7`)* | `generators.yml`, `orion_generators.yml`, `elemental_generators.yml`, `shop.yml` | ~~Severe lore/price mismatches (`slime_generator`, `netherite_generator`, `anchor`, `space_generator`).~~ — fixed `"Nethrite"` typo and aligned drop values, tier numbers, upgrade cost, and repair costs with lore and `shop.yml`. |
 | `RSK-018` | MEDIUM | `RepairCommand.java:20-27` | Runs async unsynced; never persists repaired state; ignores `"all"`. |
 | `RSK-019` | MEDIUM | `SellwandManager.java:65-77` | `uses == 0` becomes `-1` (unlimited); no stack-size check. |
 | `RSK-020` | MEDIUM | `GeneratorPreventionListener.java` | `MONITOR` explosion mutation without `ignoreCancelled`; ignores lava; sponge checks wrong block. |

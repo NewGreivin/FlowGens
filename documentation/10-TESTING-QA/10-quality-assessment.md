@@ -20,7 +20,7 @@ related_documents:
 |---|---|---|
 | **Modularity & Structure** | Good | Clean post-1.2.2 package separation; small focused records and provider interfaces. |
 | **Core Data Safety** | Good (with gaps) | Strong `RefundManager`, coalesced DB transactions, fail-fast load abort; gaps in `PlayerSettingsInventory`, `RepairCommand`, `SellManager#sell`. |
-| **Correctness** | Improved | Critical/high logic bugs (`RSK-001`–`RSK-016`) resolved in `1.3.7`; bundled YAML mismatches (`RSK-017`) and medium issues (`RSK-018`–`RSK-029`) remain. |
+| **Correctness** | Improved | Critical/high logic bugs and bundled YAML mismatches (`RSK-001`–`RSK-017`) resolved in `1.3.7`; medium issues (`RSK-018`–`RSK-029`) remain. |
 | **Thread & Folia Safety** | Moderate | Safe in `RefundManager`, `GeneratorManager`, `GeneratorTask`, `AutosellManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener`; still violated in `CorruptionTask`, `NotifyTask`, `UpgradeGensInventory`, `ViewInventory`, particle helpers, and `RepairCommand`. |
 | **Security & Input Hygiene** | Fair | Parameterized SQL is clean; gaps in cashback cap, webhook SSRF/escaping, numeric bounds validation, synchronous `getOfflinePlayer`. |
 | **Observability** | Fair | Good startup/persistence logs; silent `ALTER TABLE` catches and lost Discord error bodies. *(bStats & update checker removed in `1.3.7`.)* |

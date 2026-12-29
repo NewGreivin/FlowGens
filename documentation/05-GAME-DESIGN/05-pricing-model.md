@@ -35,14 +35,14 @@ All prices are **static hardcoded constants** in YAML (no dynamic supply/demand 
 | 13 | `sea_lantern_generator` | `$100,000` | `$150,000` | `$25,000` (25%) |
 | 14 | `magma_generator` | `$250,000` | `$250,000` | `$62,500` (25%) |
 | 15 | `glowstone_generator` | `$500,000` | `$500,000` | `$125,000` (25%) |
-| 16 | `tube_coral_generator` | `$1,000,000` | `$1,500,000` | `$500,000` *(lore `$250k`)* |
+| 16 | `tube_coral_generator` | `$1,000,000` | `$1,500,000` | `$250,000` (25%) |
 | 17 | `brain_coral_generator` | `$2,500,000` | `$2,500,000` | `$625,000` (25%) |
 | 18 | `bubble_coral_generator` | `$5,000,000` | `$5,000,000` | `$1,250,000` (25%) |
 | 19 | `fire_coral_generator` | `$10,000,000` | `$15,000,000` | `$2,500,000` (25%) |
 | 20 | `horn_coral_generator` | `$25,000,000` | `$25,000,000` | `$6,250,000` (25%) |
 | 21 | `slime_generator` | `$50,000,000` | `$50,000,000` | `$12,500,000` (25%) |
 | 22 | `honey_generator` | `$100,000,000` | `$50,000,000` | `$25,000,000` (25%) |
-| 23 | `netherite_generator` | `$150,000,000` | **`$10,000`** *(lore `$50M`)* | **`$5,000`** *(lore `$50M`)* |
-| 24 | `anchor_generator` | `$200,000,000` | — (`null`) | **`$5,000`** *(lore `$50M`)* |
+| 23 | `netherite_generator` | `$150,000,000` | `$50,000,000` | `$37,500,000` (25%) |
+| 24 | `anchor_generator` | `$200,000,000` | — (`null`) | `$50,000,000` (25%) |
 
-*(Note: Total cost to upgrade a single T1 Wheat generator all the way to T24 Anchor with the T23 bug is `$164,465,850` — vs intended `$214,455,850` if T23→T24 were `$50M`.)*
+*(Note: Total cost to upgrade a single T1 Wheat generator all the way to T24 Anchor is `$214,455,850` after the `1.3.7` T23→T24 `$50M` fix.)*

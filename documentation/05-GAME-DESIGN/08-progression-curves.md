@@ -21,12 +21,12 @@ related_documents:
 ```mermaid
 xychart-beta
     title "Bundled Generator Expected Value per 20s Cycle ($)"
-    x-axis ["T1","T4","T8","T12","T16","T19","T20","T21*","T22","T23","T24"]
+    x-axis ["T1","T4","T8","T12","T16","T19","T20","T21","T22","T23","T24"]
     y-axis "Expected $/cycle" 0 --> 5000
-    line [10, 45, 180, 500, 1000, 2500, 2900, 2410, 3700, 4100, 4500]
+    line [10, 45, 180, 500, 1000, 2500, 2900, 3300, 3700, 4100, 4500]
 ```
 
-*(`T21*` = `slime_generator` dip caused by the `sell-value: 40` typo on drop `'1'`; intended value is `$3,300`.)*
+*(T21 `slime_generator` drop `'1'` fixed from `40` to `3600` in `1.3.7`, restoring expected value `$3,300`.)*
 
 ## Shop Cost vs. Corruption Chance
 - **Shop cost** scales exponentially from `$50` (T1) to `$200,000,000` (T24) — a `4,000,000×` span.
