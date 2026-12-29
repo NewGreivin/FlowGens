@@ -20,6 +20,8 @@
 [+] Persisted PlayerSettingsInventory toggle changes asynchronously via UserRepository#saveUser.
 [+] Fixed BentoListener and SSB2Listener (RSK-008): scoped generator removal to the affected island (inIslandSpace / isInside), removed blind TeamJoinEvent wipe in BentoBox, moved SSB2 BlockStackEvent cancellation from MONITOR to HIGHEST (ignoreCancelled = true), added bounded retries when an owner removal is already in flight, and skipped empty refund calls.
 [+] Added high-scale generator pickup/removal pipeline for loaded and unloaded chunks: indexed owner in nextgens_generator (idx_nextgens_generator_owner), added nextgens_pending_removals for deferred lazy AIR cleanup on natural chunk load (never forcing chunk loads), switched GeneratorManager#getActiveGenerator(UUID) to O(k) per-owner lookup, added anti-dupe per-UUID removal lock, made /pickupgens global and async-safe with region block clearing, and grouped RefundManager#giveGeneratorItems by generator type.
+[+] Moved the concurrent pickup busy notice from PickupCommand to config.yml under messages.pickup-in-progress ({player}).
+[+] Moved the console player-target usage message from PickupCommand, SellCommand, and ShopCommand to config.yml under messages.console-usage ({command}).
 
 ## 1.3.6 — Released
 

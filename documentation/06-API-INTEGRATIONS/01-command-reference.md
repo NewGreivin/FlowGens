@@ -58,4 +58,4 @@ Cross-referenced with vendor documentation [Commands & Permissions](https://docs
 | `trust` | — | `trust <add\|remove\|list> [player]` | **NONE** | Player only | `add`: online players; `remove`: members | `TrustCommand` | Blocking `getOfflinePlayer(String)` on `add`. |
 | `reload` | — | `reload` | `nextgens.admin` | Any | — | `ReloadCommand` | Doesn't reload commands or `HologramManager`. |
 
-*(Console missing `[player]` on `/pickupgens`, `/sell`, `/genshop` prints hardcoded `&cUsage: /{command} <player>`. Player-only commands silently ignore console.)*
+*(Console missing `[player]` on `/pickupgens`, `/sell`, `/genshop` sends `messages.console-usage` (`{command}`) from `config.yml`. Player-only commands silently ignore console.)*

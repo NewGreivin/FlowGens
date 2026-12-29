@@ -44,7 +44,7 @@ public class PickupCommand extends RoutedCommand {
 
                     if (target == null) {
                         if (!(sender instanceof Player player)) {
-                            Common.sendMessage(sender, "&cUsage: /{command} <player>", new Placeholder()
+                            NextGens.DEFAULT_CONFIG.sendMessage(sender, "messages.console-usage", new Placeholder()
                                     .add("{command}", command));
                             return;
                         }
@@ -95,7 +95,8 @@ public class PickupCommand extends RoutedCommand {
         );
 
         if (!started) {
-            Common.sendMessage(sender, "&6[NextGens] &cA generator pickup is already in progress for " + targetName + ".");
+            NextGens.DEFAULT_CONFIG.sendMessage(sender, "messages.pickup-in-progress", new Placeholder()
+                    .add("{player}", targetName));
         }
     }
 

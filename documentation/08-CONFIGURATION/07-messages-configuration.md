@@ -18,8 +18,8 @@ related_documents:
 
 All `54` keys under `messages.*` in bundled `config.yml` (lines 370–487):
 
-- **Core/Errors**: `no-permission`, `reload`, `not-owner`, `no-upgrade`, `transaction-failed`, `not-enough-money` (`{money}`, `{upgradecost}`, `{remaining}`), `max-gen`, `target-not-found`, `not-int`, `invalid-gen`, `invalid-user`, `no-sell`, `no-permission-gen`, `invalid-world`, `too-close`.
-- **Generators**: `give-gen`, `receive-gen`, `pending-refund` (`{generators}`, `{slots}`), `gen-purchase`, `pickup-broken`, `pickup-gens`, `force-pickup`, `remove-all`, `upgrade-total-spent`.
+- **Core/Errors**: `no-permission`, `reload`, `not-owner`, `no-upgrade`, `transaction-failed`, `not-enough-money` (`{money}`, `{upgradecost}`, `{remaining}`), `max-gen`, `target-not-found`, `not-int`, `invalid-gen`, `invalid-user`, `no-sell`, `no-permission-gen`, `invalid-world`, `too-close`, `console-usage` (`{command}`).
+- **Generators**: `give-gen`, `receive-gen`, `pending-refund` (`{generators}`, `{slots}`), `gen-purchase`, `pickup-broken`, `pickup-gens`, `force-pickup`, `pickup-in-progress` (`{player}`), `remove-all`, `upgrade-total-spent`.
 - **Max Slots**: `add-max`, `max-added`, `remove-max`, `max-removed`, `reset-max`, `max-resetted`.
 - **Multipliers**: `multiplier-increase`, `increased-multiplier`, **`multiplier-decrase`** *(typo! code expects `multiplier-decrease`!)*, `decreased-multiplier`, `set-multiplier`, `multiplier-set`.
 - **Corruption & Repair**: `player-repair`, `gens-repaired`, `corrupt-gens`, `fix-all`, `fix-empty`.

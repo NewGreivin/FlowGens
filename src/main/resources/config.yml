@@ -404,6 +404,8 @@ messages:
   gens-repaired: '&6[NextGens] &aAll of your broken generators have been repaired!'
   pickup-gens: '&6[NextGens] &aYou have picked up &e{amount} &agenerators!'
   force-pickup: '&6[NextGens] &aYou have forced pickup &e{amount} &agenerators for &e{player}'
+  pickup-in-progress: '&6[NextGens] &cA generator pickup is already in progress for &e{player}&c.'
+  console-usage: '&cUsage: /{command} <player>'
   give-all: '&6[NextGens] &aYou have given everyone online &e{amount}x {gen}'
   too-close: '&6[NextGens] &cYou''re placing too close with other generator'
   sellwand-broke: '&6[NextGens] &cYour sellwand has been broken!'
