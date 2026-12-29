@@ -38,7 +38,7 @@ related_documents:
 | `TC-ECON-004` | Multipliers | Compare `0.99` vs `1.0` total multiplier | `1.0` pays `>= 0.99` | **FAILS** — cliff drop (`RSK-002`) |
 | `TC-ECON-005` | Hand-Sell | Right-click air holding drop item | Sells inventory | May skip due to `ignoreCancelled=true` |
 | `TC-ECON-006` | Cashback | Player has `nextgens.cashback.150` | Clamped to `<= 100%` | Fixed in `1.3.7` — clamped to `[0, 100]` (`RSK-010`) |
-| `TC-SWAND-001` | Sellwand | Create & use sellwand with `uses: 0` | Cannot use / breaks | **FAILS** — becomes `-1` unlimited |
+| `TC-SWAND-001` | Sellwand | Create & use sellwand with `uses: 0` | Normalized / breaks cleanly | Fixed in `1.3.7` — cannot wrap to `-1` & rejects stacked wands (`RSK-019`) |
 | `TC-AUTO-001` | Autosell | Player has `nextgens.autosell.inv.5` | Sells every `5s` | Fixed in `1.3.7` — uses lowest positive `nextgens.autosell.inv.<n>` (`RSK-016`) |
 | `TC-SHOP-001` | Shop | Buy gen with full inventory | Charged & queued in `data.yml` | Verified in source |
 | `TC-GUI-001` | Bulk Upgrade | Right-click maxed/unaffordable gen | Stops cleanly | Fixed in `1.3.7` — registered before 1-tick start (`RSK-009`) |
@@ -50,7 +50,7 @@ related_documents:
 | `TC-DISC-001` | Discord | Blank URL event fires | Silently skipped | **FAILS** — retries 3× & warns |
 | `TC-HOOK-001` | Skyblock | Leave island on SSB2 w/ gen on other world | Removes only island gens | Fixed in `1.3.7` — island-scoped + lazy cleanup (`RSK-008`) |
 | `TC-HOOK-002` | PAPI | Parse `%nextgens_total_generator%` with `null` player | Returns count | Fixed in `1.3.7` — global placeholders run first (`RSK-011`) |
-| `TC-HOOK-003` | DeluxeSellwands | Price handler on non-sellable item | Returns `null` | **FAILS** — unboxing NPE risk |
+| `TC-HOOK-003` | DeluxeSellwands | Price handler on non-sellable item | Returns `null` | Fixed in `1.3.7` — null-safe boxed `Double` (`RSK-027`) |
 | `TC-API-001` | API | Call `GeneratorAPI#giveGenerator(uuid, id)` | Queues in `RefundManager` | Verified in source |
 | `TC-CMD-001` | Pickup | `/pickupgens` with `broken-pickup: false` | Skips corrupted gens | Verified in source |
 | `TC-CMD-002` | RemMult | `/gens removemultiplier <p> 1` | Sender receives decrease message | Fixed in `1.3.7` — key renamed to `multiplier-decrease` (`RSK-013`) |

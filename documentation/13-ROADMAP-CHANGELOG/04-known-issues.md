@@ -34,7 +34,7 @@ All issues below were discovered directly during static analysis of commit `bf53
 15. ~~**`PlayableSound`** (`PlayableSound.java:19-30`)~~ — **FIXED in `1.3.7`** (plays each `XSound` once with null/blank guards).
 16. ~~**`AutosellManager`** (`AutosellManager.java`, `Autosell.java`)~~ — **FIXED in `1.3.7`** (honors lowest positive `nextgens.autosell.inv.<sec>` with fallback to `autosell.inventory-interval`, and dispatches on Folia `EntityScheduler`).
 17. **`RepairCommand`** (`RepairCommand.java:20-27`) — Async unsynchronized, never calls `saveActiveGenerator`, ignores `"all"`. (**MEDIUM**)
-18. **`SellwandManager`** (`SellwandManager.java:65-77`) — `uses == 0` becomes `-1` (unlimited); no stack-size guard. (**MEDIUM**)
+18. ~~**`SellwandManager`** (`SellwandManager.java`, `SellwandCommand.java`)~~ — **FIXED in `1.3.7`** (normalizes `uses >= 1` or `-1`, breaks `uses <= 0 && != -1`, rejects `stack.getAmount() != 1`).
 19. **`ViewInventory`** (`ViewInventory.java:98`) — Reads `generator-break-options` from `view_gui.yml` instead of `config.yml`; skips `broken-pickup` & `STOPPING`. (**MEDIUM**)
 20. **`DatabaseManager`** (`DatabaseManager.java:58,95`) — Legacy `com.mysql.jdbc.Driver`; `location TEXT UNIQUE` strict MySQL DDL failure; hardcoded SQLite path. (**MEDIUM**)
 21. ~~**Bundled generator YAMLs**~~ — **FIXED in `1.3.7`** (aligned `slime_generator`, `netherite_generator`, `anchor_generator`, `melon_generator`, `coal_generator`, `tube_coral_generator`, `omega_generator`, `space_generator`, `snow_generator`, and `earth_generator` values/lore and fixed `"Nethrite"` typo in `generators.yml` and `shop.yml`).

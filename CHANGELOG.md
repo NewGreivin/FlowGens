@@ -27,6 +27,12 @@
 [+] Removed duplicate XSound playback in PlayableSound#play and added null/blank guards (RSK-015).
 [+] Wired per-player nextgens.autosell.inv.<seconds> intervals (lowest positive wins, falling back to autosell.inventory-interval) into AutosellManager with single-pass permission resolution and Folia EntityScheduler dispatch (RSK-016).
 [+] Fixed bundled generator YAML typos and price/lore mismatches across generators.yml, orion_generators.yml, elemental_generators.yml, and shop.yml ("Nethrite" -> "Netherite", slime/melon/snow/space drop values & lore, coal drop lore, and tube_coral/netherite/anchor/omega/snow repair & upgrade costs) (RSK-017).
+[+] Hardened SellwandManager & SellwandCommand: normalized uses == 0 on creation, prevented uses <= 0 (other than -1) from wrapping into unlimited uses, and rejected stacked sellwands (amount != 1) (RSK-019).
+[+] Fixed GeneratorPreventionListener to handle EntityExplodeEvent/BlockExplodeEvent at HIGHEST with ignoreCancelled = true, block lava/liquid/dragon-egg flow into generators, and filter absorbed generator blocks in SpongeAbsorbEvent (RSK-020).
+[+] Moved GeneratorUpgradeListener from MONITOR to HIGHEST with ignoreCancelled = true so cancelled interactions do not open GUIs or mutate generators (RSK-021).
+[+] Replaced GeneratorDupeFixListener.delayMap with ConcurrentHashMap and evicted expired/disconnected entries on break and PlayerQuitEvent (RSK-024).
+[+] Hardened SellManager: added SellCommandUseEvent dispatch, pre-deposit stack zeroing, post-credit exception check, non-overwriting slot rollback, thread-safe User stats, and coalesced 5s batch persistence + shutdown flush for generator autosales (RSK-025).
+[+] Fixed nullable Double unboxing NPE in DeluxeSellwands and WildTools price provider hooks (RSK-027).
 
 ## 1.3.6 — Released
 

@@ -67,7 +67,7 @@ See [`../08-CONFIGURATION/04-generators-configuration.md`](../08-CONFIGURATION/0
 - **Emitted**: `GeneratorLoadEvent`, `GeneratorPlaceEvent`, `GeneratorBreakEvent`, `GeneratorUpgradeEvent`, `GeneratorCorruptedEvent`, `GeneratorGenerateItemEvent`.
 
 ## I. Security & Performance Notes
-- **Bugs/Risks**: Async `spawnParticle` calls (`GeneratorPlaceListener`, `GeneratorBreakListener`, `GeneratorFixHelper`, `GeneratorUpdateHelper`); `GeneratorDupeFixListener#delayMap` memory leak (`HashMap`, never evicted); `GeneratorPreventionListener` mutates explosions at `MONITOR` without `ignoreCancelled = true`; `SpongeAbsorbEvent` checks sponge block instead of absorbed blocks; `onWaterFlow` ignores lava. *(Corrupted break ghost generator fixed in `1.3.7`: `GeneratorBreakListener` now cancels both `BlockBreakEvent` and `PlayerInteractEvent` when `active.isCorrupted()`.)*
+- **Bugs/Risks**: Async `spawnParticle` calls (`GeneratorPlaceListener`, `GeneratorBreakListener`, `GeneratorFixHelper`, `GeneratorUpdateHelper`). *(Fixed in `1.3.7`: corrupted break ghost generator in `GeneratorBreakListener`, `GeneratorDupeFixListener#delayMap` `ConcurrentHashMap` + quit/TTL eviction, `GeneratorPreventionListener` `HIGHEST` + `ignoreCancelled = true` explosions + lava/liquid/dragon-egg protection + `SpongeAbsorbEvent#getBlocks()` filtering, and `GeneratorUpgradeListener` `HIGHEST` + `ignoreCancelled = true`.)*
 - **Performance**: `registerGenerator` calls `dbm.saveGenerator` inside `synchronized(this)`; `loadActiveGenerator` builds unbounded SQL `IN (?,?,...)` (can hit SQLite 999-param limit in mega-stacked chunks).
 
 ## J. Testing & Limitations

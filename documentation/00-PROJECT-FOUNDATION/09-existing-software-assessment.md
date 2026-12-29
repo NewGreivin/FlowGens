@@ -27,7 +27,7 @@ Inspected on `2026-12-28` at commit `9b622f8` on branch `develop` (clean working
 
 | Category | Count | Details |
 |---|---|---|
-| Java source files (`src/main/java`) | `114` | `11,469` raw lines (`9,796` non-blank lines), `42` packages containing `.java` files under `com.muhammaddaffa.nextgens`. |
+| Java source files (`src/main/java`) | `114` | `11,651` raw lines (`9,967` non-blank lines), `42` packages containing `.java` files under `com.muhammaddaffa.nextgens`. |
 | Resource files (`src/main/resources`) | `16` | `plugin.yml`, `config.yml`, `events.yml`, `generators.yml`, `generators_example.yml`, `generators/elemental_generators.yml`, `generators/orion_generators.yml`, `shop.yml`, `worth.yml`, `webhook.yml`, `data.yml`, 5 files under `gui/`. |
 | Bundled generator definitions | `28` | `24` in `generators.yml`, `2` in `elemental_generators.yml`, `2` in `orion_generators.yml`. |
 | Test files (`src/test/`) | `0` | Maintained outside the repo in a private external workspace per `AGENTS.md`. |
@@ -75,7 +75,7 @@ Inspected on `2026-12-28` at commit `9b622f8` on branch `develop` (clean working
 | `RSK-016` | **MEDIUM** *(Fixed in `1.3.7`)* | `AutosellManager.java`, `Autosell.java` | ~~**Ignored permission interval**: `Autosell.getAutosellInventoryInterval(player)` is never used for timing; global `autosell.inventory-interval` always applies.~~ — resolves lowest positive `nextgens.autosell.inv.<n>` (fallback `autosell.inventory-interval`) in one pass and dispatches via Folia `EntityScheduler`. |
 | `RSK-017` | **MEDIUM** *(Fixed in `1.3.7`)* | `generators.yml`, packs & `shop.yml` | ~~**Severe lore/value mismatches**: `slime_generator` drop `'1'` sells for `40` (lore `$3600`); `netherite_generator` upgrade `10000` / repair `5000` (lore `$50M`); `space_generator` swapped drop values; `"Nethrite Generator"` typo.~~ — fixed `"Nethrite"` typo and aligned drop values, upgrade cost (`$50M`), repair costs, and add-on pack lore/tiers. |
 
-*(Additional medium/low findings `RSK-018`–`RSK-030` remain open and are tracked in [`../14-TECHNICAL-REFERENCE/08-risk-register.md`](../14-TECHNICAL-REFERENCE/08-risk-register.md).)*
+*(Remaining open medium/low findings `RSK-018`, `RSK-022`, `RSK-023`, `RSK-026`, and `RSK-028`–`RSK-030` are tracked in [`../14-TECHNICAL-REFERENCE/08-risk-register.md`](../14-TECHNICAL-REFERENCE/08-risk-register.md); `RSK-019`–`RSK-021`, `RSK-024`, `RSK-025`, and `RSK-027` were resolved in `1.3.7`.)*
 
 ## 5. Documentation & Internal Metadata Drift
 
@@ -86,4 +86,4 @@ Inspected on `2026-12-28` at commit `9b622f8` on branch `develop` (clean working
 
 ## 6. Overall Maturity Assessment
 
-NextGens `1.3.7` (unreleased) represents a **mature, feature-rich, production-used Gens plugin** undergoing active stability/compatibility hardening (1.21 loading, shutdown safety, refund queue isolation, FancyHolograms isolation, auto-sell multipliers, telemetry removal, `RSK-001`–`RSK-017` fixes, `owner` SQL indexing with lazy unloaded-chunk cleanup, and externalized `pickup-in-progress`/`console-usage` messages). Its remaining engineering debt lies in **`RSK-018`–`RSK-030`**, **thread-safety on remaining Folia/async paths**, **unvalidated admin/config numeric inputs**, **minor command/config mismatches**, and **missing internal automated tests**.
+NextGens `1.3.7` (unreleased) represents a **mature, feature-rich, production-used Gens plugin** undergoing active stability/compatibility hardening (1.21 loading, shutdown safety, refund queue isolation, FancyHolograms isolation, auto-sell multipliers, telemetry removal, `RSK-001`–`RSK-017`, `RSK-019`–`RSK-021`, `RSK-024`, `RSK-025`, and `RSK-027` fixes, `owner` SQL indexing with lazy unloaded-chunk cleanup, coalesced dirty-user persistence, and externalized `pickup-in-progress`/`console-usage` messages). Its remaining engineering debt lies in **`RSK-018`, `RSK-022`, `RSK-023`, `RSK-026`, and `RSK-028`–`RSK-030`**, **thread-safety on remaining Folia/async paths**, **unvalidated admin/config numeric inputs**, **minor command/config mismatches**, and **missing internal automated tests**.

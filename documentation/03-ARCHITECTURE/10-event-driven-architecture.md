@@ -26,7 +26,7 @@ NextGens both **consumes** Bukkit/third-party events (14 listener classes) and *
 | `GeneratorBreakListener` | Always | `BlockBreakEvent`, `PlayerInteractEvent` | `HIGHEST`, `ignoreCancelled=true` |
 | `GeneratorPlaceListener` | Always | `BlockPlaceEvent` | `HIGHEST`, `ignoreCancelled=true` |
 | `GeneratorPreventionListener` | Always | 13 world/inventory events | **`MONITOR` mutation bug** on explosions; `HIGHEST` conflict on `BlockBreakEvent` |
-| `GeneratorUpgradeListener` | Always | `PlayerInteractEvent` | **`MONITOR` without `ignoreCancelled`** bug |
+| `GeneratorUpgradeListener` | Always | `PlayerInteractEvent` | `HIGHEST`, `ignoreCancelled = true` *(fixed in `1.3.7`)* |
 | `GeneratorLoadChunkListener` | Always | `ChunkLoadEvent`, `PlayerMoveEvent` | `MONITOR` |
 | `GeneratorDupeFixListener` | Always | `GeneratorBreakEvent` | `HIGHEST`, `ignoreCancelled=true` |
 | `PlayerJoinListener` | Always | `PlayerJoinEvent` | **`MONITOR`** (modifies inventory/runs cmds) |

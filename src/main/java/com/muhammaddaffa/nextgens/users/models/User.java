@@ -100,71 +100,71 @@ public class User {
         this.multiplier -= amount;
     }
 
-    public double getEarnings() {
+    public synchronized double getEarnings() {
         return earnings;
     }
 
-    public void setEarnings(double earnings) {
+    public synchronized void setEarnings(double earnings) {
         this.earnings = earnings;
     }
 
-    public void addEarnings(double amount) {
+    public synchronized void addEarnings(double amount) {
         this.earnings += amount;
     }
 
-    public void removeEarnings(double amount) {
+    public synchronized void removeEarnings(double amount) {
         this.earnings -= amount;
     }
 
-    public int getItemsSold() {
+    public synchronized int getItemsSold() {
         return itemsSold;
     }
 
-    public void setItemsSold(int itemsSold) {
+    public synchronized void setItemsSold(int itemsSold) {
         this.itemsSold = itemsSold;
     }
 
-    public void addItemsSold(int amount) {
+    public synchronized void addItemsSold(int amount) {
         this.itemsSold += amount;
     }
 
-    public void removeItemsSold(int amount) {
+    public synchronized void removeItemsSold(int amount) {
         this.itemsSold -= amount;
     }
 
-    public int getNormalSell() {
+    public synchronized int getNormalSell() {
         return normalSell;
     }
 
-    public void setNormalSell(int normalSell) {
+    public synchronized void setNormalSell(int normalSell) {
         this.normalSell = normalSell;
     }
 
-    public void addNormalSell(int amount) {
+    public synchronized void addNormalSell(int amount) {
         this.normalSell += amount;
     }
 
-    public void removeNormalSell(int amount) {
+    public synchronized void removeNormalSell(int amount) {
         this.normalSell -= amount;
     }
 
-    public int getSellwandSell() {
+    public synchronized int getSellwandSell() {
         return sellwandSell;
     }
 
-    public void setSellwandSell(int sellwandSell) {
+    public synchronized void setSellwandSell(int sellwandSell) {
         this.sellwandSell = sellwandSell;
     }
 
-    public void addSellwandSell(int amount) {
+    public synchronized void addSellwandSell(int amount) {
         this.sellwandSell += amount;
     }
 
-    public void removeSellwandSell(int amount) {
+    public synchronized void removeSellwandSell(int amount) {
         this.sellwandSell -= amount;
     }
 
-    public int getTotalSell() {
+    public synchronized int getTotalSell() {
         return this.normalSell + this.sellwandSell;
     }
 

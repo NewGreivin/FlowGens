@@ -28,7 +28,7 @@ This section documents **read-only static audit findings** across security, perm
 |---|---|---|
 | **CRITICAL** | 4 | Infinite recursion/inverted chance (`EventManager`), multiplier cliff (`SellDataCalculator`), `GeneratorTask` multi-thread/lag-dupe, `CorruptionTask` race/ignored flag |
 | **HIGH** | 8 | Slimefun typo, `/repairgens` disabled by default, corrupted break ghost generator, skyblock global wipe, `UpgradeGensInventory` delay-0 task leak, uncapped cashback exploit, PAPI null-player NPE + earnings bug, unsaved settings toggles |
-| **MEDIUM** | 10 | `RepairCommand` async/unsaved, `DiscordWebHook` SSRF/escaping/mentions, `SellwandManager` `uses == 0` unlimited, `GeneratorPreventionListener` `MONITOR` explosion mutation, `UpgradeListener` `MONITOR`, `ViewInventory` bypasses, `HandSellListener` air-click/full-inv, `User` linear lookups, `delayMap` leak, MySQL DDL *(`PlayableSound` double play & `AutosellManager` interval fixed in `1.3.7`)* |
+| **MEDIUM** | 5 | `RepairCommand` async/unsaved, `DiscordWebHook` SSRF/escaping/mentions, `ViewInventory` bypasses, `User` linear lookups / blocking `TrustCommand`, MySQL DDL *(`PlayableSound`, `AutosellManager`, `SellwandManager`, `GeneratorPreventionListener`, `GeneratorUpgradeListener`, `SellManager`, `DeluxeSellwands`, and `delayMap` fixed in `1.3.7`)* |
 | **LOW** | 9+ | Minor config typos, dead fields/imports, unused `database.immediate-saving`, deprecated `new URL(String)`, double formatting limits |
 
 *(Detailed risk register in [`10-known-security-risks.md`](10-known-security-risks.md) and [`../14-TECHNICAL-REFERENCE/08-risk-register.md`](../14-TECHNICAL-REFERENCE/08-risk-register.md).)*

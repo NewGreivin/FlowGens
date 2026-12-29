@@ -29,7 +29,7 @@ Administrative capabilities are exposed via `nextgens.admin` subcommands under `
 | `addmultiplier` (`addmulti`) | `<player> <amount>` | `user.addMultiplier(amount)` + async save. | No NaN/Infinity/negative/limit check. |
 | `removemultiplier` (`removemulti`) | `<player> <amount>` | `user.removeMultiplier(amount)` + async save. | Sender key `messages.multiplier-decrease` fixed in `1.3.7`. |
 | `setmultiplier` (`setmulti`) | `<player> <amount>` | `user.setMultiplier(amount)` + async save. | No NaN/Infinity/negative/limit check. |
-| `sellwand` (`sellwands`) | `<player> <multiplier> <uses>` | Gives PDC sellwand via `Common.addInventoryItem`. | No validation; `uses == 0` becomes unlimited! |
+| `sellwand` (`sellwands`) | `<player> <multiplier> <uses>` | Gives PDC sellwand via `Common.addInventoryItem`. | Normalizes `< 0` to `-1` (unlimited) and `0` to `1` (`1.3.7`). |
 | `repair` | `<player>` | Sets `corrupted = false` on player's active gens. | Runs async unsynchronized, **never calls `saveActiveGenerator`**, no `"all"`. |
 | `removegenerators` | `<player>` | Unregisters all player gens and sets blocks to `AIR`. | Online players only; no `STOPPING` check. |
 | `startevent` | `<id\|random>` | Force-starts event if none active. | `random` vulnerable to `EventManager#getRandomEvent()` bugs. |

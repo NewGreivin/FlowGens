@@ -201,6 +201,7 @@ public final class NextGens extends JavaPlugin {
         // save small things first
         this.refundManager.saveAll();
         this.eventManager.save();
+        this.sellManager.flushDirtyUsersNow();
     }
 
     private void keys() {
@@ -247,13 +248,16 @@ public final class NextGens extends JavaPlugin {
         }
         if (pm.getPlugin("WildTools") != null && NextGens.DEFAULT_CONFIG.getBoolean("sellwand.hooks.wildtools")) {
             Logger.info("Found WildTools! Registering hook...");
-            WildToolsAPI.getWildTools().getProviders().setPricesProvider((player, stack) -> api.getWorth(stack));
+            WildToolsAPI.getWildTools().getProviders().setPricesProvider((player, stack) -> {
+                Double value = api.getWorth(stack);
+                return (value == null || !Double.isFinite(value) || value <= 0) ? -1.0 : value;
+            });
         }
         if (pm.getPlugin("DeluxeSellwands") != null) {
             Logger.info("Found DeluxeSellwands! Registering hook...");
             DeluxeSellwands.getInstance().getPriceHandler().registerNewPriceHandler("NEXTGENS", (player, itemStack, i) -> {
-                double value = api.getWorth(itemStack);
-                return value <= 0 ? null :value;
+                Double value = api.getWorth(itemStack);
+                return (value == null || !Double.isFinite(value) || value <= 0) ? null : value;
             });
         }
         if (pm.getPlugin("LWC") != null) {

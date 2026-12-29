@@ -39,7 +39,7 @@ related_documents:
 ## Shop & Sellwand Price Hooks
 - **ShopGUIPlus** (`3.2.0`): `ShopGuiPlusApi.getItemStackPriceSell(stack)` (when `sell-options.hook_shopguiplus: true` and no `nextgens_drop_value` PDC).
 - **WildTools** (`2026.3`): `setPricesProvider((p, stack) -> api.getWorth(stack))` (gated by `sellwand.hooks.wildtools`).
-- **DeluxeSellwands** (`32c`): Registers `"NEXTGENS"` price handler — **unboxes `Double` without null check (NPE risk when `getWorth` returns `null`)!**
+- **DeluxeSellwands** (`32c`): Registers `"NEXTGENS"` price handler returning `null` when `getWorth` is `null`, non-finite, or `<= 0` *(unboxing NPE fixed in `1.3.7`)*.
 
 ## Slimefun (`RC-37`)
 - `GeneratorSlimefunPreventionListener` cancels `ExplosiveToolBreakBlocksEvent` when `Slimefun` is enabled (`NextGens.java:267`; `"Slimfun"` typo fixed in `1.3.7`).

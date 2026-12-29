@@ -24,6 +24,6 @@ related_documents:
 | **Holograms** | Each provider solo (`DecentHolograms`, `FancyHolograms` 2.9/2.10, `HolographicDisplays`), none installed, invalid `holograms.type` fallback, FancyHolograms background hex parsing. |
 | **Skyblock** | Multi-island / multi-world players on SSB2 & BentoBox — verify island leave/disband behavior, `island-pickup: false` vs `true`, offline owner refunds. |
 | **Container Protections** | Sellwand against LWC, Bolt, SSB2, BentoBox, and multi-page AdvancedChests (`advancedchests-member-sell: false/true`). |
-| **ShopGUIPlus / WildTools / DeluxeSellwands** | Stack-size pricing accuracy, `null` worth handling in DeluxeSellwands (check NPE!). |
+| **ShopGUIPlus / WildTools / DeluxeSellwands** | Stack-size pricing accuracy and `null` worth handling in WildTools & DeluxeSellwands *(unboxing NPE fixed in `1.3.7`; live test still required)*. |
 | **Slimefun** | Verify explosive pickaxe against placed generators (`"Slimfun"` typo fixed in `1.3.7`; live test still required). |
 | **Discord Webhooks** | Plain & embed payloads, blank URL behavior, HTTP 429/500 retry, shutdown with queued events. |

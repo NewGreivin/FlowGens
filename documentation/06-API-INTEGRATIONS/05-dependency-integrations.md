@@ -29,7 +29,7 @@ related_documents:
 | **SuperiorSkyblock2** | `softdepend` | Yes | `SSB2Listener` + `SellwandListener#hasAccess()`. |
 | **BentoBox** | `softdepend` | Yes | `BentoListener` + `SellwandListener#hasAccess()`. |
 | **WildTools** | `softdepend` | Yes | Price provider hook in `NextGens#hooks()` (`sellwand.hooks.wildtools`). |
-| **DeluxeSellwands** | `softdepend` | Yes | `"NEXTGENS"` price handler in `NextGens#hooks()` *(unboxing NPE risk!)*. |
+| **DeluxeSellwands** | `softdepend` | Yes | `"NEXTGENS"` price handler in `NextGens#hooks()` *(null-safe in `1.3.7`)*. |
 | **LWC** | `softdepend` | Yes | `canAccessProtection()` in `SellwandListener#hasAccess()`. |
 | **Bolt** | `softdepend` | Yes | `BoltAPI#canAccess(block, player, "interact")` in `SellwandListener#hasAccess()`. |
 | **AdvancedChests** | `softdepend` | Yes | Multi-page container selling in `SellwandListener#onInteract()`. |

@@ -26,7 +26,7 @@ import java.util.UUID;
 public class SellwandManager {
 
     public String getUsesPlaceholder(int uses) {
-        if (uses == -1) {
+        if (uses <= -1) {
             return NextGens.DEFAULT_CONFIG.getConfig().getString("sellwand.unlimited-placeholder");
         }
         return Common.digits(uses);
@@ -42,9 +42,18 @@ public class SellwandManager {
     }
 
     public boolean action(Player player, ItemStack stack, @Nullable Block block, Inventory... inventories) {
+        if (stack == null || stack.getAmount() != 1) {
+            if (player != null && stack != null && stack.getAmount() > 1) {
+                Utils.bassSound(player);
+            }
+            return false;
+        }
         // Extract data from the item
         ItemBuilder builder = new ItemBuilder(stack);
         ItemMeta meta = builder.getItemMeta();
+        if (meta == null) {
+            return false;
+        }
 
         Double multiplier = meta.getPersistentDataContainer().get(NextGens.sellwand_multiplier, PersistentDataType.DOUBLE);
         Integer uses = meta.getPersistentDataContainer().get(NextGens.sellwand_uses, PersistentDataType.INTEGER);
@@ -52,8 +61,18 @@ public class SellwandManager {
         Integer totalItemsSold = meta.getPersistentDataContainer().get(NextGens.sellwand_total_items, PersistentDataType.INTEGER);
 
         // Validate data
-        if (multiplier == null || uses == null || totalSold == null || totalItemsSold == null) {
+        if (multiplier == null || !Double.isFinite(multiplier) || uses == null || totalSold == null || totalItemsSold == null) {
             return false;
+        }
+
+        // Guard exhausted or corrupt non-unlimited wands (uses == 0 or < -1 must never wrap into -1 unlimited)
+        if (uses != -1 && uses <= 0) {
+            stack.setAmount(0);
+            if (player != null) {
+                NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.sellwand-broke");
+                player.playSound(player.getLocation(), XSound.ENTITY_ITEM_BREAK.get(), 1.0f, 1.0f);
+            }
+            return true;
         }
 
         // Perform the sell
@@ -61,19 +80,15 @@ public class SellwandManager {
         SellData data = NextGens.getInstance().getSellManager().performSell(player, sellwandData, block, inventories);
         if (data == null) return true;
 
-        // Update uses
-        int finalUses = uses - 1;
-
-        if (finalUses == 0) {
-            // Destroy the item
-            stack.setAmount(0);
-            NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.sellwand-broke");
-            player.playSound(player.getLocation(), XSound.ENTITY_ITEM_BREAK.get(), 1.0f, 1.0f);
-            return true;
-        }
-
-        // Update the Persistent Data Container
+        // Update finite uses (leave -1 unlimited untouched)
         if (uses > 0) {
+            int finalUses = uses - 1;
+            if (finalUses <= 0) {
+                stack.setAmount(0);
+                NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.sellwand-broke");
+                player.playSound(player.getLocation(), XSound.ENTITY_ITEM_BREAK.get(), 1.0f, 1.0f);
+                return true;
+            }
             builder.pdc(NextGens.sellwand_uses, finalUses);
         }
         builder.pdc(NextGens.sellwand_total_sold, totalSold + data.getTotalValue());
@@ -122,15 +137,16 @@ public class SellwandManager {
     }
 
     public ItemStack create(double multiplier, int uses) {
+        int normalizedUses = uses < 0 ? -1 : Math.max(1, uses);
         return ItemBuilder.fromConfig(NextGens.DEFAULT_CONFIG.getConfig(), "sellwand.item")
                 .pdc(NextGens.sellwand_global, UUID.randomUUID().toString())
                 .pdc(NextGens.sellwand_multiplier, multiplier)
-                .pdc(NextGens.sellwand_uses, uses)
+                .pdc(NextGens.sellwand_uses, normalizedUses)
                 .pdc(NextGens.sellwand_total_sold, 0D)
                 .pdc(NextGens.sellwand_total_items, 0)
                 .placeholder(new Placeholder()
                         .add("{multiplier}", Common.digits(multiplier))
-                        .add("{uses}", getUsesPlaceholder(uses))
+                        .add("{uses}", getUsesPlaceholder(normalizedUses))
                         .add("{total_sold}", Common.digits(0))
                         .add("{total_items}", Common.digits(0)))
                 .build();

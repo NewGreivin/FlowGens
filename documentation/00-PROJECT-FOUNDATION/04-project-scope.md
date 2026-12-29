@@ -31,7 +31,7 @@ related_documents:
 | Player & Trust Data | Per-UUID bonus max slots, personal multiplier, sell stats, toggles, trust member list & expiring 60s invite map (unused by `/gens trust`). | `VERIFIED` |
 | Pending Delivery | `RefundManager` persistent `data.yml` queue, 1s retry timer, 60s reminder cooldown, Folia entity scheduler bridge. | `VERIFIED` |
 | Persistence | HikariCP pool supporting SQLite (`generators.db`) and MySQL, batched async generator writes, YAML configs/data. | `VERIFIED` |
-| Integrations | PlaceholderAPI (23 placeholders), Vault, DecentHolograms, FancyHolograms, HolographicDisplays, ShopGUIPlus, SuperiorSkyblock2, BentoBox, WildTools, DeluxeSellwands, LWC, Bolt, AdvancedChests, Slimefun (broken check!), Discord webhooks. *(bStats and Spigot UpdateChecker removed in `1.3.7`.)* | `VERIFIED` |
+| Integrations | PlaceholderAPI (23 placeholders), Vault, DecentHolograms, FancyHolograms, HolographicDisplays, ShopGUIPlus, SuperiorSkyblock2, BentoBox, WildTools, DeluxeSellwands, LWC, Bolt, AdvancedChests, Slimefun, Discord webhooks. *(bStats and Spigot UpdateChecker removed in `1.3.7`.)* | `VERIFIED` |
 | Developer API | `GeneratorAPI`, 11 custom Bukkit events, `SellMultiplierProvider` registry, `HologramProvider` registry. | `VERIFIED` |
 
 ## Out of Scope / Explicitly Absent (`NOT IMPLEMENTED`)

@@ -20,7 +20,7 @@ related_documents:
 
 | Structure | Location | Issue | Growth Driver |
 |---|---|---|---|
-| `GeneratorDupeFixListener.delayMap` | `GeneratorDupeFixListener.java:14` | **Confirmed leak**: `HashMap<UUID, Long>` never evicts entries (no quit listener, no TTL prune). | Unique players who break a generator. |
+| `GeneratorDupeFixListener.delayMap` | `GeneratorDupeFixListener.java` | Fixed in `1.3.7` (`ConcurrentHashMap` with expired entry eviction on break and immediate removal on `PlayerQuitEvent`). | Online players within 1.5s upgrade window. |
 | `UserManager.userMap` | `UserManager.java:18` | Loads ALL DB users on startup and **never evicts** offline players. | Total lifetime players in `nextgens_user`. |
 | `GeneratorManager.activeGenerators` | `GeneratorManager.java:41` | **Never evicted** on `ChunkUnloadEvent` — stays resident until server restart. | Total generators in any visited chunk since boot. |
 | `NextGens.LOADED_CHUNKS` | `NextGens.java:60` | **Never evicted** on `ChunkUnloadEvent`. | Unique chunks loaded since boot. |

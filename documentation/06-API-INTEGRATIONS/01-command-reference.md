@@ -50,7 +50,7 @@ Cross-referenced with vendor documentation [Commands & Permissions](https://docs
 | `setmultiplier` | `setmulti` | `setmultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `SetMultiplierCommand` | No NaN/Inf/neg/limit check. |
 | `repair` | — | `repair <player>` | `nextgens.admin` | Any | Online players | `RepairCommand` | Async unsynced; **never saves**; no `"all"`. |
 | `removegenerators` | — | `removegenerators <player>` | `nextgens.admin` | Any | Online players | `RemoveGeneratorsCommand` | No `STOPPING` check. *(Historically called `removeall` in `1.1.1.yml`.)* |
-| `sellwand` | `sellwands` | `sellwand <player> <multiplier> <uses>` | `nextgens.admin` | Any | Online players | `SellwandCommand` | `uses == 0` becomes unlimited. |
+| `sellwand` | `sellwands` | `sellwand <player> <multiplier> <uses>` | `nextgens.admin` | Any | Online players | `SellwandCommand` | `< 0` → `-1` (unlimited); `0` normalized to `1` *(fixed in `1.3.7`)*. |
 | `startevent` | — | `startevent <event\|random>` | `nextgens.admin` | Any | Event IDs + `random` | `StartEventCommand` | `event` ID case-sensitive; `random` hits `EventManager` bug. |
 | `stopevent` | — | `stopevent` | `nextgens.admin` | Any | — | `StopEventCommand` | — |
 | `startcorruption` | — | `startcorruption` | `nextgens.admin` | Any | — | `StartCorruptionCommand` | Missing from `config.yml` `messages.help`. |
