@@ -41,4 +41,4 @@ NextGens has **no** standalone profile inspection GUI or `/profile` command (`NO
 ## Player Settings GUI (`/genssettings`)
 - Permission: `nextgens.settings`. Config: `gui/settings_gui.yml`.
 - Item types: `toggle_cashback` (no perm), `toggle_inventory_autosell` (checks `Autosell#hasAutosellInventoryPermission`), `toggle_gens_autosell` (checks `Autosell#hasAutosellGensPermission`), `DUMMY`.
-- **Persistence Bug (`RSK-012`)**: `PlayerSettingsInventory` **never calls `userRepository.saveUser(user)`** after toggling, so changes are lost on restart unless another action (like a sale or trust edit) triggers `saveUser(user)`!
+- **Persistence (`RSK-012`, fixed in `1.3.7`)**: `PlayerSettingsInventory` now persists changed toggles asynchronously via `ExecutorManager.getProvider().async(() -> userRepository.saveUser(user))`.

@@ -25,10 +25,10 @@ All issues below were discovered directly during static analysis of commit `bf53
 6. ~~**`RepairGensCommand`** (`RepairGensCommand.java:15`)~~ — **FIXED in `1.3.7`** (added `commands.repair_gens.enabled: true` in `config.yml` and defaulted missing key to `true` in `RepairGensCommand`).
 7. ~~**`GeneratorBreakListener`** (`GeneratorBreakListener.java:111-115,132-136`)~~ — **FIXED in `1.3.7`** (cancels `BlockBreakEvent` and `PlayerInteractEvent` when `active.isCorrupted()`).
 8. **`BentoListener` & `SSB2Listener`** — Wipes all generators across all worlds/islands instead of island-scoped; leaks holograms; `SSB2Listener` cancels `BlockStackEvent` at `MONITOR`. (**HIGH**)
-9. **`UpgradeGensInventory`** (`UpgradeGensInventory.java:125-128`) — Delay-0 `runTaskTimer` race before `UPGRADE_RUNNERS.put()`; stale slot writes on page change; Folia thread hazard. (**HIGH**)
-10. **`Utils#performCashback()`** (`Utils.java:82-125`) — No `<= 100` cap on `nextgens.cashback.<n>`; message displays pre-event `cashback`. (**HIGH**)
-11. **`GensExpansion`** (`GensExpansion.java:65,99-105,148-159,167`) — NPE on null player; `statistics_earnings_string` always `"0"`; missing null checks; case-sensitive `statistics_gens_`. (**HIGH**)
-12. **`PlayerSettingsInventory`** — Never calls `userRepository.saveUser(user)`. (**HIGH**)
+9. ~~**`UpgradeGensInventory`** (`UpgradeGensInventory.java`)~~ — **FIXED in `1.3.7`** (registers task before 1-tick start, synchronized `start()`/`stop()`, removes by expected instance, cancels on page change/left-click/shutdown; Folia global timer still applies).
+10. ~~**`Utils#performCashback()`** (`Utils.java:82-137`)~~ — **FIXED in `1.3.7`** (clamps permission & post-event percentage to `[0, 100]`, guards finite positive amounts, displays post-event percentage).
+11. ~~**`GensExpansion`** (`GensExpansion.java:62-171`)~~ — **FIXED in `1.3.7`** (global placeholders run before player/user lookup, `statistics_earnings_string` returns `(long) earnings`, null guards, case-insensitive `statistics_gens_`).
+12. ~~**`PlayerSettingsInventory`**~~ — **FIXED in `1.3.7`** (persists changed toggles asynchronously via `userRepository.saveUser(user)`).
 13. **`RemoveMultiplierCommand` vs `config.yml:409`** — `multiplier-decrease` vs `multiplier-decrase`. (**MEDIUM**)
 14. **`ViewCommand`** (`ViewCommand.java:26-27`) — `/gens view` without arg fails with `invalid-user`. (**MEDIUM**)
 15. **`PlayableSound`** (`PlayableSound.java:25-26`) — Plays every `XSound` twice. (**MEDIUM**)

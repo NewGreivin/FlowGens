@@ -26,5 +26,5 @@ related_documents:
 | `NextGens.LOADED_CHUNKS` | `NextGens.java:60` | **Never evicted** on `ChunkUnloadEvent`. | Unique chunks loaded since boot. |
 | `GeneratorManager.generatorCount` | `GeneratorManager.java:43` | Empty `Set<String>` values never removed from map when player picks up all gens. | Unique players who ever owned a generator. |
 | `DiscordExecute.messageQueue` | `DiscordExecute.java:24` | Unbounded `ConcurrentLinkedQueue` (drained only on send or after 3 retries). | Event burst volume if URL misconfigured/down. |
-| `UpgradeGensInventory.UPGRADE_RUNNERS` | `UpgradeGensInventory.java:26` | Delay-0 race can leave an uncancelled `UpgradeTask` running until GUI close. | Rapidly failing right-clicks. |
+| `UpgradeGensInventory.UPGRADE_RUNNERS` | `UpgradeGensInventory.java` | Fixed in `1.3.7` (registered before 1-tick start, synchronized `start()`/`stop()`, expected-task removal, cancelled on page/left-click/close/shutdown). | — |
 | `Generator#getRandomDrop()` | `Generator.java:54-68` | Transient GC pressure allocating & shuffling list per drop. | Drop frequency × total chance weight. |

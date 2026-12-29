@@ -14,6 +14,10 @@
 [+] Fixed Slimefun hook typo ("Slimfun" -> "Slimefun") so GeneratorSlimefunPreventionListener is registered when Slimefun is enabled.
 [+] Enabled /repairgens by default (added commands.repair_gens.enabled: true to config.yml and defaulted missing key to true in RepairGensCommand).
 [+] Fixed ghost generators when attempting to break a corrupted generator (cancelled BlockBreakEvent and PlayerInteractEvent when active.isCorrupted()).
+[+] Fixed UpgradeGensInventory repeating task leak race (register task before starting with 1-tick delay, synchronized start/stop, expected-task removal, and cancel on page change/left-click/shutdown).
+[+] Capped cashback percentages to [0, 100] in Utils#getCashback and Utils#performCashback (post-event), guarded finite positive amounts, and displayed the post-event percentage in messages.cashback.
+[+] Fixed GensExpansion null-player NPE on global placeholders, fixed statistics_earnings_string formatting without NumberFormatException/int overflow, added null guards, and made statistics_gens_ case-insensitive.
+[+] Persisted PlayerSettingsInventory toggle changes asynchronously via UserRepository#saveUser.
 
 ## 1.3.6 — Released
 

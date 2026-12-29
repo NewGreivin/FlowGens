@@ -1,6 +1,7 @@
 package com.muhammaddaffa.nextgens.gui;
 
 import com.muhammaddaffa.mdlib.fastinv.FastInv;
+import com.muhammaddaffa.mdlib.task.ExecutorManager;
 import com.muhammaddaffa.mdlib.utils.Common;
 import com.muhammaddaffa.mdlib.utils.ItemBuilder;
 import com.muhammaddaffa.mdlib.utils.Placeholder;
@@ -62,18 +63,24 @@ public class PlayerSettingsInventory extends FastInv {
             // set the items
             this.setItems(Utils.convertListToIntArray(slots), stack, event -> {
                 if (type == null || type.equalsIgnoreCase("dummy")) return;
+                boolean changed = false;
                 // check if the type is toggle cashback
                 if (type.equalsIgnoreCase("toggle_cashback")) {
                     user.setToggleCashback(!user.isToggleCashback());
+                    changed = true;
                     this.playSuccessSound();
                 }
                 // check if the type is toggle inventory autosell
                 if (type.equalsIgnoreCase("toggle_inventory_autosell")) {
                     if (Autosell.hasAutosellInventoryPermission(this.player)) {
                         user.setToggleInventoryAutoSell(!user.isToggleInventoryAutoSell());
+                        changed = true;
                         this.playSuccessSound();
                     } else {
-                        user.setToggleInventoryAutoSell(false);
+                        if (user.isToggleInventoryAutoSell()) {
+                            user.setToggleInventoryAutoSell(false);
+                            changed = true;
+                        }
                         this.playFailedSound();
                     }
                 }
@@ -81,11 +88,18 @@ public class PlayerSettingsInventory extends FastInv {
                 if (type.equalsIgnoreCase("toggle_gens_autosell")) {
                     if (Autosell.hasAutosellGensPermission(this.player)) {
                         user.setToggleGensAutoSell(!user.isToggleGensAutoSell());
+                        changed = true;
                         this.playSuccessSound();
                     } else {
-                        user.setToggleGensAutoSell(false);
+                        if (user.isToggleGensAutoSell()) {
+                            user.setToggleGensAutoSell(false);
+                            changed = true;
+                        }
                         this.playFailedSound();
                     }
+                }
+                if (changed) {
+                    ExecutorManager.getProvider().async(() -> NextGens.getInstance().getUserRepository().saveUser(user));
                 }
                 // update the item
                 this.setAllItems();

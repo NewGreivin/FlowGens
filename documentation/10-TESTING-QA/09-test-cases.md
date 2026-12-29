@@ -37,19 +37,19 @@ related_documents:
 | `TC-ECON-003` | `/worth` | Hold `STONE` (worth `50`) | Displays `$50` | Verified in source |
 | `TC-ECON-004` | Multipliers | Compare `0.99` vs `1.0` total multiplier | `1.0` pays `>= 0.99` | **FAILS** — cliff drop (`RSK-002`) |
 | `TC-ECON-005` | Hand-Sell | Right-click air holding drop item | Sells inventory | May skip due to `ignoreCancelled=true` |
-| `TC-ECON-006` | Cashback | Player has `nextgens.cashback.150` | Clamped to `<= 100%` | **FAILS** — refunds 150% (`RSK-010`) |
+| `TC-ECON-006` | Cashback | Player has `nextgens.cashback.150` | Clamped to `<= 100%` | Fixed in `1.3.7` — clamped to `[0, 100]` (`RSK-010`) |
 | `TC-SWAND-001` | Sellwand | Create & use sellwand with `uses: 0` | Cannot use / breaks | **FAILS** — becomes `-1` unlimited |
 | `TC-AUTO-001` | Autosell | Player has `nextgens.autosell.inv.5` | Sells every `5s` | **FAILS** — uses global `20s` (`RSK-016`) |
 | `TC-SHOP-001` | Shop | Buy gen with full inventory | Charged & queued in `data.yml` | Verified in source |
-| `TC-GUI-001` | Bulk Upgrade | Right-click maxed/unaffordable gen | Stops cleanly | **FAILS** — delay-0 race (`RSK-009`) |
+| `TC-GUI-001` | Bulk Upgrade | Right-click maxed/unaffordable gen | Stops cleanly | Fixed in `1.3.7` — registered before 1-tick start (`RSK-009`) |
 | `TC-GUI-002` | View Self | Player runs `/gens view` (no arg) | Opens own gen list | **FAILS** — `invalid-user` (`RSK-014`) |
-| `TC-USER-001` | Settings Save | Toggle setting & restart | Setting persists | **FAILS** — never calls `saveUser` (`RSK-012`) |
+| `TC-USER-001` | Settings Save | Toggle setting & restart | Setting persists | Fixed in `1.3.7` — async `saveUser` (`RSK-012`) |
 | `TC-USER-002` | Trust | `/gens trust add <friend>` | Friend can upgrade/repair | Verified in source |
 | `TC-REF-001` | Refunds | Login with pending `items.<uuid>` | Fills free slots, keeps overflow | Verified in source |
 | `TC-HOLO-001` | Holograms | Only DecentHolograms installed | Starts with DH, no FH error | Verified in source |
 | `TC-DISC-001` | Discord | Blank URL event fires | Silently skipped | **FAILS** — retries 3× & warns |
 | `TC-HOOK-001` | Skyblock | Leave island on SSB2 w/ gen on other world | Removes only island gens | **FAILS** — wipes all worlds (`RSK-008`) |
-| `TC-HOOK-002` | PAPI | Parse `%nextgens_total_generator%` with `null` player | Returns count | **FAILS** — NPE (`RSK-011`) |
+| `TC-HOOK-002` | PAPI | Parse `%nextgens_total_generator%` with `null` player | Returns count | Fixed in `1.3.7` — global placeholders run first (`RSK-011`) |
 | `TC-HOOK-003` | DeluxeSellwands | Price handler on non-sellable item | Returns `null` | **FAILS** — unboxing NPE risk |
 | `TC-API-001` | API | Call `GeneratorAPI#giveGenerator(uuid, id)` | Queues in `RefundManager` | Verified in source |
 | `TC-CMD-001` | Pickup | `/pickupgens` with `broken-pickup: false` | Skips corrupted gens | Verified in source |

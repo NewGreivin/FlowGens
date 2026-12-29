@@ -80,33 +80,49 @@ public class Utils {
     }
 
     public static void performCashback(Player player, UserManager userManager, double amount) {
-        // get the cashback for player
+        if (player == null || userManager == null || !Double.isFinite(amount) || amount <= 0) {
+            return;
+        }
+        // get the cashback for player (clamped to [0, 100])
         int cashback = Utils.getCashback(player);
         // if cashback is 0 or below, skip
         if (cashback <= 0) {
             return;
         }
+        var user = userManager.getUser(player);
         // call the custom event
-        PlayerCashbackEvent cashbackEvent = new PlayerCashbackEvent(player, userManager.getUser(player), cashback);
+        PlayerCashbackEvent cashbackEvent = new PlayerCashbackEvent(player, user, cashback);
         Bukkit.getPluginManager().callEvent(cashbackEvent);
         // check if event is cancelled
         if (cashbackEvent.isCancelled()) {
             return;
         }
+        // clamp final event percentage to [0, 100] to prevent infinite-money exploits
+        double rawPercentage = cashbackEvent.getPercentage();
+        if (!Double.isFinite(rawPercentage) || rawPercentage <= 0) {
+            return;
+        }
+        double percentage = Math.min(rawPercentage, 100.0);
         // get the cashback amount
-        double refund = ((amount * cashbackEvent.getPercentage()) / 100);
+        double refund = (amount * percentage) / 100.0;
+        if (!Double.isFinite(refund) || refund <= 0) {
+            return;
+        }
         // give back the money to the player
         VaultEconomy.deposit(player, refund);
         // send the message only if player has notify on
-        if (userManager.getUser(player).isToggleCashback()) {
+        if (user.isToggleCashback()) {
             NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.cashback", new Placeholder()
                     .add("{amount}", Common.digits(refund))
                     .add("{amount_formatted}", Utils.formatBalance((long) refund))
-                    .add("{percentage}", Common.digits(cashback)));
+                    .add("{percentage}", Common.digits(percentage)));
         }
     }
 
     public static int getCashback(Player player) {
+        if (player == null) {
+            return 0;
+        }
         int cashback = 0;
         String prefix = "nextgens.cashback.";
         for (PermissionAttachmentInfo pai : player.getEffectivePermissions()) {
@@ -122,7 +138,7 @@ public class Utils {
             } catch (NumberFormatException ignored) {
             }
         }
-        return cashback;
+        return Math.min(cashback, 100);
     }
 
     public static String formatBalance(long value) {

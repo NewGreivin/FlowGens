@@ -25,10 +25,10 @@ related_documents:
 | `RSK-006` | HIGH *(Fixed in `1.3.7`)* | `RepairGensCommand.java:15`, `config.yml:133` | ~~Missing `commands.repair_gens.enabled` disables `/repairgens` by default.~~ — added `enabled: true` default in `config.yml` and `getBoolean(..., true)` fallback in `RepairGensCommand`. |
 | `RSK-007` | HIGH *(Fixed in `1.3.7`)* | `GeneratorBreakListener.java:111-115,132-136` | ~~Missing `event.setCancelled(true)` on corrupted break (`animation-break: true`) creates ghost generator.~~ — now cancels both `BlockBreakEvent` and `PlayerInteractEvent` when `active.isCorrupted()`. |
 | `RSK-008` | HIGH | `BentoListener.java`, `SSB2Listener.java` | Wipes all generators across all worlds/islands; leaks holograms; SSB2 cancels `BlockStackEvent` at `MONITOR`. |
-| `RSK-009` | HIGH | `UpgradeGensInventory.java:125-128` | Delay-0 `runTaskTimer` race leaks repeating task before `UPGRADE_RUNNERS.put()`. |
-| `RSK-010` | HIGH | `Utils.java:82-125` | Uncapped `nextgens.cashback.<n>` (>100% infinite money); displays pre-event `cashback`. |
-| `RSK-011` | HIGH | `GensExpansion.java:65,99-105` | NPE on null player; `statistics_earnings_string` always `"0"`. |
-| `RSK-012` | HIGH | `PlayerSettingsInventory.java` | Settings toggles never persisted via `saveUser(user)`. |
+| `RSK-009` | HIGH *(Fixed in `1.3.7`)* | `UpgradeGensInventory.java` | ~~Delay-0 `runTaskTimer` race leaks repeating task before `UPGRADE_RUNNERS.put()`.~~ — registers task before 1-tick start, synchronized `start()`/`stop()`, removes by expected task, cancels on page change/left-click/shutdown. |
+| `RSK-010` | HIGH *(Fixed in `1.3.7`)* | `Utils.java:82-137` | ~~Uncapped `nextgens.cashback.<n>` (>100% infinite money); displays pre-event `cashback`.~~ — clamps permission and post-event percentage to `[0, 100]`, guards finite positive amounts, displays post-event percentage. |
+| `RSK-011` | HIGH *(Fixed in `1.3.7`)* | `GensExpansion.java:62-171` | ~~NPE on null player; `statistics_earnings_string` always `"0"`.~~ — handles global placeholders before player/user lookup, formats `(long) earnings` directly, adds config/null guards, makes `statistics_gens_` case-insensitive. |
+| `RSK-012` | HIGH *(Fixed in `1.3.7`)* | `PlayerSettingsInventory.java` | ~~Settings toggles never persisted via `saveUser(user)`.~~ — saves asynchronously via `UserRepository#saveUser(user)` whenever a setting changes. |
 | `RSK-013` | MEDIUM | `RemoveMultiplierCommand.java:31` | Reads `multiplier-decrease`; `config.yml:409` spells `multiplier-decrase`. |
 | `RSK-014` | MEDIUM | `ViewCommand.java:26-27` | `/gens view` without arg fails with `invalid-user`. |
 | `RSK-015` | MEDIUM | `PlayableSound.java:25-26` | Double `XSound` playback. |

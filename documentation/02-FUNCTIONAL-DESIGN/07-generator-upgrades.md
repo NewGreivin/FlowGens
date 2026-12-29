@@ -26,7 +26,7 @@ NextGens supports **three** upgrade flows, all converging on `GeneratorUpdateHel
 3. **Bulk Upgrade Menu** (`/upgradegens` → `UpgradeGensInventory`, `gui/upgrade_gens_gui.yml`): Groups all uncorrupted player-owned generators by ID via `MergedGenerator.generate(player)`.
    - **Left-click**: Upgrades 1 generator silently (no visual action/sound!).
    - **Right-click**: Starts `UpgradeTask` (`GensRunnable#runTaskTimer(plugin, 0, upgradeSpeed)`) upgrading through the snapshot list one item per `upgrade-speed` ticks (default `5`), showing progress item `{upgraded}/{total}` until finished or failure. Closing the GUI cancels the task and sends `messages.upgrade-total-spent`.
-   - *(Bugs: delay-0 `runTaskTimer` race before `UPGRADE_RUNNERS.put()`; task runs on global sync timer on Folia; clicking page buttons or left-click does not cancel active task; `totalSpent == 0` suppresses summary.)*
+   - *(Fixed in `1.3.7`: task is registered in `UPGRADE_RUNNERS` before 1-tick start with synchronized `start()`/`stop()`, removes by expected task, and cancels on page change, left-click, or shutdown. Remaining: task runs on global sync timer on Folia; `totalSpent == 0` suppresses summary.)*
 
 ## Transactional Execution (`GeneratorUpdateHelper`)
 

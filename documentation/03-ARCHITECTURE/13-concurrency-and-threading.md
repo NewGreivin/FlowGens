@@ -33,7 +33,7 @@ related_documents:
 | `NotifyTask` | `asyncTimer` | `interval * 20` | **UNSAFE**: calls `player.playSound(player.getLocation(), ...)` async. |
 | `EventManager` | `asyncTimer` | Delay `20`, period `2` | **UNSAFE**: unsynchronized `eventList`/`activeEvent`/`waitTime`/`index`. |
 | `AutosellManager` | `syncTimer` | Delay `20`, period `20` | **UNSAFE on Folia**: accesses all online players' inventories from global region. |
-| `UpgradeGensInventory.UpgradeTask` | `syncTimer` | Delay `0`, period `upgradeSpeed` | **UNSAFE on Folia** + delay-0 `UPGRADE_RUNNERS` race. |
+| `UpgradeGensInventory.UpgradeTask` | `syncTimer` | Delay `1`, period `upgradeSpeed` | Registered before start; synchronized `start()`/`stop()` *(still global sync timer on Folia)*. |
 | `DiscordExecute` worker | `asyncTimer` | Delay `1`, period `send-interval-ticks` | **Mostly safe** (`ConcurrentLinkedQueue`, `AtomicBoolean`); reads `WEBHOOK_CONFIG` unsynchronized. |
 | Particles (`Place`/`Break`/`Fix`/`Update`) | `async` | One-shot | **UNSAFE**: calls `world.spawnParticle()` / `createBlockData()` off main/region thread. |
 | `RepairCommand` | `async` | One-shot | **UNSAFE**: mutates `active.setCorrupted(false)` unsynchronized. |
