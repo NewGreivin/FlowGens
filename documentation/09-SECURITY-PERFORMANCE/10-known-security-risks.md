@@ -28,4 +28,4 @@ For the complete numbered Risk Register (`RSK-001`–`RSK-030`) with exact line 
 9. ~~**`RSK-009` (`HIGH`)**: `UpgradeGensInventory` delay-0 `runTaskTimer` race leaks repeating upgrade tasks.~~ *(Fixed in `1.3.7`.)*
 10. ~~**`RSK-011` (`HIGH`)**: `GensExpansion` NPE on null player + `statistics_earnings_string` always returns `"0"`.~~ *(Fixed in `1.3.7`.)*
 
-*(Medium findings `RSK-013`–`RSK-029` have also been resolved in `1.3.7`; only low-severity cleanup items under `RSK-030` remain open.)*
+*(Medium findings `RSK-013`–`RSK-029` and low-severity cleanup `RSK-030` have also been resolved in `1.3.7`.)*

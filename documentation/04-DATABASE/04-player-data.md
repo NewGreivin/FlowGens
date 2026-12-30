@@ -16,8 +16,8 @@ related_documents:
 
 # Player Data (`nextgens_user`)
 
-- **Loading**: `UserRepository#loadUsers()` runs `SELECT * FROM nextgens_user` once asynchronously during `onEnable()`, reads columns by **positional index `1..11`**, populates `UserManager.userMap`, and calls `finishLoading()`. Throws `IllegalStateException` on `SQLException` (aborts plugin startup).
-- **Saving**: `UserRepository#saveUser(User)` delegates to `saveUsers(List.of(user))` using batch upsert (`ON DUPLICATE KEY UPDATE` / `ON CONFLICT(uuid) DO UPDATE`). No explicit transaction wrapper (`autoCommit` remains default `true`).
+- **Loading**: `UserRepository#loadUsers()` runs an explicit column `SELECT` from `nextgens_user` once asynchronously during `onEnable()`, reads columns **by name**, populates `UserManager.userMap`, and calls `finishLoading()`. Throws `IllegalStateException` on `SQLException` (aborts plugin startup).
+- **Saving**: `UserRepository#saveUser(User)` delegates to `saveUsers(List<User>)`, serialized under `writeLock`, using transactional (`autoCommit = false` + commit/rollback) chunked batch upserts (`250` rows/batch; `ON DUPLICATE KEY UPDATE` / `ON CONFLICT(uuid) DO UPDATE`). `resetAllBonus()` runs one bulk `UPDATE nextgens_user SET bonus = 0 WHERE bonus != 0` under the same `writeLock`.
 - **Call Sites of `saveUser(user)`**:
   1. `AddMaxCommand`
   2. `RemoveMaxCommand`
@@ -27,9 +27,6 @@ related_documents:
   6. `SetMultiplierCommand`
   7. `TrustCommand` (`add` & `remove`)
   8. `SellManager#sellInventories()`
-- **Missing Save Call Sites (Data Loss Risks)**:
-  - `PlayerSettingsInventory` (toggling cashback / inventory autosell / gens autosell)
-  - `SellManager#sell(Player, ItemStack)` (generator auto-sell earnings & items sold)
-  - `NextGens#onDisable()` (does NOT call `saveUsers`!)
+- **Persistence Coverage (`1.3.7`)**: `PlayerSettingsInventory` saves toggles asynchronously on click, `SellManager` flushes dirty generator-autosell stats every 5s and on shutdown (`NextGens#onDisable()`), and `/gens resetmax all` uses `resetAllBonus()`.
 - **Member Set Serialization**: Stored as semicolon-joined UUID string (`""` if empty); deserialized via `split(";")`, trimming blanks and calling `UUID.fromString`.
-- **Positional Index Hazard**: `extractUserFromResultSet` reads `result.getString(1)..getString(11)` instead of column names — reordering columns in an existing DB would silently corrupt reads!
+- ~~**Positional Index Hazard**~~ — **FIXED in `1.3.7`** (explicit column list + named `ResultSet` getters).

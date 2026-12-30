@@ -23,7 +23,7 @@ related_documents:
 | Toggle cashback command | `update_logs/1.0.9.yml` | Removed | Replaced by `/genssettings` GUI. |
 | Periodic auto-save & save-on-stop | `update_logs/1.1.1.yml` | Removed | Replaced by coalesced async writes (`DatabaseManager`). |
 | `bStats` metrics & Spigot/BuiltByBit updater | `NextGens.java`, `pom.xml` | Removed (`1.3.7`) | Deleted `BSTATS_ID`, `SPIGOT_ID`, `BUILTBYBIT_ID`, `bstats-bukkit`, and `UpdateChecker` hook. |
-| `auto-save.enabled`, `shift-pickup` | `Settings.java:47` | Dead key | `auto-save.enabled` still read by `Settings` despite removal from `config.yml`. (`shift-pickup` was only read by removed bStats.) |
+| `auto-save.enabled`, `shift-pickup` | `Settings.java` | Removed (`1.3.7`) | Removed dead `Settings.AUTO_SAVE_ENABLED` field and stale `LinkerServices` import. |
 | `database.immediate-saving` | `config.yml:36` | Dead key | Present in YAML, never read in Java. |
 | `commands.removeall` | `update_logs/1.1.1.yml` | Renamed | Now `/gens removegenerators`. |
 | `FabledSkyblock` hook | `plugin.yml:23`, `update_logs/1.0.9.yml` | Removed/Absent | Still in `plugin.yml` `softdepend`; zero Java code. |
@@ -35,4 +35,4 @@ related_documents:
 | `GeneratorPreventionListener#getTopInventory()` | `GeneratorPreventionListener.java:220-229` | Unused | Private dead method. |
 | `HologramManager#unregister()` | `HologramManager.java:59` | Unused internally | Public extension hook. |
 | `DiscordWebHook` rich embed helpers | `DiscordWebHook.java` | Unused internally | `Footer`, `Thumbnail`, `Image`, `Author`, `Field`, `avatarUrl`, `tts`. |
-| `messages.global-reset`, `give-all` | `config.yml` | Unused keys | No matching command paths (`messages.global-repair` is now used by `/gens repair all` as of `1.3.7`). |
+| `messages.global-reset`, `global-repair`, `give-all` | `config.yml` | Active (`1.3.7`) | Used by `/gens resetmax all`, `/gens repair all`, and `/gens give all`. |

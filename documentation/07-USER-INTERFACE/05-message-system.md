@@ -26,4 +26,4 @@ NextGens delivers player-facing messages through three mechanisms:
    - `sound.enabled` (`PlayableSound`)
 
 ## Number Formatting (`FormatBalance.java`)
-Maps thresholds up to `10^15` (`K`, `M`, `B`, `T`, `Q`) with up to 1 decimal place when truncated value `< 100`. Values `>= 10^18` keep suffix `Q` (e.g., `1000Q`). Input type is `long`, truncating decimals and clamping doubles `> Long.MAX_VALUE`.
+Maps thresholds up to `10^18` (`K`, `M`, `B`, `T`, `Q`, `Qi`) using a shared `static final` `NavigableMap`, with up to 1 decimal place when truncated value `< 100`. Input type is `long`, covering the full `Long.MIN_VALUE..Long.MAX_VALUE` range (`-9.2Qi..9.2Qi`).

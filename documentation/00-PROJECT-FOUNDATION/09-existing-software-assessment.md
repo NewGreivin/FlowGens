@@ -23,11 +23,11 @@ related_documents:
 
 ## 1. Repository Inventory Summary
 
-Inspected on `2026-12-29` on branch `develop` (above commit `370bcfb`; initially baselined at `bf537ab` on `master`):
+Inspected on `2026-12-29` on branch `develop` (above commit `c755259`; initially baselined at `bf537ab` on `master`):
 
 | Category | Count | Details |
 |---|---|---|
-| Java source files (`src/main/java`) | `114` | `12,431` raw lines (`10,703` non-blank lines), `42` packages containing `.java` files under `com.muhammaddaffa.nextgens`. |
+| Java source files (`src/main/java`) | `114` | `12,684` raw lines (`10,936` non-blank lines), `42` packages containing `.java` files under `com.muhammaddaffa.nextgens`. |
 | Resource files (`src/main/resources`) | `16` | `plugin.yml`, `config.yml`, `events.yml`, `generators.yml`, `generators_example.yml`, `generators/elemental_generators.yml`, `generators/orion_generators.yml`, `shop.yml`, `worth.yml`, `webhook.yml`, `data.yml`, 5 files under `gui/`. |
 | Bundled generator definitions | `28` | `24` in `generators.yml`, `2` in `elemental_generators.yml`, `2` in `orion_generators.yml`. |
 | Test files (`src/test/`) | `0` | Maintained outside the repo in a private external workspace per `AGENTS.md`. |
@@ -75,15 +75,15 @@ Inspected on `2026-12-29` on branch `develop` (above commit `370bcfb`; initially
 | `RSK-016` | **MEDIUM** *(Fixed in `1.3.7`)* | `AutosellManager.java`, `Autosell.java` | ~~**Ignored permission interval**: `Autosell.getAutosellInventoryInterval(player)` is never used for timing; global `autosell.inventory-interval` always applies.~~ — resolves lowest positive `nextgens.autosell.inv.<n>` (fallback `autosell.inventory-interval`) in one pass and dispatches via Folia `EntityScheduler`. |
 | `RSK-017` | **MEDIUM** *(Fixed in `1.3.7`)* | `generators.yml`, packs & `shop.yml` | ~~**Severe lore/value mismatches**: `slime_generator` drop `'1'` sells for `40` (lore `$3600`); `netherite_generator` upgrade `10000` / repair `5000` (lore `$50M`); `space_generator` swapped drop values; `"Nethrite Generator"` typo.~~ — fixed `"Nethrite"` typo and aligned drop values, upgrade cost (`$50M`), repair costs, and add-on pack lore/tiers. |
 
-*(All CRITICAL, HIGH, and MEDIUM findings `RSK-001`–`RSK-029` have been resolved in `1.3.7`; only low-severity cleanup items grouped under `RSK-030` remain in [`../14-TECHNICAL-REFERENCE/08-risk-register.md`](../14-TECHNICAL-REFERENCE/08-risk-register.md).)*
+*(All baseline findings `RSK-001`–`RSK-030` have been resolved in `1.3.7`; see [`../14-TECHNICAL-REFERENCE/08-risk-register.md`](../14-TECHNICAL-REFERENCE/08-risk-register.md).)*
 
 ## 5. Documentation & Internal Metadata Drift
 
 - ~~`docs/holograms.md:21` cites `de.oliver:FancyHolograms:2.9.1`; `pom.xml:289` declares `2.10.0`.~~ *(Synced to `2.10.0` in `1.3.7`.)*
-- `config.yml` `messages.help` advertises `/gens resetmax <player|all>`, which only implements `OnlinePlayerArg` (`/gens repair <player|all>` and `messages.global-repair` now work in `1.3.7`). `messages.global-reset` and `messages.give-all` remain unused, and `/gens startcorruption` is missing from `messages.help`.
-- ~~`NextGens#connectMetrics()` and `shift-pickup` references.~~ *(Removed in `1.3.7`.)* `Settings.java:47` still reads the removed key `auto-save.enabled`.
+- ~~`config.yml` `messages.help` drift (`/gens resetmax <player|all>`, `/gens repair <player|all>`, `/gens give <player|all>`, `/gens startcorruption`, and `messages.global-reset`/`global-repair`/`give-all`).~~ *(All implemented and synced in `1.3.7`.)*
+- ~~`NextGens#connectMetrics()`, `shift-pickup`, and `Settings.AUTO_SAVE_ENABLED` (`auto-save.enabled`).~~ *(Removed in `1.3.7`.)*
 - ~~`DatabaseManager.java` sets legacy MySQL driver class `com.mysql.jdbc.Driver`.~~ *(Resolved in `1.3.7` via auto-detection preferring `com.mysql.cj.jdbc.Driver` with fallback.)*
 
 ## 6. Overall Maturity Assessment
 
-NextGens `1.3.7` (unreleased) represents a **mature, feature-rich, production-used Gens plugin** undergoing active stability/compatibility hardening (1.21 loading, shutdown safety, refund queue isolation, FancyHolograms isolation, auto-sell multipliers, telemetry removal, all `RSK-001`–`RSK-029` critical/high/medium fixes, `owner` SQL indexing with lazy unloaded-chunk cleanup, `O(1)` player name caching and non-blocking `/gens trust`, coalesced dirty-user persistence, Folia-safe particles/notifications/view pickups, and externalized `pickup-in-progress`/`console-usage`/`invalid-target` messages). Its remaining engineering debt lies in **low-severity polish (`RSK-030`)**, **minor command/help-text alignment**, and **missing in-repo automated tests**.
+NextGens `1.3.7` (unreleased) represents a **mature, feature-rich, production-used Gens plugin** hardened for high scale (1.21 loading, shutdown safety, refund queue isolation, FancyHolograms isolation, auto-sell multipliers, telemetry removal, all `RSK-001`–`RSK-030` findings resolved, `owner` SQL indexing with lazy unloaded-chunk cleanup, `O(1)` player name caching and non-blocking `/gens trust`, transactional batched user persistence, chunked `/gens give all` and single-SQL `/gens resetmax all`, Folia-safe particles/notifications/view pickups, and externalized `pickup-in-progress`/`console-usage`/`invalid-target` messages). Its remaining engineering gap is **missing in-repo automated tests** *(maintained externally per `AGENTS.md`)* and **live Minecraft/Folia integration verification**.

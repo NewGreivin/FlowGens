@@ -468,11 +468,12 @@ messages:
     - '&6/itemworth &7- get the worth of the item that you holding'
     - '&6/settings &7- open up the player settings menu'
     - "&7"
-    - '&6/gens give <player> <generator> <amount> &7- give generator to player'
+    - '&6/gens give <player|all> <generator> [amount] &7- give generator to player or everyone online'
     - '&6/gens addmax <player> <amount> &7- add bonus max generator'
     - '&6/gens removemax <player> <amount> &7- remove bonus max generator'
     - '&6/gens resetmax <player|all> &7- clear the bonus max generator'
     - '&6/gens repair <player|all> &7- repair broken generator for specific players or globally'
+    - '&6/gens startcorruption &7- force start a corruption wave'
     - '&6/gens startevent <event> &7- force to start an event'
     - '&6/gens stopevent &7- force stop the running event'
     - '&6/gens sellwand <player> <multiplier> <uses> &7- give player a sellwand'

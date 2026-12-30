@@ -39,6 +39,12 @@
 [+] Eliminated main-thread lag and NPEs in /gens trust and User lookups: added O(1) UUID<->name caching in UserManager/User, moved uncached OfflinePlayer(String) lookups off the main thread with syntax validation and per-player spam protection, fixed null-name handling in User#getMemberNames/isMember/removeMember, and added messages.invalid-target to config.yml (RSK-026).
 [+] Fixed ViewInventory pickup handling: enforced NextGens.STOPPING and broken-pickup (sending messages.pickup-broken), read generator-break-options from main config.yml instead of view_gui.yml, guarded nullable user/world names, and cleared blocks via GeneratorManager#clearGeneratorBlock for Folia/lazy-chunk safety (RSK-028).
 [+] Dispatched generator particles and corruption reminder sounds on their owning main/region/entity threads (GeneratorParticle with cached BlockData, GeneratorPlaceListener, GeneratorBreakListener, GeneratorFixHelper, GeneratorUpdateHelper, and NotifyTask with Folia EntityScheduler + reload support) (RSK-029).
+[+] Switched UserRepository to explicit column selection and named ResultSet reads, added transactional chunked batch saves (250 rows/batch) serialized under a write lock, and synchronized User#bonus accessors (RSK-030).
+[+] Removed unused Settings.AUTO_SAVE_ENABLED (auto-save.enabled) and stale imports from Settings.java (RSK-030).
+[+] Added quintillion ("Qi", 10^18) suffix to FormatBalance and made its suffix map static final (RSK-030).
+[+] Fixed UpgradeInventory to pass the viewing player (instead of null) to PlaceholderAPI and isolated PlaceholderAPI calls behind an isPluginEnabled check so servers without PAPI never fail (RSK-030).
+[+] Validated ShopInventory costs to block negative/non-finite prices (logging a warning and failing safely) and skip Vault withdraw calls for free (cost == 0) shop items (RSK-030).
+[+] Implemented /gens resetmax all (in-memory bonus reset + single serialized SQL UPDATE using messages.global-reset) and /gens give all <generator> [amount] (amount capped to 1..10,000, batched 50 players/tick with Folia EntityScheduler support using messages.give-all), and synced config.yml messages.help (including /gens startcorruption).
 
 ## 1.3.6 — Released
 

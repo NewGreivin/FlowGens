@@ -104,22 +104,22 @@ public class User {
         return Bukkit.getOfflinePlayer(id).getName();
     }
 
-    public int getBonus() {
+    public synchronized int getBonus() {
         return bonus;
     }
 
-    public void setBonus(int bonus) {
+    public synchronized void setBonus(int bonus) {
         this.bonus = bonus;
         if (this.bonus < 0) {
             this.bonus = 0;
         }
     }
 
-    public void addBonus(int amount) {
+    public synchronized void addBonus(int amount) {
         this.bonus += amount;
     }
 
-    public void removeBonus(int amount) {
+    public synchronized void removeBonus(int amount) {
         this.bonus -= amount;
         if (this.bonus < 0) {
             this.bonus = 0;
