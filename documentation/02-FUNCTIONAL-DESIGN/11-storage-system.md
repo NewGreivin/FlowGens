@@ -3,7 +3,7 @@ id: FD-GEN-011
 title: Storage System
 status: not_implemented
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:

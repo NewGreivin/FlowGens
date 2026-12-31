@@ -3,7 +3,7 @@ id: FD-002
 title: Complete Feature Catalog
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -42,8 +42,8 @@ related_documents:
 | `FEAT-ECON-004` | Additive Sell Multiplier Registry & Cap | System | `SellMultiplierRegistry`, `SellDataCalculator` | `MOD-ECON-001` | `PARTIALLY VERIFIED` (cliff bug at `1.0`) |
 | `FEAT-ECON-005` | Hand-Sell Full Inventory | Player | `HandSellListener` (`RIGHT` on drop) | `MOD-ECON-001` | `VERIFIED` |
 | `FEAT-ECON-006` | Permission Cashback on Upgrade/Repair | Player | `Utils#performCashback()` | `MOD-ECON-001` | `PARTIALLY VERIFIED` (uncapped exploit) |
-| `FEAT-SWAND-001` | Persistent PDC Sellwands | Player/Admin | `/gens sellwand`, `SellwandListener` | `MOD-SWAND-001` | `VERIFIED` *(`uses == 0` & stack guards fixed in `1.3.7`)* |
-| `FEAT-AUTO-001` | Inventory & Generator Autosell + Settings GUI | Player | `AutosellManager`, `GeneratorTask`, `/genssettings` | `MOD-AUTO-001` | `VERIFIED` *(interval & save fixed in `1.3.7`)* |
+| `FEAT-SWAND-001` | Persistent PDC Sellwands | Player/Admin | `/gens sellwand`, `SellwandListener` | `MOD-SWAND-001` | `VERIFIED` *(`uses == 0` & stack guards fixed in `1.4.0`)* |
+| `FEAT-AUTO-001` | Inventory & Generator Autosell + Settings GUI | Player | `AutosellManager`, `GeneratorTask`, `/genssettings` | `MOD-AUTO-001` | `VERIFIED` *(interval & save fixed in `1.4.0`)* |
 | `FEAT-SHOP-001` | Paginated Generator Shop | Player/Staff | `/genshop [player]` (`ShopInventory`) | `MOD-SHOP-001` | `VERIFIED` |
 | `FEAT-GUI-002` | Generator List & Pickup View GUI | Player/Staff | `/gens view [player]` (`ViewInventory`) | `MOD-GUI-001` | `PARTIALLY VERIFIED` (self-view & config bugs) |
 | `FEAT-USER-001` | Player Data, Limits & Stats Persistence | System | `UserManager`, `UserRepository` | `MOD-USER-001` | `VERIFIED` |
@@ -51,7 +51,7 @@ related_documents:
 | `FEAT-REF-001` | Pending Overflow Generator Delivery Queue | System | `RefundManager`, `RefundListener` | `MOD-REF-001` | `VERIFIED` |
 | `FEAT-HOLO-001` | Multi-Provider Hologram Abstraction | System | `HologramManager` + 3 providers | `MOD-HOLO-001` | `VERIFIED` |
 | `FEAT-DISC-001` | Async Batched Discord Event Webhooks | System | `DiscordExecute`, `DiscordWebHook` | `MOD-DISC-001` | `VERIFIED` |
-| `FEAT-HOOK-001` | Skyblock Cleanup Hooks (SSB2, BentoBox) | System | `SSB2Listener`, `BentoListener` | `MOD-HOOK-001` | `VERIFIED` *(island-scoped in `1.3.7`)* |
+| `FEAT-HOOK-001` | Skyblock Cleanup Hooks (SSB2, BentoBox) | System | `SSB2Listener`, `BentoListener` | `MOD-HOOK-001` | `VERIFIED` *(island-scoped in `1.4.0`)* |
 | `FEAT-HOOK-002` | PlaceholderAPI Expansion (23 placeholders) | System | `GensExpansion` | `MOD-HOOK-001` | `PARTIALLY VERIFIED` (null NPE, earnings bug) |
 | `FEAT-HOOK-003` | External Price/Protection Hooks | System | `WildTools`, `DeluxeSellwands`, `LWC`, `Bolt`, `AdvancedChests`, `ShopGUIPlus` | `MOD-HOOK-001` | `VERIFIED` |
 | `FEAT-API-001` | Public `GeneratorAPI` & 11 Events | Developers | `NextGens.getApi()`, `api.events.*` | `MOD-API-001` | `VERIFIED` |

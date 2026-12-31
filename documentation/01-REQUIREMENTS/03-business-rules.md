@@ -3,7 +3,7 @@ id: REQ-BR-001
 title: Business Rules
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -46,6 +46,6 @@ Every rule below is directly enforced in source code (`VERIFIED`). Discrepancies
 - **BR-012 (Worth Precedence)**: `GeneratorAPI#getWorth(ItemStack)` returns `null` for generator items; otherwise checks: (1) ShopGUIPlus (if hooked & no `drop_value` PDC), (2) `drop_value` PDC × amount, (3) `worth.yml` custom item × amount, (4) `worth.yml` material × amount.
 - **BR-013 (Additive Multipliers & Cap)**: All 5 `SellMultiplierProvider` values `> 0` are summed (not multiplied!). If `player-multiplier-limit.enabled`, sum is clamped to `limit`. Effective formula: `totalMultiplier < 1 ? totalValue * (totalMultiplier + 1) : totalValue * totalMultiplier`. *(Contains cliff bug at `1.0`!)*
 - **BR-014 (Permission Multiplier Max)**: Only the **highest** finite `nextgens.multiplier.sell.<v>` (with `_` replaced by `.`) counts — permissions do not stack with each other.
-- **BR-015 (Sellwand Durability)**: Uses of `-1` represent unlimited uses. Uses `> 0` decrement by 1 only when at least one item is sold; reaching `0` destroys the wand. Stacked wands (`amount != 1`) are rejected and `uses <= 0` (`!= -1`) cannot wrap into `-1` *(fixed in `1.3.7`)*.
+- **BR-015 (Sellwand Durability)**: Uses of `-1` represent unlimited uses. Uses `> 0` decrement by 1 only when at least one item is sold; reaching `0` destroys the wand. Stacked wands (`amount != 1`) are rejected and `uses <= 0` (`!= -1`) cannot wrap into `-1` *(fixed in `1.4.0`)*.
 - **BR-016 (Cashback Max)**: Only the **highest** positive integer `nextgens.cashback.<n>` counts; refund is `(amount * event.getPercentage()) / 100`. *(No `<= 100` cap!)*
 - **BR-017 (Sellwand Container Access)**: Selling requires passing enabled checks for Bolt (`"interact"`), LWC (`canAccessProtection`), SuperiorSkyblock2 (own island match), and BentoBox (`memberSet` contains player). AdvancedChests additionally requires `owner || advancedchests-member-sell`.

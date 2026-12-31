@@ -3,7 +3,7 @@ id: API-PAPI-001
 title: PlaceholderAPI Integration
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -35,7 +35,7 @@ Cross-referenced with vendor documentation [Placeholders](https://docs.blocksmit
 | `%nextgens_statistics_itemsold_formatted%` | `equalsIgnoreCase` | `Utils.formatBalance(user.getItemsSold())` | — |
 | `%nextgens_statistics_itemsold%` | `equalsIgnoreCase` | `Common.digits(user.getItemsSold())` | — |
 | `%nextgens_statistics_earnings_formatted%` | `equalsIgnoreCase` | `Utils.formatBalance((long) user.getEarnings())` | Truncates double → long |
-| `%nextgens_statistics_earnings_string%` | `equalsIgnoreCase` | `String.valueOf((long) earnings)` (`"0"` if non-finite) | Fixed in `1.3.7` (no comma-decimal `Double.parseDouble` bug or `int` overflow). |
+| `%nextgens_statistics_earnings_string%` | `equalsIgnoreCase` | `String.valueOf((long) earnings)` (`"0"` if non-finite) | Fixed in `1.4.0` (no comma-decimal `Double.parseDouble` bug or `int` overflow). |
 | `%nextgens_statistics_earnings%` | `equalsIgnoreCase` | `Common.digits(user.getEarnings())` | — |
 | `%nextgens_multiplier%` | `equalsIgnoreCase` | `Common.digits(SellDataCalculator.resolveTotalMultiplier(...))` | Matches payout (uses `player-multiplier-limit` & default `1.0x`) |
 | `%nextgens_multiplier_short%` | `equalsIgnoreCase` | `Common.format(SellDataCalculator.resolveTotalMultiplier(...))` | Matches payout |

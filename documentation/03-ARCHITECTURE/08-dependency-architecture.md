@@ -3,7 +3,7 @@ id: ARCH-008
 title: Dependency Architecture
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -20,7 +20,7 @@ related_documents:
 
 ```mermaid
 flowchart LR
-    subgraph Shaded["Bundled Inside NextGens-1.3.7.jar (Relocated)"]
+    subgraph Shaded["Bundled Inside NextGens-1.4.0.jar (Relocated)"]
         MDLib["MDLib 2.4.9\n→ .nextgens.mdlib"]
         Hikari["HikariCP 7.1.0\n→ .nextgens.database.hikaricp"]
     end
@@ -61,4 +61,4 @@ flowchart LR
 ```
 
 ## Relocation Rules (`pom.xml:36-49`)
-Relocating `com.zaxxer.hikari` and `com.muhammaddaffa.mdlib` prevents classpath clashes with other plugins shipping different versions of those libraries (`org.bstats` removed in `1.3.7`). `plugin.yml` sets `load: POSTWORLD` so worlds exist before chunk indices and hooks initialize.
+Relocating `com.zaxxer.hikari` and `com.muhammaddaffa.mdlib` prevents classpath clashes with other plugins shipping different versions of those libraries (`org.bstats` removed in `1.4.0`). `plugin.yml` sets `load: POSTWORLD` so worlds exist before chunk indices and hooks initialize.

@@ -3,7 +3,7 @@ id: QA-004
 title: Integration Testing Plan
 status: unverified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -24,6 +24,6 @@ related_documents:
 | **Holograms** | Each provider solo (`DecentHolograms`, `FancyHolograms` 2.9/2.10, `HolographicDisplays`), none installed, invalid `holograms.type` fallback, FancyHolograms background hex parsing. |
 | **Skyblock** | Multi-island / multi-world players on SSB2 & BentoBox — verify island leave/disband behavior, `island-pickup: false` vs `true`, offline owner refunds. |
 | **Container Protections** | Sellwand against LWC, Bolt, SSB2, BentoBox, and multi-page AdvancedChests (`advancedchests-member-sell: false/true`). |
-| **ShopGUIPlus / WildTools / DeluxeSellwands** | Stack-size pricing accuracy and `null` worth handling in WildTools & DeluxeSellwands *(unboxing NPE fixed in `1.3.7`; live test still required)*. |
-| **Slimefun** | Verify explosive pickaxe against placed generators (`"Slimfun"` typo fixed in `1.3.7`; live test still required). |
+| **ShopGUIPlus / WildTools / DeluxeSellwands** | Stack-size pricing accuracy and `null` worth handling in WildTools & DeluxeSellwands *(unboxing NPE fixed in `1.4.0`; live test still required)*. |
+| **Slimefun** | Verify explosive pickaxe against placed generators (`"Slimfun"` typo fixed in `1.4.0`; live test still required). |
 | **Discord Webhooks** | Plain & embed payloads, blank URL behavior, HTTP 429/500 retry, shutdown with queued events. |

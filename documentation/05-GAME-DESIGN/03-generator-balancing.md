@@ -3,7 +3,7 @@ id: GD-003
 title: Generator Balancing Analysis
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -19,9 +19,9 @@ related_documents:
 
 All 28 bundled generators use a flat **`20s` interval** and integer drop weights `60` (75% basic) / `20` (25% condensed). Expected gross value per cycle: $E[V] = 0.75 \times V_0 + 0.25 \times V_1$.
 
-## Key Balancing Anomalies Resolved in `1.3.7` (`VERIFIED`)
+## Key Balancing Anomalies Resolved in `1.4.0` (`VERIFIED`)
 
-| Tier | Previous Anomaly | `1.3.7` Resolution |
+| Tier | Previous Anomaly | `1.4.0` Resolution |
 |---|---|---|
 | `slime_generator` (T21) | Drop `'1'` `sell-value` was `40` instead of `$3,600`. | Fixed to `3600` ($E[V] = \$3,300$). |
 | `netherite_generator` (T23) | Typo `"Nethrite"`, `upgrade-cost: 10000`, `corrupted.cost: 5000`. | Fixed to `"Netherite Generator"`, `upgrade-cost: 50000000`, `corrupted.cost: 37500000` (25% of `$150M`, matching `shop.yml`). |

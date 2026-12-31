@@ -3,7 +3,7 @@ id: ARCH-001
 title: Architecture Overview
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -19,7 +19,7 @@ related_documents:
 
 # Architecture Overview
 
-NextGens follows a **layered, manager-centric monolithic Bukkit plugin architecture** with **manual constructor dependency injection** anchored in `NextGens` (`JavaPlugin`). There is no DI framework (no Guice/Spring) and no multi-module Maven layout — all 114 Java classes reside in a single Maven artifact shaded with `MDLib` and `HikariCP` (`bStats` removed in `1.3.7`).
+NextGens follows a **layered, manager-centric monolithic Bukkit plugin architecture** with **manual constructor dependency injection** anchored in `NextGens` (`JavaPlugin`). There is no DI framework (no Guice/Spring) and no multi-module Maven layout — all 114 Java classes reside in a single Maven artifact shaded with `MDLib` and `HikariCP` (`bStats` removed in `1.4.0`).
 
 ## System Context Diagram
 

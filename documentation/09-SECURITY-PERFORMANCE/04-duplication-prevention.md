@@ -3,7 +3,7 @@ id: SEC-004
 title: Duplication Prevention Audit
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -32,9 +32,9 @@ related_documents:
 | **Lag-induced duplicate drop dispatch** | **CRITICAL** | `GeneratorTask.java:172-235` | `timer` resets to `0` *inside* the deferred region task. Under >5-tick region lag, the async timer keeps dispatching duplicate drop tasks for the same cycle! |
 | **Corrupted break ghost generator (`animation-break: true`)** | **HIGH** | `GeneratorBreakListener.java:111-114` | Missing `event.setCancelled(true)` lets the block break while staying registered in `activeGenerators` as corrupted. |
 | **Explosion unregister on cancelled event (`anti-explosion: false`)** | **MEDIUM** | `GeneratorPreventionListener` | Missing `ignoreCancelled = true` at `MONITOR` unregisters generators even when another plugin cancels the explosion! |
-| ~~**`SellManager#sell(Player, ItemStack)` post-deposit clear**~~ | **MEDIUM** *(Fixed in `1.3.7`)* | `SellManager.java` | Zeroes `stack` pre-deposit with post-credit exception detection, fires `SellCommandUseEvent`, and batches dirty-user saves; `sellInventories` rollback preserves occupied slots. |
+| ~~**`SellManager#sell(Player, ItemStack)` post-deposit clear**~~ | **MEDIUM** *(Fixed in `1.4.0`)* | `SellManager.java` | Zeroes `stack` pre-deposit with post-credit exception detection, fires `SellCommandUseEvent`, and batches dirty-user saves; `sellInventories` rollback preserves occupied slots. |
 | **`SellManager#sellInventories()` rollback on post-credit exception** | **MEDIUM** | `SellManager.java:148-161` | If Vault credits the player then throws `RuntimeException`, `finally` restores all sold items (dupe!). Unconditional `setItem(slot, stack)` can also overwrite newly placed items. |
 | **`activeSales` object-identity keying** | **LOW** | `SellManager.java:39,82-94` | Different `Inventory` wrapper instances backed by the same chest are not mutually excluded. |
 | **`ViewInventory` lacks `NextGens.STOPPING` check** | **LOW** | `ViewInventory.java:83-109` | Could unregister/refund during plugin disable transition. |
-| ~~**Slimefun explosive pickaxe bypass**~~ | **HIGH** *(Fixed in `1.3.7`)* | `NextGens.java:267` | ~~`"Slimfun"` typo leaves `GeneratorSlimefunPreventionListener` unregistered.~~ — typo corrected to `"Slimefun"`. |
-| ~~**Lava flow / sponge absorption**~~ | **LOW** *(Fixed in `1.3.7`)* | `GeneratorPreventionListener` | `onWaterFlow` now blocks liquids/lava/cauldrons/dragon egg; `SpongeAbsorbEvent` protects sponge generators and filters `event.getBlocks()`. |
+| ~~**Slimefun explosive pickaxe bypass**~~ | **HIGH** *(Fixed in `1.4.0`)* | `NextGens.java:267` | ~~`"Slimfun"` typo leaves `GeneratorSlimefunPreventionListener` unregistered.~~ — typo corrected to `"Slimefun"`. |
+| ~~**Lava flow / sponge absorption**~~ | **LOW** *(Fixed in `1.4.0`)* | `GeneratorPreventionListener` | `onWaterFlow` now blocks liquids/lava/cauldrons/dragon egg; `SpongeAbsorbEvent` protects sponge generators and filters `event.getBlocks()`. |

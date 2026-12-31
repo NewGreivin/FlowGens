@@ -3,7 +3,7 @@ id: GD-005
 title: Pricing Model
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -45,4 +45,4 @@ All prices are **static hardcoded constants** in YAML (no dynamic supply/demand 
 | 23 | `netherite_generator` | `$150,000,000` | `$50,000,000` | `$37,500,000` (25%) |
 | 24 | `anchor_generator` | `$200,000,000` | — (`null`) | `$50,000,000` (25%) |
 
-*(Note: Total cost to upgrade a single T1 Wheat generator all the way to T24 Anchor is `$214,455,850` after the `1.3.7` T23→T24 `$50M` fix.)*
+*(Note: Total cost to upgrade a single T1 Wheat generator all the way to T24 Anchor is `$214,455,850` after the `1.4.0` T23→T24 `$50M` fix.)*

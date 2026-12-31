@@ -3,7 +3,7 @@ id: REF-004
 title: Complete Event Catalog (Consumed & Emitted)
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -38,7 +38,7 @@ related_documents:
 | `PlayerItemDamageEvent` | `SellwandListener` | `HIGHEST` | `false` |
 | `GeneratorBreakEvent` | `GeneratorDupeFixListener` | `HIGHEST` | `true` |
 | `GeneratorGenerateItemEvent` | `GeneratorWorldDropMultiplier` | `NORMAL` | `false` |
-| `ExplosiveToolBreakBlocksEvent` *(Slimefun)* | `GeneratorSlimefunPreventionListener` *(fixed in `1.3.7`)* | `NORMAL` | `false` |
+| `ExplosiveToolBreakBlocksEvent` *(Slimefun)* | `GeneratorSlimefunPreventionListener` *(fixed in `1.4.0`)* | `NORMAL` | `false` |
 | `IslandPreclearEvent`, `TeamKickEvent`, `TeamLeaveEvent` *(BentoBox)* | `BentoListener` | `HIGHEST` | `true` |
 | `IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent` *(SSB2)* | `SSB2Listener` | `MONITOR` | `true` |
 | `BlockStackEvent` *(SSB2)* | `SSB2Listener` | `HIGHEST` | `true` |

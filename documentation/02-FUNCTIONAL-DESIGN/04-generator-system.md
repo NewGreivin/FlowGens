@@ -3,7 +3,7 @@ id: MOD-GEN-001
 title: Generator System
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -34,7 +34,7 @@ Provides the core entity, registry, persistence linkage, world protection, and t
 - **Registration**: Loads all sections in `generators.yml` and every file inside `plugins/NextGens/generators/` (auto-seeding `elemental_generators.yml` and `orion_generators.yml` if the directory does not exist). Each definition fires `GeneratorLoadEvent`.
 - **Identification**: Generator items carry `PersistentDataType.STRING` under `NextGens.generator_id` (`nextgens_generator_id`). Placed generators are indexed by serialized location (`LocationUtils.serialize(loc)` → `x;y;z;yaw;pitch;world`).
 - **Placement**: `GeneratorPlaceListener` checks max slots, `place-permission`, `blacklisted-worlds`, `generator-place-distance`, and `place-requirements`, fires `GeneratorPlaceEvent`, registers the `ActiveGenerator`, queues DB save, and triggers visual actions/particles.
-- **Protection**: `GeneratorPreventionListener` cancels bucket empty, water flow (not lava!), block physics, falling block entity change, leaf decay, block fade, grindstones, crafting (per `disable-crafting.type`), non-plugin block break, explosions (if `anti-explosion: true`), drop placement (if `disable-drop-place: true`), piston extend/retract, and sponge absorption. `GeneratorSlimefunPreventionListener` is registered when `Slimefun` is enabled (`NextGens.java:267`, typo fixed in `1.3.7`).
+- **Protection**: `GeneratorPreventionListener` cancels bucket empty, water flow (not lava!), block physics, falling block entity change, leaf decay, block fade, grindstones, crafting (per `disable-crafting.type`), non-plugin block break, explosions (if `anti-explosion: true`), drop placement (if `disable-drop-place: true`), piston extend/retract, and sponge absorption. `GeneratorSlimefunPreventionListener` is registered when `Slimefun` is enabled (`NextGens.java:267`, typo fixed in `1.4.0`).
 - **Removal/Pickup**: `GeneratorBreakListener` operates in either click mode (`animation-break: false`) or break mode (`animation-break: true`). Owners, trusted members, or `nextgens.break.others` can pick up uncorrupted generators. Enforces 1,500 ms cooldown via `GeneratorDupeFixListener`.
 
 ## D. Business Logic & Validation
@@ -67,7 +67,7 @@ See [`../08-CONFIGURATION/04-generators-configuration.md`](../08-CONFIGURATION/0
 - **Emitted**: `GeneratorLoadEvent`, `GeneratorPlaceEvent`, `GeneratorBreakEvent`, `GeneratorUpgradeEvent`, `GeneratorCorruptedEvent`, `GeneratorGenerateItemEvent`.
 
 ## I. Security & Performance Notes
-- **Bugs/Risks**: Async `spawnParticle` calls (`GeneratorPlaceListener`, `GeneratorBreakListener`, `GeneratorFixHelper`, `GeneratorUpdateHelper`). *(Fixed in `1.3.7`: corrupted break ghost generator in `GeneratorBreakListener`, `GeneratorDupeFixListener#delayMap` `ConcurrentHashMap` + quit/TTL eviction, `GeneratorPreventionListener` `HIGHEST` + `ignoreCancelled = true` explosions + lava/liquid/dragon-egg protection + `SpongeAbsorbEvent#getBlocks()` filtering, and `GeneratorUpgradeListener` `HIGHEST` + `ignoreCancelled = true`.)*
+- **Bugs/Risks**: Async `spawnParticle` calls (`GeneratorPlaceListener`, `GeneratorBreakListener`, `GeneratorFixHelper`, `GeneratorUpdateHelper`). *(Fixed in `1.4.0`: corrupted break ghost generator in `GeneratorBreakListener`, `GeneratorDupeFixListener#delayMap` `ConcurrentHashMap` + quit/TTL eviction, `GeneratorPreventionListener` `HIGHEST` + `ignoreCancelled = true` explosions + lava/liquid/dragon-egg protection + `SpongeAbsorbEvent#getBlocks()` filtering, and `GeneratorUpgradeListener` `HIGHEST` + `ignoreCancelled = true`.)*
 - **Performance**: `registerGenerator` calls `dbm.saveGenerator` inside `synchronized(this)`; `loadActiveGenerator` builds unbounded SQL `IN (?,?,...)` (can hit SQLite 999-param limit in mega-stacked chunks).
 
 ## J. Testing & Limitations

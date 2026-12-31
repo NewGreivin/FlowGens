@@ -3,7 +3,7 @@ id: CFG-008
 title: Configuration Validation
 status: partially_verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -28,7 +28,7 @@ NextGens has **no centralized YAML schema validator**. Individual consumers vali
 | `AutosellManager` (`inventory-interval`) | **Yes** | Clamped `>= 1`. |
 | `GeneratorManager#loadGenerators()` | **Partial** | Truncates `interval` via `getInt`; invalid drop throws `RuntimeException` aborting remaining generators; non-YAML files in `generators/` not filtered. |
 | `WorthManager` prices | **No** | Accepts negative, zero, `NaN`, `Infinity`; `toUpperCase()` without `Locale.ROOT`. |
-| `ShopInventory` item `cost` | **Yes (`1.3.7`)** | Rejects negative, `NaN`, and `Infinity` (logs warning & skips item); `cost == 0` skips Vault `withdraw(0)`. |
+| `ShopInventory` item `cost` | **Yes (`1.4.0`)** | Rejects negative, `NaN`, and `Infinity` (logs warning & skips item); `cost == 0` skips Vault `withdraw(0)`. |
 | `SellDataCalculator` `player-multiplier-limit.limit` | **No** | Negative limit can produce negative payouts! |
 | `EventManager` (`events.yml`) | **No** | Empty list crashes; `chance: 100` overflows stack; missing `display-name` NPEs. |
 | `PermissionRequirement` / `PlaceholderRequirement` | **No** | Missing `permission`/`placeholder`/`value` causes NPE/`IllegalArgumentException`. |

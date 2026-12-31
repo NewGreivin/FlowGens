@@ -3,7 +3,7 @@ id: RM-006
 title: Deprecated, Unused & Stale Features
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -22,17 +22,17 @@ related_documents:
 |---|---|---|---|
 | Toggle cashback command | `update_logs/1.0.9.yml` | Removed | Replaced by `/genssettings` GUI. |
 | Periodic auto-save & save-on-stop | `update_logs/1.1.1.yml` | Removed | Replaced by coalesced async writes (`DatabaseManager`). |
-| `bStats` metrics & Spigot/BuiltByBit updater | `NextGens.java`, `pom.xml` | Removed (`1.3.7`) | Deleted `BSTATS_ID`, `SPIGOT_ID`, `BUILTBYBIT_ID`, `bstats-bukkit`, and `UpdateChecker` hook. |
-| `auto-save.enabled`, `shift-pickup` | `Settings.java` | Removed (`1.3.7`) | Removed dead `Settings.AUTO_SAVE_ENABLED` field and stale `LinkerServices` import. |
+| `bStats` metrics & Spigot/BuiltByBit updater | `NextGens.java`, `pom.xml` | Removed (`1.4.0`) | Deleted `BSTATS_ID`, `SPIGOT_ID`, `BUILTBYBIT_ID`, `bstats-bukkit`, and `UpdateChecker` hook. |
+| `auto-save.enabled`, `shift-pickup` | `Settings.java` | Removed (`1.4.0`) | Removed dead `Settings.AUTO_SAVE_ENABLED` field and stale `LinkerServices` import. |
 | `database.immediate-saving` | `config.yml:36` | Dead key | Present in YAML, never read in Java. |
 | `commands.removeall` | `update_logs/1.1.1.yml` | Renamed | Now `/gens removegenerators`. |
 | `FabledSkyblock` hook | `plugin.yml:23`, `update_logs/1.0.9.yml` | Removed/Absent | Still in `plugin.yml` `softdepend`; zero Java code. |
 | `PlotSquared` & `SquirrelID` | `pom.xml:213-229` | Unused deps | Zero Java references; not in `plugin.yml`. |
-| `com.mysql.jdbc.Driver` | `DatabaseManager.java` | Replaced (`1.3.7`) | Prefers `com.mysql.cj.jdbc.Driver` with fallback to legacy/MariaDB driver or JDBC `ServiceLoader`. |
-| `new URL(String)` | `DiscordWebHook.java` | Replaced (`1.3.7`) | Replaced with `URI.create(...).toURL()` + HTTPS Discord host validation. |
+| `com.mysql.jdbc.Driver` | `DatabaseManager.java` | Replaced (`1.4.0`) | Prefers `com.mysql.cj.jdbc.Driver` with fallback to legacy/MariaDB driver or JDBC `ServiceLoader`. |
+| `new URL(String)` | `DiscordWebHook.java` | Replaced (`1.4.0`) | Replaced with `URI.create(...).toURL()` + HTTPS Discord host validation. |
 | `User#invitationMap` & invite methods | `User.java:30,256-291` | Unused | Never called by `TrustCommand`. |
 | `Drop#shouldUse()` | `Drop.java:60` | Unused | Never called. |
 | `GeneratorPreventionListener#getTopInventory()` | `GeneratorPreventionListener.java:220-229` | Unused | Private dead method. |
 | `HologramManager#unregister()` | `HologramManager.java:59` | Unused internally | Public extension hook. |
 | `DiscordWebHook` rich embed helpers | `DiscordWebHook.java` | Unused internally | `Footer`, `Thumbnail`, `Image`, `Author`, `Field`, `avatarUrl`, `tts`. |
-| `messages.global-reset`, `global-repair`, `give-all` | `config.yml` | Active (`1.3.7`) | Used by `/gens resetmax all`, `/gens repair all`, and `/gens give all`. |
+| `messages.global-reset`, `global-repair`, `give-all` | `config.yml` | Active (`1.4.0`) | Used by `/gens resetmax all`, `/gens repair all`, and `/gens give all`. |

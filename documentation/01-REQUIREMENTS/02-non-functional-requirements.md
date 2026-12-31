@@ -3,7 +3,7 @@ id: REQ-NFR-001
 title: Non-Functional Requirements
 status: partially_verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -31,7 +31,7 @@ related_documents:
 | `NFR-008` | Thread Safety | Dispatch inventory/block/entity mutations on owning Bukkit main thread or Folia entity/region scheduler. | `RefundManager`, `GeneratorManager`, `GeneratorTask`, `AutosellManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` comply; `CorruptionTask`, `NotifyTask`, `UpgradeGensInventory`, `ViewInventory`, particle helpers violate | `PARTIALLY VERIFIED` |
 | `NFR-009` | Security | Enforce command/action permissions, ownership checks, container access hooks (`Bolt`, `LWC`, `SSB2`, `BentoBox`), and prevent dupes/exploits. | `RoutedCommand`, `GeneratorActionHelper`, `SellManager#activeSales`, `SellwandListener` | `PARTIALLY VERIFIED` (see `09-SECURITY-PERFORMANCE/`) |
 | `NFR-010` | Configurability | Externalize messages, layouts, items, commands, economy values, and auto-merge config updates via `ConfigUpdater`. | `NextGens#configs()`, `NextGens#update()` | `VERIFIED` |
-| `NFR-011` | Observability | Log persistence, provider, and webhook warnings/errors. *(bStats metrics `19417` and Spigot update checker `111857` removed in `1.3.7`.)* | `Logger`, `DatabaseManager`, `HologramManager` | `VERIFIED` |
+| `NFR-011` | Observability | Log persistence, provider, and webhook warnings/errors. *(bStats metrics `19417` and Spigot update checker `111857` removed in `1.4.0`.)* | `Logger`, `DatabaseManager`, `HologramManager` | `VERIFIED` |
 | `NFR-012` | Maintainability | Relocate shaded dependencies (`HikariCP`, `MDLib`) to prevent classpath collisions with other plugins. | `pom.xml:36-45` | `VERIFIED` |
 | `NFR-013` | External Delivery | Discord webhook calls must run asynchronously with 10s connect/read timeouts and up to 3 retry attempts. | `DiscordExecute`, `DiscordWebHook.java:24-25` | `VERIFIED` |
 | `NFR-014` | Verification | Automated builds via GitHub Actions verify single shaded artifact containing `plugin.yml` and compute SHA-256. | `.github/workflows/build-test-jar.yml` | `VERIFIED` |

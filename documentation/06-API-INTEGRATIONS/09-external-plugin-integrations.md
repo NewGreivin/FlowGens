@@ -3,7 +3,7 @@ id: API-EXT-001
 title: External Plugin & Service Integrations
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -27,8 +27,8 @@ related_documents:
 - **HolographicDisplays** (`3.0.5`): `HolographicDisplaysAPI.get(plugin).createHologram(Position.of(loc))`. Ignores `name`, matches by exact `Location` on destroy.
 
 ## Skyblock Plugins
-- **BentoBox** (`3.23.4`): `BentoListener` (`IslandPreclearEvent`, `TeamKickEvent`, `TeamLeaveEvent` at `HIGHEST`, `ignoreCancelled=true`; `TeamJoinEvent` wipe removed in `1.3.7`), island-scoped via `island.inIslandSpace(location)` with lazy unloaded-chunk cleanup (`nextgens_pending_removals`) and bounded retry; `SellwandListener` checks `islandAt.getMemberSet().contains(uuid)` (blocks wilderness/coop!).
-- **SuperiorSkyblock2** (`2026.3`): `SSB2Listener` (`IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent` at `MONITOR`, `ignoreCancelled=true`; `BlockStackEvent` at `HIGHEST`, `ignoreCancelled=true` — fixed in `1.3.7`), island-scoped via `island.isInside(location)` with lazy unloaded-chunk cleanup and bounded retry; `SellwandListener` checks player island UUID == island-at UUID.
+- **BentoBox** (`3.23.4`): `BentoListener` (`IslandPreclearEvent`, `TeamKickEvent`, `TeamLeaveEvent` at `HIGHEST`, `ignoreCancelled=true`; `TeamJoinEvent` wipe removed in `1.4.0`), island-scoped via `island.inIslandSpace(location)` with lazy unloaded-chunk cleanup (`nextgens_pending_removals`) and bounded retry; `SellwandListener` checks `islandAt.getMemberSet().contains(uuid)` (blocks wilderness/coop!).
+- **SuperiorSkyblock2** (`2026.3`): `SSB2Listener` (`IslandDisbandEvent`, `IslandKickEvent`, `IslandQuitEvent`, `IslandBanEvent` at `MONITOR`, `ignoreCancelled=true`; `BlockStackEvent` at `HIGHEST`, `ignoreCancelled=true` — fixed in `1.4.0`), island-scoped via `island.isInside(location)` with lazy unloaded-chunk cleanup and bounded retry; `SellwandListener` checks player island UUID == island-at UUID.
 - **Critical Bug in Both**: `check()` removes **ALL** generators owned by the player across every world/island (not scoped to the affected island), calls `refundGenerators` even when empty, and never calls `GeneratorTask.destroy(active)`.
 
 ## Protection & Container Plugins
@@ -39,12 +39,12 @@ related_documents:
 ## Shop & Sellwand Price Hooks
 - **ShopGUIPlus** (`3.2.0`): `ShopGuiPlusApi.getItemStackPriceSell(stack)` (when `sell-options.hook_shopguiplus: true` and no `nextgens_drop_value` PDC).
 - **WildTools** (`2026.3`): `setPricesProvider((p, stack) -> api.getWorth(stack))` (gated by `sellwand.hooks.wildtools`).
-- **DeluxeSellwands** (`32c`): Registers `"NEXTGENS"` price handler returning `null` when `getWorth` is `null`, non-finite, or `<= 0` *(unboxing NPE fixed in `1.3.7`)*.
+- **DeluxeSellwands** (`32c`): Registers `"NEXTGENS"` price handler returning `null` when `getWorth` is `null`, non-finite, or `<= 0` *(unboxing NPE fixed in `1.4.0`)*.
 
 ## Slimefun (`RC-37`)
-- `GeneratorSlimefunPreventionListener` cancels `ExplosiveToolBreakBlocksEvent` when `Slimefun` is enabled (`NextGens.java:267`; `"Slimfun"` typo fixed in `1.3.7`).
+- `GeneratorSlimefunPreventionListener` cancels `ExplosiveToolBreakBlocksEvent` when `Slimefun` is enabled (`NextGens.java:267`; `"Slimfun"` typo fixed in `1.4.0`).
 
 ## Discord Webhooks (`discord/`)
 - Async batched worker (`DiscordExecute`) using `HttpsURLConnection` (`DiscordWebHook`, 10s connect/read timeouts, max 3 retries, `2,000` char split, `4,096` embed limit, bounded `256`-chunk queue).
 - Placeholders: `{event-name}`, `{duration}`, `{next-duration}`.
-- **Hardening (`1.3.7`)**: Silent early exit when `webhook-event.url` is blank; strict `https://` official Discord domain + `/api/webhooks/` validation (`URI#toURL`, redirects disabled); full RFC 8259 JSON escaping (`\t`, `\b`, `\f`, control chars `U+0000`–`U+001F`); `"allowed_mentions":{"parse":[]}`; clean stop via `DiscordExecute.shutdown()` in `NextGens#onDisable()`.
+- **Hardening (`1.4.0`)**: Silent early exit when `webhook-event.url` is blank; strict `https://` official Discord domain + `/api/webhooks/` validation (`URI#toURL`, redirects disabled); full RFC 8259 JSON escaping (`\t`, `\b`, `\f`, control chars `U+0000`–`U+001F`); `"allowed_mentions":{"parse":[]}`; clean stop via `DiscordExecute.shutdown()` in `NextGens#onDisable()`.

@@ -46,7 +46,8 @@ public class GensExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getVersion() {
-        return "1.0";
+        NextGens plugin = NextGens.getInstance();
+        return plugin != null ? plugin.getDescription().getVersion() : "1.4.0";
     }
 
     @Override

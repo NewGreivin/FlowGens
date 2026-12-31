@@ -3,9 +3,9 @@ id: FND-001
 title: Project Overview
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-30
 source_references:
   - pom.xml
   - src/main/resources/plugin.yml
@@ -26,8 +26,8 @@ related_documents:
 | Attribute | Value | Verification |
 |---|---|---|
 | Plugin Name | `NextGens` | `VERIFIED` (`plugin.yml:1`) |
-| Maven Coordinates | `com.muhammaddaffa:NextGens:1.3.7` | `VERIFIED` (`pom.xml:7-9`) |
-| Release State | `1.3.7 — Unreleased` (last released: `1.3.6`) | `VERIFIED` (`CHANGELOG.md:3-12`) |
+| Maven Coordinates | `com.muhammaddaffa:NextGens:1.4.0` | `VERIFIED` (`pom.xml:7-9`) |
+| Release State | `1.4.0 — Released` (last released: `1.3.6`) | `VERIFIED` (`CHANGELOG.md:3-12`) |
 | Entry Point | `com.muhammaddaffa.nextgens.NextGens` | `VERIFIED` (`plugin.yml:3`) |
 | Minimum API Version | `1.21` | `VERIFIED` (`plugin.yml:4`) |
 | Bytecode Target | Java `21` (built with JDK `25`) | `VERIFIED` (`pom.xml:16`, `AGENTS.md`) |
@@ -35,8 +35,8 @@ related_documents:
 | Load Phase | `POSTWORLD` | `VERIFIED` (`plugin.yml:8`) |
 | Required Dependencies | `Vault`, `PlaceholderAPI` | `VERIFIED` (`plugin.yml:9`) |
 | Author / Website | `NewGreivin` / `https://muhammaddaffa.com` | `VERIFIED` (`plugin.yml:5,7`) |
-| Spigot / BuiltByBit IDs | *Removed* (`111857` / `30903` deleted in `1.3.7`) | `VERIFIED` (`NextGens.java`) |
-| bStats Plugin ID | *Removed* (`19417` and `bstats-bukkit` deleted in `1.3.7`) | `VERIFIED` (`NextGens.java`, `pom.xml`) |
+| Spigot / BuiltByBit IDs | *Removed* (`111857` / `30903` deleted in `1.4.0`) | `VERIFIED` (`NextGens.java`) |
+| bStats Plugin ID | *Removed* (`19417` and `bstats-bukkit` deleted in `1.4.0`) | `VERIFIED` (`NextGens.java`, `pom.xml`) |
 | Vendor Docs | `https://docs.blocksmith.studio/nextgens/features-and-installation` | `EXTERNAL` |
 
 ## What the Plugin Does

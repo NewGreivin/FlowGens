@@ -3,7 +3,7 @@ id: FD-LIM-021
 title: Feature Limitations & Absences
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -30,7 +30,7 @@ related_documents:
 | Standalone Profile GUI | `NOT IMPLEMENTED` | Only `/genssettings` and `/gens view`. |
 | Multi-server / Proxy Sync | `NOT IMPLEMENTED` | No Redis, pub/sub, or distributed locking for shared MySQL. |
 | Offline Player Admin Commands | `NOT IMPLEMENTED` | `give`, `addmax`, `removemax`, `resetmax`, `addmultiplier`, `removemultiplier`, `setmultiplier`, `repair`, `removegenerators`, `sellwand` all require `OnlinePlayerArg` (and `view` looks up cached `User` by name). |
-| Global `all` Variants | `IMPLEMENTED (1.3.7)` | `/gens resetmax all` (`messages.global-reset`), `/gens repair all` (`messages.global-repair`), and batched `/gens give all` (`messages.give-all`) are implemented as of `1.3.7`. |
+| Global `all` Variants | `IMPLEMENTED (1.4.0)` | `/gens resetmax all` (`messages.global-reset`), `/gens repair all` (`messages.global-repair`), and batched `/gens give all` (`messages.give-all`) are implemented as of `1.4.0`. |
 | Invite/Accept Trust Flow | `NOT IMPLEMENTED` | `User#invitationMap` (60s TTL) exists in model, but `TrustCommand` adds members unconditionally without consent. |
 | FabledSkyblock / PlotSquared Hooks | `NOT IMPLEMENTED` | Listed in `plugin.yml` (`FabledSkyblock`) / `pom.xml` (`PlotSquared`) with zero Java hooks. |
 
@@ -42,5 +42,5 @@ related_documents:
 4. **Hologram provider & commands require restart**: Not refreshed by `/nextgens reload`.
 5. **No internal generator schema migration**: No version table or automated data upgrade tooling.
 6. **Non-English/custom formatting**: `FormatBalance` formats up to `Qi` (`10^18`) and casts earnings to `long`; some bundled lore uses European comma decimals (`$12,5`, `$187,5`).
-7. ~~**Command-line `/repairgens` disabled by default**: Missing `commands.repair_gens.enabled: true` in `config.yml`.~~ *(Fixed in `1.3.7`.)*
-8. **Single-threaded/unsafe Folia gaps**: Several tasks (`CorruptionTask`, `NotifyTask`, `UpgradeGensInventory`, `ViewInventory`, particle helpers) perform non-region/async Bukkit calls. *(`GeneratorTask`, `AutosellManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` updated in `1.3.7`.)*
+7. ~~**Command-line `/repairgens` disabled by default**: Missing `commands.repair_gens.enabled: true` in `config.yml`.~~ *(Fixed in `1.4.0`.)*
+8. **Single-threaded/unsafe Folia gaps**: Several tasks (`CorruptionTask`, `NotifyTask`, `UpgradeGensInventory`, `ViewInventory`, particle helpers) perform non-region/async Bukkit calls. *(`GeneratorTask`, `AutosellManager`, `PickupCommand`, `SSB2Listener`, and `BentoListener` updated in `1.4.0`.)*

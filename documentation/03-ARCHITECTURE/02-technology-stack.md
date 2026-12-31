@@ -3,7 +3,7 @@ id: ARCH-002
 title: Technology Stack
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -29,7 +29,7 @@ related_documents:
 | **Platform Support** | Spigot, Paper, Folia | `1.21+` | `folia-supported: true` (`plugin.yml:10`) | `VERIFIED` |
 | **Core Utility Framework** | `com.muhammaddaffa:MDLib` | `2.4.9` | Shaded → `com.muhammaddaffa.nextgens.mdlib` | `VERIFIED` |
 | **Connection Pooling** | `com.zaxxer:HikariCP` | `7.1.0` | Shaded → `com.muhammaddaffa.nextgens.database.hikaricp` | `VERIFIED` |
-| **Telemetry** | *Removed* (`org.bstats:bstats-bukkit` deleted in `1.3.7`) | — | Not bundled | `VERIFIED` |
+| **Telemetry** | *Removed* (`org.bstats:bstats-bukkit` deleted in `1.4.0`) | — | Not bundled | `VERIFIED` |
 | **Database Engines** | SQLite / MySQL | Server JDBC | Reused from server classpath (`AGENTS.md`) | `VERIFIED` |
 | **HTTP Client (Discord)** | JDK `HttpsURLConnection` | Standard JDK | `DiscordWebHook.java` | `VERIFIED` |
 | **Config Format** | Bukkit YAML | Standard | 16 resource files | `VERIFIED` |

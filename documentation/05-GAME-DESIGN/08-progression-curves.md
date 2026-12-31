@@ -3,7 +3,7 @@ id: GD-008
 title: Progression Curves
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -26,7 +26,7 @@ xychart-beta
     line [10, 45, 180, 500, 1000, 2500, 2900, 3300, 3700, 4100, 4500]
 ```
 
-*(T21 `slime_generator` drop `'1'` fixed from `40` to `3600` in `1.3.7`, restoring expected value `$3,300`.)*
+*(T21 `slime_generator` drop `'1'` fixed from `40` to `3600` in `1.4.0`, restoring expected value `$3,300`.)*
 
 ## Shop Cost vs. Corruption Chance
 - **Shop cost** scales exponentially from `$50` (T1) to `$200,000,000` (T24) — a `4,000,000×` span.

@@ -3,7 +3,7 @@ id: REF-007
 title: Complete Dependency Catalog
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -18,7 +18,7 @@ related_documents:
 |---|---|---|---|---|---|
 | `com.muhammaddaffa` | `MDLib` | `2.4.9` | compile (shaded) | Yes | Relocated → `.nextgens.mdlib` |
 | `com.zaxxer` | `HikariCP` | `7.1.0` | compile (shaded) | Yes | Relocated → `.nextgens.database.hikaricp` |
-| `org.bstats` | `bstats-bukkit` | *(removed)* | — | **No** | Deleted from `pom.xml` and shaded JAR in `1.3.7` |
+| `org.bstats` | `bstats-bukkit` | *(removed)* | — | **No** | Deleted from `pom.xml` and shaded JAR in `1.4.0` |
 | `org.spigotmc` | `spigot-api` | `1.21.11-R0.1-SNAPSHOT` | provided | Yes | Core server API |
 | `com.github.MilkBowl` | `VaultAPI` | `1.7.1` | provided | Yes | Required (`depend`) |
 | `me.clip` | `placeholderapi` | `2.12.3` | provided | Yes | Required (`depend`) |
@@ -33,6 +33,6 @@ related_documents:
 | `com.griefcraft` | `lwc` | `2.4.2` | provided | Yes | `SellwandListener` |
 | `com.github.DeadSilenceIV` | `AdvancedChestsAPI` | `3.3` | provided | Yes | `SellwandListener` |
 | `org.popcraft` | `bolt-bukkit` | `1.2.22` | provided | Yes | `NextGens#hooks()`, `SellwandListener` |
-| `com.github.Slimefun` | `Slimefun4` | `RC-37` | provided | Enabled *(Fixed in `1.3.7`)* | `GeneratorSlimefunPreventionListener` |
+| `com.github.Slimefun` | `Slimefun4` | `RC-37` | provided | Enabled *(Fixed in `1.4.0`)* | `GeneratorSlimefunPreventionListener` |
 | `com.intellectualsites.plotsquared` | `plotsquared-core` / `plotsquared-bukkit` | `7.6.0` | provided | **No** | Unused; not in `plugin.yml` |
 | `org.enginehub` | `squirrelid` | `0.3.2` | provided | **No** | Unused; not in `plugin.yml` |

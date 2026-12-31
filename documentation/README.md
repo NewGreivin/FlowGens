@@ -3,7 +3,7 @@ id: DOC-ROOT-001
 title: NextGens Technical & Functional Documentation Index
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -24,13 +24,13 @@ related_documents:
 
 ## 1. Project Description
 
-**NextGens** (`com.muhammaddaffa:NextGens`, version `1.3.7` unreleased, `api-version: '1.21'`, `folia-supported: true`, author `NewGreivin`) is a Minecraft Spigot/Paper/Folia **Gens Tycoon** plugin that manages block-based resource generators, tiered upgrades, random and scheduled global events, generator corruption/outages, an economy/selling pipeline with additive multipliers and sellwands, inventory and generator auto-sell, pending overflow refund delivery, configurable GUIs, hologram providers, Discord webhook notifications, and soft integrations with skyblock, shop, protection, and placeholder plugins.
+**NextGens** (`com.muhammaddaffa:NextGens`, version `1.4.0`, `api-version: '1.21'`, `folia-supported: true`, author `NewGreivin`) is a Minecraft Spigot/Paper/Folia **Gens Tycoon** plugin that manages block-based resource generators, tiered upgrades, random and scheduled global events, generator corruption/outages, an economy/selling pipeline with additive multipliers and sellwands, inventory and generator auto-sell, pending overflow refund delivery, configurable GUIs, hologram providers, Discord webhook notifications, and soft integrations with skyblock, shop, protection, and placeholder plugins.
 
 **Status**: `VERIFIED` — all technical claims in this repository are derived directly from static reverse-engineering of the workspace source code at commit `bf537ab` (branch `master`).
 
 - **Java Source Files**: `114` files (`10,624` raw lines / `9,020` non-blank lines)
 - **Bundled Resource Files**: `16` files (`plugin.yml`, 12 runtime/example YAML configs, 2 extra generator packs, `data.yml`)
-- **Primary Artifact**: `target/NextGens-1.3.7.jar` (shaded with HikariCP and MDLib; built with JDK 25 emitting Java 21 bytecode; bStats and Spigot UpdateChecker removed)
+- **Primary Artifact**: `target/NextGens-1.4.0.jar` (shaded with HikariCP and MDLib; built with JDK 25 emitting Java 21 bytecode; bStats and Spigot UpdateChecker removed)
 - **Minimum Dependencies**: `Vault`, `PlaceholderAPI` (`depend` in `plugin.yml`)
 
 ## 2. Purpose of This Documentation

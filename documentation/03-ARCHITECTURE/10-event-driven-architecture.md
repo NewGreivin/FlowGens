@@ -3,7 +3,7 @@ id: ARCH-010
 title: Event-Driven Architecture
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -26,7 +26,7 @@ NextGens both **consumes** Bukkit/third-party events (14 listener classes) and *
 | `GeneratorBreakListener` | Always | `BlockBreakEvent`, `PlayerInteractEvent` | `HIGHEST`, `ignoreCancelled=true` |
 | `GeneratorPlaceListener` | Always | `BlockPlaceEvent` | `HIGHEST`, `ignoreCancelled=true` |
 | `GeneratorPreventionListener` | Always | 13 world/inventory events | **`MONITOR` mutation bug** on explosions; `HIGHEST` conflict on `BlockBreakEvent` |
-| `GeneratorUpgradeListener` | Always | `PlayerInteractEvent` | `HIGHEST`, `ignoreCancelled = true` *(fixed in `1.3.7`)* |
+| `GeneratorUpgradeListener` | Always | `PlayerInteractEvent` | `HIGHEST`, `ignoreCancelled = true` *(fixed in `1.4.0`)* |
 | `GeneratorLoadChunkListener` | Always | `ChunkLoadEvent`, `PlayerMoveEvent` | `MONITOR` |
 | `GeneratorDupeFixListener` | Always | `GeneratorBreakEvent` | `HIGHEST`, `ignoreCancelled=true` |
 | `PlayerJoinListener` | Always | `PlayerJoinEvent` | **`MONITOR`** (modifies inventory/runs cmds) |
@@ -34,9 +34,9 @@ NextGens both **consumes** Bukkit/third-party events (14 listener classes) and *
 | `HandSellListener` | Always | `PlayerInteractEvent` | `HIGHEST`, `ignoreCancelled=true` (skips air click?) |
 | `RefundListener` | Always | `PlayerJoinEvent` | Default (`NORMAL`) |
 | `GeneratorWorldDropMultiplier` | Always | `GeneratorGenerateItemEvent` | Default (`NORMAL`) |
-| `SSB2Listener` | `SuperiorSkyblock2` present | 4 island events (`MONITOR`) + `BlockStackEvent` (`HIGHEST`, `ignoreCancelled=true`) | Island-scoped async removal (`isInside`) *(Fixed in `1.3.7`)* |
-| `BentoListener` | `BentoBox` present | 3 island/team events (`HIGHEST`, `ignoreCancelled=true`) | Island-scoped async removal (`inIslandSpace`); `TeamJoinEvent` wipe removed *(Fixed in `1.3.7`)* |
-| `GeneratorSlimefunPreventionListener` | `"Slimefun"` enabled *(Fixed in `1.3.7`)* | `ExplosiveToolBreakBlocksEvent` | Registered when Slimefun is enabled |
+| `SSB2Listener` | `SuperiorSkyblock2` present | 4 island events (`MONITOR`) + `BlockStackEvent` (`HIGHEST`, `ignoreCancelled=true`) | Island-scoped async removal (`isInside`) *(Fixed in `1.4.0`)* |
+| `BentoListener` | `BentoBox` present | 3 island/team events (`HIGHEST`, `ignoreCancelled=true`) | Island-scoped async removal (`inIslandSpace`); `TeamJoinEvent` wipe removed *(Fixed in `1.4.0`)* |
+| `GeneratorSlimefunPreventionListener` | `"Slimefun"` enabled *(Fixed in `1.4.0`)* | `ExplosiveToolBreakBlocksEvent` | Registered when Slimefun is enabled |
 
 ## Event Publication Points
 - `GeneratorLoadEvent`: `GeneratorManager#loadGenerators()`

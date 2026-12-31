@@ -3,7 +3,7 @@ id: API-CMD-001
 title: Complete Command Reference
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -41,21 +41,21 @@ Cross-referenced with vendor documentation [Commands & Permissions](https://docs
 
 | Subcommand | Aliases | Syntax | Permission | Sender | Tab Complete | Class | Notes / Bugs |
 |---|---|---|---|---|---|---|---|
-| `give` | — | `give <player\|all> <id> [amount]` | `nextgens.admin` | Any | `"all"` + online players, generator IDs | `GiveCommand` | Capped to `1..10,000`; `all` batches `50` players/tick (+ Folia `EntityScheduler`) using `messages.give-all` *(updated in `1.3.7`)*. |
+| `give` | — | `give <player\|all> <id> [amount]` | `nextgens.admin` | Any | `"all"` + online players, generator IDs | `GiveCommand` | Capped to `1..10,000`; `all` batches `50` players/tick (+ Folia `EntityScheduler`) using `messages.give-all` *(updated in `1.4.0`)*. |
 | `addmax` | — | `addmax <player> <amount>` | `nextgens.admin` | Any | Online players | `AddMaxCommand` | Accepts negative int (unclamped!). |
 | `removemax` | — | `removemax <player> <amount>` | `nextgens.admin` | Any | Online players | `RemoveMaxCommand` | Negative int adds bonus. |
-| `resetmax` | — | `resetmax <player\|all>` | `nextgens.admin` | Any | `"all"` + online players | `ResetMaxCommand` | `all` resets in memory + single serialized SQL `UPDATE` using `messages.global-reset` *(fixed in `1.3.7`)*. |
+| `resetmax` | — | `resetmax <player\|all>` | `nextgens.admin` | Any | `"all"` + online players | `ResetMaxCommand` | `all` resets in memory + single serialized SQL `UPDATE` using `messages.global-reset` *(fixed in `1.4.0`)*. |
 | `addmultiplier` | `addmulti` | `addmultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `AddMultiplierCommand` | No NaN/Inf/neg/limit check. |
-| `removemultiplier` | `removemulti` | `removemultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `RemoveMultiplierCommand` | Reads `messages.multiplier-decrease` (fixed in `1.3.7`). |
+| `removemultiplier` | `removemulti` | `removemultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `RemoveMultiplierCommand` | Reads `messages.multiplier-decrease` (fixed in `1.4.0`). |
 | `setmultiplier` | `setmulti` | `setmultiplier <player> <amount>` | `nextgens.admin` | Any | Online players | `SetMultiplierCommand` | No NaN/Inf/neg/limit check. |
-| `repair` | — | `repair <player\|all>` | `nextgens.admin` | Any | `"all"` + online players | `RepairCommand` | Synchronized + persisted repair across loaded/unloaded chunks *(fixed in `1.3.7`)*. |
+| `repair` | — | `repair <player\|all>` | `nextgens.admin` | Any | `"all"` + online players | `RepairCommand` | Synchronized + persisted repair across loaded/unloaded chunks *(fixed in `1.4.0`)*. |
 | `removegenerators` | — | `removegenerators <player>` | `nextgens.admin` | Any | Online players | `RemoveGeneratorsCommand` | No `STOPPING` check. *(Historically called `removeall` in `1.1.1.yml`.)* |
-| `sellwand` | `sellwands` | `sellwand <player> <multiplier> <uses>` | `nextgens.admin` | Any | Online players | `SellwandCommand` | `< 0` → `-1` (unlimited); `0` normalized to `1` *(fixed in `1.3.7`)*. |
+| `sellwand` | `sellwands` | `sellwand <player> <multiplier> <uses>` | `nextgens.admin` | Any | Online players | `SellwandCommand` | `< 0` → `-1` (unlimited); `0` normalized to `1` *(fixed in `1.4.0`)*. |
 | `startevent` | — | `startevent <event\|random>` | `nextgens.admin` | Any | Event IDs + `random` | `StartEventCommand` | `event` ID case-sensitive; `random` hits `EventManager` bug. |
 | `stopevent` | — | `stopevent` | `nextgens.admin` | Any | — | `StopEventCommand` | — |
-| `startcorruption` | — | `startcorruption` | `nextgens.admin` | Any | — | `StartCorruptionCommand` | Listed in `config.yml` `messages.help` *(synced in `1.3.7`)*. |
-| `view` | — | `view [player]` | `nextgens.view` (+ `.others`) | Player only | Cached user names | `ViewCommand` | Opens own view when `[player]` is omitted *(fixed in `1.3.7`)*. |
-| `trust` | — | `trust <add\|remove\|list> [player]` | **NONE** | Player only | `add`: online players; `remove`: members | `TrustCommand` | `O(1)` cached lookup + non-blocking async fallback for uncached offline players *(fixed in `1.3.7`)*. |
+| `startcorruption` | — | `startcorruption` | `nextgens.admin` | Any | — | `StartCorruptionCommand` | Listed in `config.yml` `messages.help` *(synced in `1.4.0`)*. |
+| `view` | — | `view [player]` | `nextgens.view` (+ `.others`) | Player only | Cached user names | `ViewCommand` | Opens own view when `[player]` is omitted *(fixed in `1.4.0`)*. |
+| `trust` | — | `trust <add\|remove\|list> [player]` | **NONE** | Player only | `add`: online players; `remove`: members | `TrustCommand` | `O(1)` cached lookup + non-blocking async fallback for uncached offline players *(fixed in `1.4.0`)*. |
 | `reload` | — | `reload` | `nextgens.admin` | Any | — | `ReloadCommand` | Doesn't reload commands or `HologramManager`. |
 
 *(Console missing `[player]` on `/pickupgens`, `/sell`, `/genshop` sends `messages.console-usage` (`{command}`) from `config.yml`. Player-only commands silently ignore console.)*

@@ -3,7 +3,7 @@ id: GD-007
 title: Upgrade & Calculation Formulas
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -25,7 +25,7 @@ Every formula below is transcribed directly from Java source code (`VERIFIED`):
 $$M_{\text{raw}} = \sum_{p \in \text{providers},\; \text{finite}(p) \land p > 0} p \quad (\text{defaults to } 1.0 \text{ if no provider is active})$$
 $$M = \begin{cases} \min(M_{\text{raw}}, L) & \text{if limit enabled and finite } L \ge 0 \\ M_{\text{raw}} & \text{otherwise} \end{cases}$$
 $$\text{FinalAmount} = V \cdot M$$
-*(Computed with `BigDecimal` for exact decimal precision; no `+1` offset and no artificial `1.0` floor — fixed in `1.3.7`.)*
+*(Computed with `BigDecimal` for exact decimal precision; no `+1` offset and no artificial `1.0` floor — fixed in `1.4.0`.)*
 
 ## 2. Production Interval (`GeneratorTask.java:148-167`)
 $$I_{\text{eff}} = I_{\text{base}} - \frac{I_{\text{base}} \cdot W_{\%}}{100} - \frac{I_{\text{base}} \cdot E_{\%}}{100}$$

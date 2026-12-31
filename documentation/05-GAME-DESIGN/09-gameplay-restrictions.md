@@ -3,7 +3,7 @@ id: GD-009
 title: Gameplay Restrictions
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -28,8 +28,8 @@ related_documents:
 | Block grindstone on gen items | *(always on)* | `GeneratorPreventionListener` (`PrepareGrindstoneEvent`) | — |
 | Prevent explosion damage | `anti-explosion` (`true`) | `GeneratorPreventionListener` | Mutates at `MONITOR` without `ignoreCancelled`. |
 | Prevent water/piston/decay/fade/falling/sponge | *(always on)* | `GeneratorPreventionListener` | **Lava not blocked!** Sponge checks sponge block, not absorbed blocks. |
-| Prevent Slimefun explosive tools | *(always on when Slimefun enabled)* | `GeneratorSlimefunPreventionListener` | Enabled when `Slimefun` is enabled (`NextGens.java:267`; typo fixed in `1.3.7`). |
-| Prevent SSB2 block stacking | *(always on)* | `SSB2Listener#onPlayerPlace()` | Cancels at `HIGHEST` with `ignoreCancelled = true` *(Fixed in `1.3.7`)*. |
+| Prevent Slimefun explosive tools | *(always on when Slimefun enabled)* | `GeneratorSlimefunPreventionListener` | Enabled when `Slimefun` is enabled (`NextGens.java:267`; typo fixed in `1.4.0`). |
+| Prevent SSB2 block stacking | *(always on)* | `SSB2Listener#onPlayerPlace()` | Cancels at `HIGHEST` with `ignoreCancelled = true` *(Fixed in `1.4.0`)*. |
 | Repair owner-only | `repair-owner-only` (`true`) | `GeneratorActionHelper#canRepair()` | Owner + trusted members allowed. |
 | Sellwand same-chunk enforcement | `sellwand.force-same-chunk` (`false`) | `SellwandListener` | — |
 | Sellwand container protections | *(auto-detected)* | `SellwandListener#hasAccess()` | Bolt, LWC, SSB2, BentoBox, AdvancedChests. |

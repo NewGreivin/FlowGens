@@ -3,7 +3,7 @@ id: FND-004
 title: Project Scope
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -31,7 +31,7 @@ related_documents:
 | Player & Trust Data | Per-UUID bonus max slots, personal multiplier, sell stats, toggles, trust member list & expiring 60s invite map (unused by `/gens trust`). | `VERIFIED` |
 | Pending Delivery | `RefundManager` persistent `data.yml` queue, 1s retry timer, 60s reminder cooldown, Folia entity scheduler bridge. | `VERIFIED` |
 | Persistence | HikariCP pool supporting SQLite (`generators.db`) and MySQL, batched async generator writes, YAML configs/data. | `VERIFIED` |
-| Integrations | PlaceholderAPI (23 placeholders), Vault, DecentHolograms, FancyHolograms, HolographicDisplays, ShopGUIPlus, SuperiorSkyblock2, BentoBox, WildTools, DeluxeSellwands, LWC, Bolt, AdvancedChests, Slimefun, Discord webhooks. *(bStats and Spigot UpdateChecker removed in `1.3.7`.)* | `VERIFIED` |
+| Integrations | PlaceholderAPI (23 placeholders), Vault, DecentHolograms, FancyHolograms, HolographicDisplays, ShopGUIPlus, SuperiorSkyblock2, BentoBox, WildTools, DeluxeSellwands, LWC, Bolt, AdvancedChests, Slimefun, Discord webhooks. *(bStats and Spigot UpdateChecker removed in `1.4.0`.)* | `VERIFIED` |
 | Developer API | `GeneratorAPI`, 11 custom Bukkit events, `SellMultiplierProvider` registry, `HologramProvider` registry. | `VERIFIED` |
 
 ## Out of Scope / Explicitly Absent (`NOT IMPLEMENTED`)
@@ -56,4 +56,4 @@ related_documents:
 | `ItemsAdder` | `plugin.yml:24` | None (may be used via shaded `MDLib`) | `UNVERIFIED` |
 | `AxBoosters` | `plugin.yml:25` | None | `NOT IMPLEMENTED` |
 | `PlotSquared` (`7.6.0`) | `pom.xml:213-229` | None (not even in `plugin.yml`) | `NOT IMPLEMENTED` |
-| `Slimefun` | `plugin.yml:27`, `pom.xml:254-258` | Registers `GeneratorSlimefunPreventionListener` when enabled (`NextGens.java:267`; typo fixed in `1.3.7`) | `VERIFIED` |
+| `Slimefun` | `plugin.yml:27`, `pom.xml:254-258` | Registers `GeneratorSlimefunPreventionListener` when enabled (`NextGens.java:267`; typo fixed in `1.4.0`) | `VERIFIED` |

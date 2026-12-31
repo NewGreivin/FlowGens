@@ -3,7 +3,7 @@ id: ARCH-014
 title: Lifecycle Management
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -66,4 +66,4 @@ sequenceDiagram
 8. `MDLib.shutdown()` (runs last in `finally` so persistence errors can still log!).
 
 > [!NOTE]
-> **Shutdown Persistence (`1.3.7`)**: `PlayerSettingsInventory` toggles save immediately on click, `SellManager` flushes dirty generator-autosell user stats inside `save()`, and `DiscordExecute.shutdown()` stops the webhook worker cleanly before `ExecutorManager.shutdown()`.
+> **Shutdown Persistence (`1.4.0`)**: `PlayerSettingsInventory` toggles save immediately on click, `SellManager` flushes dirty generator-autosell user stats inside `save()`, and `DiscordExecute.shutdown()` stops the webhook worker cleanly before `ExecutorManager.shutdown()`.

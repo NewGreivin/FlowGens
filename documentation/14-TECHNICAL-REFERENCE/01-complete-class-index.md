@@ -3,7 +3,7 @@ id: REF-001
 title: Complete Class Index (All 114 Java Files)
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:

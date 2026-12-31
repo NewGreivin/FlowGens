@@ -3,9 +3,9 @@ id: RM-002
 title: Version History
 status: verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-30
 source_references:
   - CHANGELOG.md
   - update_logs/1.0.9.yml
@@ -20,7 +20,7 @@ related_documents:
 
 | Version | Source File | Summary |
 |---|---|---|
-| `1.3.7` *(unreleased)* | `CHANGELOG.md` | Fixed 1.21 loading, shutdown errors, update checker continuing after shutdown, and auto-sell applying player sell multiplier + cap. |
+| `1.4.0` *(released, 2026-12-30)* | `CHANGELOG.md` | High-scale global `/pickupgens` & lazy unloaded-chunk cleanup (`nextgens_pending_removals`, `idx_nextgens_generator_owner`), global `/gens repair\|resetmax\|give all`, rebrand to `NewGreivin`, `MDLib 2.4.9`, removal of `bStats`/`UpdateChecker`/`Settings.AUTO_SAVE_ENABLED`, direct `BigDecimal` multipliers, Folia-safe tasks/particles/autosell, `O(1)` user cache, transactional batched user saves, `Qi` suffix, free shop items, and resolution of `RSK-001`–`RSK-030`. |
 | `1.3.6` *(released)* | `CHANGELOG.md` | Previous approved release (notes kept externally). |
 | `1.3.3` *(referenced)* | `docs/holograms.md` | Referenced in FancyHolograms `NoClassDefFoundError` issue #16 report. |
 | `1.2.2` | `update_logs/1.2.2.yml` | Added 1.21.4 support, fixed DB leak, improved DB system, complete modular recode. |

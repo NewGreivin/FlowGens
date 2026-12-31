@@ -3,7 +3,7 @@ id: FD-PROF-019
 title: Player Profiles & Settings
 status: partially_verified
 analysis_status: complete
-version: 1.3.7-unreleased
+version: 1.4.0
 created: 2026-12-28
 updated: 2026-12-28
 source_references:
@@ -41,4 +41,4 @@ NextGens has **no** standalone profile inspection GUI or `/profile` command (`NO
 ## Player Settings GUI (`/genssettings`)
 - Permission: `nextgens.settings`. Config: `gui/settings_gui.yml`.
 - Item types: `toggle_cashback` (no perm), `toggle_inventory_autosell` (checks `Autosell#hasAutosellInventoryPermission`), `toggle_gens_autosell` (checks `Autosell#hasAutosellGensPermission`), `DUMMY`.
-- **Persistence (`RSK-012`, fixed in `1.3.7`)**: `PlayerSettingsInventory` now persists changed toggles asynchronously via `ExecutorManager.getProvider().async(() -> userRepository.saveUser(user))`.
+- **Persistence (`RSK-012`, fixed in `1.4.0`)**: `PlayerSettingsInventory` now persists changed toggles asynchronously via `ExecutorManager.getProvider().async(() -> userRepository.saveUser(user))`.
