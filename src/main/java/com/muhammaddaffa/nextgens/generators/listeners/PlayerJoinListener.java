@@ -18,6 +18,7 @@ public record PlayerJoinListener(
     @EventHandler(priority = EventPriority.MONITOR)
     private void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        NextGens.getInstance().getUserManager().cachePlayerName(player.getUniqueId(), player.getName());
         FileConfiguration config = NextGens.DEFAULT_CONFIG.getConfig();
         // check if option is enabled
         if (config.getBoolean("first-join-generator.enabled") && !player.hasPlayedBefore()) {

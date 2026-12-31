@@ -1,7 +1,8 @@
 package com.muhammaddaffa.nextgens.users.models;
 
+import com.muhammaddaffa.nextgens.NextGens;
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,6 +12,8 @@ import java.util.stream.Collectors;
 public class User {
 
     private final UUID uuid;
+    private volatile String cachedName;
+    private volatile boolean nameResolved;
     private int bonus;
     // multiplier system
     private double multiplier;
@@ -23,7 +26,7 @@ public class User {
     private boolean toggleInventoryAutoSell = false;
     private boolean toggleGensAutoSell = false;
 
-    private int interval;
+    private volatile int interval;
 
     // member
     private final Set<UUID> memberSet = ConcurrentHashMap.newKeySet();
@@ -52,26 +55,71 @@ public class User {
         return uuid;
     }
 
-    public String getName() {
-        return Bukkit.getOfflinePlayer(this.uuid).getName();
+    public void setCachedName(String name) {
+        if (name != null && !name.isBlank()) {
+            this.cachedName = name;
+            this.nameResolved = true;
+        }
     }
 
-    public int getBonus() {
+    public String getCachedName() {
+        return this.cachedName;
+    }
+
+    public String getName() {
+        if (Bukkit.getServer() != null) {
+            Player online = Bukkit.getPlayer(this.uuid);
+            if (online != null) {
+                String onlineName = online.getName();
+                this.cachedName = onlineName;
+                this.nameResolved = true;
+                return onlineName;
+            }
+        }
+        String cached = this.cachedName;
+        if (cached != null || this.nameResolved || Bukkit.getServer() == null) {
+            return cached;
+        }
+        String offlineName = Bukkit.getOfflinePlayer(this.uuid).getName();
+        this.cachedName = offlineName;
+        this.nameResolved = true;
+        return offlineName;
+    }
+
+    public static String resolvePlayerName(UUID id) {
+        if (id == null) {
+            return null;
+        }
+        NextGens plugin = NextGens.getInstance();
+        if (plugin != null && plugin.getUserManager() != null) {
+            return plugin.getUserManager().getKnownName(id);
+        }
+        if (Bukkit.getServer() == null) {
+            return null;
+        }
+        Player online = Bukkit.getPlayer(id);
+        if (online != null) {
+            return online.getName();
+        }
+        return Bukkit.getOfflinePlayer(id).getName();
+    }
+
+    public synchronized int getBonus() {
         return bonus;
     }
 
-    public void setBonus(int bonus) {
+    public synchronized void setBonus(int bonus) {
         this.bonus = bonus;
         if (this.bonus < 0) {
             this.bonus = 0;
         }
     }
 
-    public void addBonus(int amount) {
+    public synchronized void addBonus(int amount) {
         this.bonus += amount;
     }
 
-    public void removeBonus(int amount) {
+    public synchronized void removeBonus(int amount) {
         this.bonus -= amount;
         if (this.bonus < 0) {
             this.bonus = 0;
@@ -100,71 +148,71 @@ public class User {
         this.multiplier -= amount;
     }
 
-    public double getEarnings() {
+    public synchronized double getEarnings() {
         return earnings;
     }
 
-    public void setEarnings(double earnings) {
+    public synchronized void setEarnings(double earnings) {
         this.earnings = earnings;
     }
 
-    public void addEarnings(double amount) {
+    public synchronized void addEarnings(double amount) {
         this.earnings += amount;
     }
 
-    public void removeEarnings(double amount) {
+    public synchronized void removeEarnings(double amount) {
         this.earnings -= amount;
     }
 
-    public int getItemsSold() {
+    public synchronized int getItemsSold() {
         return itemsSold;
     }
 
-    public void setItemsSold(int itemsSold) {
+    public synchronized void setItemsSold(int itemsSold) {
         this.itemsSold = itemsSold;
     }
 
-    public void addItemsSold(int amount) {
+    public synchronized void addItemsSold(int amount) {
         this.itemsSold += amount;
     }
 
-    public void removeItemsSold(int amount) {
+    public synchronized void removeItemsSold(int amount) {
         this.itemsSold -= amount;
     }
 
-    public int getNormalSell() {
+    public synchronized int getNormalSell() {
         return normalSell;
     }
 
-    public void setNormalSell(int normalSell) {
+    public synchronized void setNormalSell(int normalSell) {
         this.normalSell = normalSell;
     }
 
-    public void addNormalSell(int amount) {
+    public synchronized void addNormalSell(int amount) {
         this.normalSell += amount;
     }
 
-    public void removeNormalSell(int amount) {
+    public synchronized void removeNormalSell(int amount) {
         this.normalSell -= amount;
     }
 
-    public int getSellwandSell() {
+    public synchronized int getSellwandSell() {
         return sellwandSell;
     }
 
-    public void setSellwandSell(int sellwandSell) {
+    public synchronized void setSellwandSell(int sellwandSell) {
         this.sellwandSell = sellwandSell;
     }
 
-    public void addSellwandSell(int amount) {
+    public synchronized void addSellwandSell(int amount) {
         this.sellwandSell += amount;
     }
 
-    public void removeSellwandSell(int amount) {
+    public synchronized void removeSellwandSell(int amount) {
         this.sellwandSell -= amount;
     }
 
-    public int getTotalSell() {
+    public synchronized int getTotalSell() {
         return this.normalSell + this.sellwandSell;
     }
 
@@ -209,10 +257,14 @@ public class User {
     }
 
     public List<String> getMemberNames() {
-        return this.memberSet.stream()
-                .map(Bukkit::getOfflinePlayer)
-                .map(OfflinePlayer::getName)
-                .collect(Collectors.toList());
+        List<String> names = new ArrayList<>(this.memberSet.size());
+        for (UUID id : this.memberSet) {
+            String name = resolvePlayerName(id);
+            if (name != null && !name.isBlank()) {
+                names.add(name);
+            }
+        }
+        return names;
     }
 
     public boolean isMember(UUID uuid) {
@@ -221,8 +273,11 @@ public class User {
     }
 
     public boolean isMember(String playerName) {
+        if (playerName == null || playerName.isBlank()) {
+            return false;
+        }
         for (String member : getMemberNames()) {
-            if (member.equalsIgnoreCase(playerName)) {
+            if (member != null && member.equalsIgnoreCase(playerName)) {
                 return true;
             }
         }
@@ -230,22 +285,35 @@ public class User {
     }
 
     public void addMember(UUID uuid) {
-        this.memberSet.add(uuid);
+        if (uuid != null) {
+            this.memberSet.add(uuid);
+        }
     }
 
     public void removeMember(UUID uuid) {
-        this.memberSet.remove(uuid);
+        if (uuid != null) {
+            this.memberSet.remove(uuid);
+        }
     }
 
-    public void removeMember(String playerName) {
-        for (UUID id : memberSet) {
-            String name = Bukkit.getOfflinePlayer(id).getName();
-            if (name != null) {
-                if (name.equalsIgnoreCase(playerName)) {
-                    memberSet.remove(id);
+    public UUID removeMemberAndGetId(String playerName) {
+        if (playerName == null || playerName.isBlank()) {
+            return null;
+        }
+        UUID removed = null;
+        for (UUID id : List.copyOf(this.memberSet)) {
+            String name = resolvePlayerName(id);
+            if (name != null && name.equalsIgnoreCase(playerName)) {
+                if (this.memberSet.remove(id) && removed == null) {
+                    removed = id;
                 }
             }
         }
+        return removed;
+    }
+
+    public void removeMember(String playerName) {
+        removeMemberAndGetId(playerName);
     }
 
     public void clearMember() {
@@ -274,6 +342,7 @@ public class User {
     public List<String> getInvitationNames() {
         return this.getValidInvitation().stream()
                 .map(User::getName)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 

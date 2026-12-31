@@ -17,6 +17,9 @@ public record PlayableSound(
 ) {
 
     public void play(Player player) {
+        if (player == null || this.name == null || this.name.isBlank()) {
+            return;
+        }
         Optional<XSound> optional = XSound.of(this.name);
         if (optional.isEmpty()) {
             // play custom sound instead
@@ -24,7 +27,6 @@ public record PlayableSound(
             return;
         }
         optional.get().play(player, volume, pitch);
-        optional.ifPresent(sound -> sound.play(player, volume, pitch));
     }
 
     public static PlayableSound parse(ConfigurationSection section) {

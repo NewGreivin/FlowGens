@@ -36,7 +36,7 @@ public class ShopCommand extends RoutedCommand {
 
                     if (target == null) {
                         if (!(sender instanceof Player player)) {
-                            Common.sendMessage(sender, "&cUsage: /{command} <player>", new Placeholder()
+                            NextGens.DEFAULT_CONFIG.sendMessage(sender, "messages.console-usage", new Placeholder()
                                     .add("{command}", command));
                             return;
                         }

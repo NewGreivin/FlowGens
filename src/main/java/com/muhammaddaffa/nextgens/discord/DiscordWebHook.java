@@ -6,7 +6,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Array;
+import java.net.URI;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.List;
@@ -19,6 +21,15 @@ public class DiscordWebHook {
 
     private static final int CONNECTION_TIMEOUT_MILLIS = 10_000;
     private static final int READ_TIMEOUT_MILLIS = 10_000;
+    private static final Set<String> ALLOWED_HOSTS = Set.of(
+            "discord.com",
+            "discordapp.com",
+            "ptb.discord.com",
+            "canary.discord.com",
+            "ptb.discordapp.com",
+            "canary.discordapp.com"
+    );
+    private static final String WEBHOOK_PATH_PREFIX = "/api/webhooks/";
 
     private final String url;
     private String content;
@@ -56,7 +67,41 @@ public class DiscordWebHook {
         this.embeds.add(embed);
     }
 
-    public void execute() throws IOException {
+    public static boolean isValidWebhookUrl(String rawUrl) {
+        try {
+            validateWebhookUri(rawUrl);
+            return true;
+        } catch (IOException ex) {
+            return false;
+        }
+    }
+
+    public static URI validateWebhookUri(String rawUrl) throws IOException {
+        if (rawUrl == null || rawUrl.isBlank()) {
+            throw new IOException("Discord webhook URL is empty");
+        }
+        URI uri;
+        try {
+            uri = URI.create(rawUrl.trim());
+        } catch (IllegalArgumentException ex) {
+            throw new IOException("Malformed Discord webhook URL", ex);
+        }
+        String scheme = uri.getScheme();
+        if (scheme == null || !scheme.equalsIgnoreCase("https")) {
+            throw new IOException("Discord webhook URL must use HTTPS");
+        }
+        String host = uri.getHost();
+        if (host == null || !ALLOWED_HOSTS.contains(host.toLowerCase(Locale.ROOT))) {
+            throw new IOException("Discord webhook URL host is not an official Discord domain");
+        }
+        String path = uri.getPath();
+        if (path == null || !path.startsWith(WEBHOOK_PATH_PREFIX) || path.length() <= WEBHOOK_PATH_PREFIX.length()) {
+            throw new IOException("Discord webhook URL path must start with " + WEBHOOK_PATH_PREFIX);
+        }
+        return uri;
+    }
+
+    String buildPayloadJson() {
         if (this.content == null && this.embeds.isEmpty()) {
             throw new IllegalArgumentException("Set content or add at least one EmbedObject");
         }
@@ -67,6 +112,10 @@ public class DiscordWebHook {
         json.put("username", this.username);
         json.put("avatar_url", this.avatarUrl);
         json.put("tts", this.tts);
+
+        JSONObject allowedMentions = new JSONObject();
+        allowedMentions.put("parse", new Object[0]);
+        json.put("allowed_mentions", allowedMentions);
 
         if (!this.embeds.isEmpty()) {
             List<JSONObject> embedObjects = new ArrayList<>();
@@ -142,16 +191,23 @@ public class DiscordWebHook {
             json.put("embeds", embedObjects.toArray());
         }
 
-        URL url = new URL(this.url);
-        HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+        return json.toString();
+    }
+
+    public void execute() throws IOException {
+        byte[] payload = buildPayloadJson().getBytes(StandardCharsets.UTF_8);
+        URL url = validateWebhookUri(this.url).toURL();
+        URLConnection rawConnection = url.openConnection();
+        if (!(rawConnection instanceof HttpsURLConnection connection)) {
+            throw new IOException("Discord webhook requires an HTTPS connection");
+        }
+        connection.setInstanceFollowRedirects(false);
         connection.addRequestProperty("Content-Type", "application/json");
         connection.addRequestProperty("User-Agent", "Java-DiscordWebhook-BY-Gelox_");
         connection.setDoOutput(true);
         connection.setRequestMethod("POST");
         connection.setConnectTimeout(CONNECTION_TIMEOUT_MILLIS);
         connection.setReadTimeout(READ_TIMEOUT_MILLIS);
-
-        byte[] payload = json.toString().getBytes(StandardCharsets.UTF_8);
         connection.setFixedLengthStreamingMode(payload.length);
 
         try {
@@ -360,9 +416,9 @@ public class DiscordWebHook {
         }
     }
 
-    private class JSONObject {
+    static class JSONObject {
 
-        private final HashMap<String, Object> map = new HashMap<>();
+        private final LinkedHashMap<String, Object> map = new LinkedHashMap<>();
 
         void put(String key, Object value) {
             if (value != null) {
@@ -393,7 +449,17 @@ public class DiscordWebHook {
                     builder.append("[");
                     int len = Array.getLength(val);
                     for (int j = 0; j < len; j++) {
-                        builder.append(Array.get(val, j).toString()).append(j != len - 1 ? "," : "");
+                        Object elem = Array.get(val, j);
+                        if (elem == null) {
+                            builder.append("null");
+                        } else if (elem instanceof String s) {
+                            builder.append(quote(s));
+                        } else {
+                            builder.append(elem.toString());
+                        }
+                        if (j != len - 1) {
+                            builder.append(",");
+                        }
                     }
                     builder.append("]");
                 }
@@ -404,12 +470,30 @@ public class DiscordWebHook {
             return builder.toString();
         }
 
-        private String quote(String string) {
-            return "\"" + string
-                    .replace("\\", "\\\\")
-                    .replace("\"", "\\\"")
-                    .replace("\n", "\\n")
-                    .replace("\r", "\\r") + "\"";
+        static String quote(String string) {
+            StringBuilder sb = new StringBuilder(string.length() + 2);
+            sb.append('"');
+            for (int i = 0; i < string.length(); i++) {
+                char c = string.charAt(i);
+                switch (c) {
+                    case '\\' -> sb.append("\\\\");
+                    case '"' -> sb.append("\\\"");
+                    case '\b' -> sb.append("\\b");
+                    case '\f' -> sb.append("\\f");
+                    case '\n' -> sb.append("\\n");
+                    case '\r' -> sb.append("\\r");
+                    case '\t' -> sb.append("\\t");
+                    default -> {
+                        if (c < 0x20) {
+                            sb.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+                        } else {
+                            sb.append(c);
+                        }
+                    }
+                }
+            }
+            sb.append('"');
+            return sb.toString();
         }
     }
 }

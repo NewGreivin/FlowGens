@@ -4,6 +4,7 @@ import com.muhammaddaffa.mdlib.fastinv.FastInv;
 import com.muhammaddaffa.mdlib.hooks.VaultEconomy;
 import com.muhammaddaffa.mdlib.utils.Common;
 import com.muhammaddaffa.mdlib.utils.ItemBuilder;
+import com.muhammaddaffa.mdlib.utils.Logger;
 import com.muhammaddaffa.mdlib.utils.Placeholder;
 import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.generators.Generator;
@@ -11,6 +12,7 @@ import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -37,7 +39,7 @@ public class ShopInventory extends FastInv {
     private int guiPage = 1;
 
     public ShopInventory(Player player, GeneratorManager generatorManager) {
-        super(NextGens.SHOP_CONFIG.getInt("size"), Common.color(NextGens.SHOP_CONFIG.getString("title")));
+        super(NextGens.SHOP_CONFIG.getInt("size"), Common.color(NextGens.SHOP_CONFIG.getString("title", "")));
         this.player = player;
         this.generatorManager = generatorManager;
 
@@ -50,8 +52,12 @@ public class ShopInventory extends FastInv {
         this.paginationMap.clear();
         // load the config
         FileConfiguration config = NextGens.SHOP_CONFIG.getConfig();
+        ConfigurationSection itemsSection = config.getConfigurationSection("items");
+        if (itemsSection == null) {
+            return;
+        }
         // load the items first
-        for (String key : config.getConfigurationSection("items").getKeys(false)) {
+        for (String key : itemsSection.getKeys(false)) {
             int page = config.getInt("items." + key + ".page", 1);
             // add the item into the page
             List<String> pageItems = this.paginationMap.computeIfAbsent(page, k -> new ArrayList<>());
@@ -90,32 +96,46 @@ public class ShopInventory extends FastInv {
                 if (generator == null) {
                     continue;
                 }
+                if (!isValidCost(cost)) {
+                    Logger.warning("Invalid shop cost (" + cost + ") for '" + key + "' in shop.yml; skipping item.");
+                    continue;
+                }
 
                 this.setItems(Utils.convertListToIntArray(slots), stack, event -> {
-                    // money check
-                    if (VaultEconomy.getBalance(this.player) < cost) {
-                        NextGens.DEFAULT_CONFIG.sendMessage(this.player, "messages.not-enough-money", new Placeholder()
-                                .add("{money}", Common.digits(VaultEconomy.getBalance(this.player)))
-                                .add("{upgradecost}", Common.digits(cost))
-                                .add("{remaining}", Common.digits(VaultEconomy.getBalance(this.player) - cost)));
-                        // play bass sound
-                        Utils.bassSound(this.player);
-                        // close on no money
-                        if (NextGens.DEFAULT_CONFIG.getConfig().getBoolean("close-on-no-money")) {
-                            this.player.closeInventory();
-                        }
+                    if (NextGens.STOPPING) {
                         return;
                     }
-                    // Grant the purchase only after the economy confirms payment.
-                    try {
-                        EconomyResponse response = VaultEconomy.withdraw(this.player, cost);
-                        if (response == null || !response.transactionSuccess()) {
+                    if (!isValidCost(cost)) {
+                        NextGens.DEFAULT_CONFIG.sendMessage(this.player, "messages.transaction-failed");
+                        return;
+                    }
+                    // Free items skip Vault balance/withdraw calls to avoid zero-amount provider errors.
+                    if (cost > 0) {
+                        // money check
+                        if (VaultEconomy.getBalance(this.player) < cost) {
+                            NextGens.DEFAULT_CONFIG.sendMessage(this.player, "messages.not-enough-money", new Placeholder()
+                                    .add("{money}", Common.digits(VaultEconomy.getBalance(this.player)))
+                                    .add("{upgradecost}", Common.digits(cost))
+                                    .add("{remaining}", Common.digits(VaultEconomy.getBalance(this.player) - cost)));
+                            // play bass sound
+                            Utils.bassSound(this.player);
+                            // close on no money
+                            if (NextGens.DEFAULT_CONFIG.getConfig().getBoolean("close-on-no-money")) {
+                                this.player.closeInventory();
+                            }
+                            return;
+                        }
+                        // Grant the purchase only after the economy confirms payment.
+                        try {
+                            EconomyResponse response = VaultEconomy.withdraw(this.player, cost);
+                            if (response == null || !response.transactionSuccess()) {
+                                NextGens.DEFAULT_CONFIG.sendMessage(this.player, "messages.transaction-failed");
+                                return;
+                            }
+                        } catch (RuntimeException exception) {
                             NextGens.DEFAULT_CONFIG.sendMessage(this.player, "messages.transaction-failed");
                             return;
                         }
-                    } catch (RuntimeException exception) {
-                        NextGens.DEFAULT_CONFIG.sendMessage(this.player, "messages.transaction-failed");
-                        return;
                     }
                     // give the generator
                     NextGens.getInstance().getRefundManager().giveGeneratorItems(this.player, generator, 1);
@@ -167,6 +187,10 @@ public class ShopInventory extends FastInv {
             });
         }
 
+    }
+
+    public static boolean isValidCost(double cost) {
+        return Double.isFinite(cost) && cost >= 0.0;
     }
 
 }

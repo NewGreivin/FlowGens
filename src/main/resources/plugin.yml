@@ -2,7 +2,7 @@ name: NextGens
 version: '${project.version}'
 main: com.muhammaddaffa.nextgens.NextGens
 api-version: '1.21'
-authors: [aglerr]
+authors: [NewGreivin]
 description: A next generation gens tycoon plugin
 website: https://muhammaddaffa.com
 load: POSTWORLD

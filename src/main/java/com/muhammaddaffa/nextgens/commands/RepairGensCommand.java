@@ -12,7 +12,7 @@ public class RepairGensCommand extends RoutedCommand {
     public static void registerCommand(GeneratorManager manager) {
         // check if the command is enabled
         FileConfiguration config = NextGens.DEFAULT_CONFIG.getConfig();
-        if (config.getBoolean("commands.repair_gens.enabled")) {
+        if (config.getBoolean("commands.repair_gens.enabled", true)) {
             String command = config.getString("commands.repair_gens.command");
             new RepairGensCommand(command, manager);
         }

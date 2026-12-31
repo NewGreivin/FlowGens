@@ -10,7 +10,7 @@ import com.muhammaddaffa.nextgens.generators.listeners.helpers.GeneratorUpdateHe
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.users.UserManager;
 import com.muhammaddaffa.nextgens.utils.*;
-import me.clip.placeholderapi.PlaceholderAPI;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
@@ -29,7 +29,7 @@ public class UpgradeInventory extends FastInv {
     public UpgradeInventory(Player player, ActiveGenerator active, Generator generator, Generator nextGenerator,
                             GeneratorManager generatorManager, UserManager userManager) {
         super(NextGens.UPGRADE_GUI_CONFIG.getInt("size"),
-                Common.color(NextGens.UPGRADE_GUI_CONFIG.getString("title")));
+                Common.color(NextGens.UPGRADE_GUI_CONFIG.getString("title", "")));
         this.player = player;
         this.active = active;
         this.generator = generator;
@@ -61,12 +61,12 @@ public class UpgradeInventory extends FastInv {
     private void setUpgradeButton(List<Integer> slots) {
         FileConfiguration config = NextGens.UPGRADE_GUI_CONFIG.getConfig();
         // Get the desired variables
-        String displayName = config.getString("display-enough-money.display-name");
+        String displayName = config.getString("display-enough-money.display-name", "");
         List<String> lore = config.getStringList("display-enough-money.lore");
 
-        // Parse the placeholder api for those variables
-        displayName = PlaceholderAPI.setPlaceholders(null, displayName);
-        lore = PlaceholderAPI.setPlaceholders(null, lore);
+        // Parse PlaceholderAPI for the viewing player only when installed
+        displayName = applyPlaceholders(this.player, displayName);
+        lore = applyPlaceholders(this.player, lore);
 
         // build the item
         ItemBuilder builder = new ItemBuilder(this.generator.item().getType())
@@ -96,12 +96,12 @@ public class UpgradeInventory extends FastInv {
     private void setNoMoneyButton(List<Integer> slots) {
         FileConfiguration config = NextGens.UPGRADE_GUI_CONFIG.getConfig();
         // build the item
-        String displayName = config.getString("display-no-money.display-name");
+        String displayName = config.getString("display-no-money.display-name", "");
         List<String> lore = config.getStringList("display-no-money.lore");
 
-        // Parse the placeholder api for those variables
-        displayName = PlaceholderAPI.setPlaceholders(null, displayName);
-        lore = PlaceholderAPI.setPlaceholders(null, lore);
+        // Parse PlaceholderAPI for the viewing player only when installed
+        displayName = applyPlaceholders(this.player, displayName);
+        lore = applyPlaceholders(this.player, lore);
 
         ItemBuilder builder = new ItemBuilder(this.generator.item().getType())
                 .name(displayName)
@@ -171,6 +171,35 @@ public class UpgradeInventory extends FastInv {
             // close the inventory
             this.player.closeInventory();
         });
+    }
+
+    private static boolean isPlaceholderApiEnabled() {
+        return Bukkit.getServer() != null && Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
+    }
+
+    private static String applyPlaceholders(Player player, String text) {
+        if (text == null || text.isEmpty() || !isPlaceholderApiEnabled()) {
+            return text == null ? "" : text;
+        }
+        return PapiHook.apply(player, text);
+    }
+
+    private static List<String> applyPlaceholders(Player player, List<String> lines) {
+        if (lines == null || lines.isEmpty() || !isPlaceholderApiEnabled()) {
+            return lines == null ? List.of() : lines;
+        }
+        return PapiHook.apply(player, lines);
+    }
+
+    // Isolated so servers without PlaceholderAPI never resolve its classes.
+    private static final class PapiHook {
+        private static String apply(Player player, String text) {
+            return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(player, text);
+        }
+
+        private static List<String> apply(Player player, List<String> lines) {
+            return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(player, lines);
+        }
     }
 
 }

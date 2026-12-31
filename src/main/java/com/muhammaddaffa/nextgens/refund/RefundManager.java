@@ -63,21 +63,39 @@ public class RefundManager {
     }
 
     public synchronized void giveGeneratorItems(Player player, List<Generator> generators) {
+        if (generators.isEmpty()) {
+            return;
+        }
+        // Group identical generator types so addItem runs once per type instead of once per block.
+        Map<String, Generator> byId = new LinkedHashMap<>();
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (Generator generator : generators) {
+            if (generator == null) continue;
+            byId.putIfAbsent(generator.id(), generator);
+            counts.merge(generator.id(), 1, Integer::sum);
+        }
         List<String> refunds = new ArrayList<>();
         boolean deliver = !stopped && player.isOnline() && canAccessInventory(player);
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(counts.entrySet());
         int processed = 0;
         try {
-            for (Generator generator : generators) {
-                if (!deliver || addToInventory(player, generator.createItem(1)) > 0) {
-                    refunds.add(generator.id());
+            for (Map.Entry<String, Integer> entry : entries) {
+                String id = entry.getKey();
+                int amount = entry.getValue();
+                int remaining = deliver ? addToInventory(player, byId.get(id).createItem(amount)) : amount;
+                if (remaining > 0) {
+                    refunds.addAll(Collections.nCopies(remaining, id));
                 }
                 processed++;
             }
         } finally {
-            for (int index = processed; index < generators.size(); index++) {
-                refunds.add(generators.get(index).id());
+            for (int i = processed; i < entries.size(); i++) {
+                Map.Entry<String, Integer> entry = entries.get(i);
+                refunds.addAll(Collections.nCopies(entry.getValue(), entry.getKey()));
             }
-            refundGenerators(player.getUniqueId(), refunds);
+            if (!refunds.isEmpty()) {
+                refundGenerators(player.getUniqueId(), refunds);
+            }
         }
     }
 

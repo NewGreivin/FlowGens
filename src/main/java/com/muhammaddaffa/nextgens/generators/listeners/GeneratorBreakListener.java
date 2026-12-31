@@ -3,7 +3,7 @@ package com.muhammaddaffa.nextgens.generators.listeners;
 import com.muhammaddaffa.mdlib.task.ExecutorManager;
 import com.muhammaddaffa.mdlib.utils.Executor;
 import com.muhammaddaffa.mdlib.utils.Placeholder;
-import com.muhammaddaffa.mdlib.xseries.particles.XParticle;
+import com.muhammaddaffa.nextgens.generators.listeners.helpers.GeneratorParticle;
 import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.api.events.generators.GeneratorBreakEvent;
 import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
@@ -109,6 +109,7 @@ public record GeneratorBreakListener(
 
         if (active.isCorrupted()) {
             notifyCorruptedGenerator(player);
+            event.setCancelled(true);
             return;
         }
 
@@ -132,6 +133,7 @@ public record GeneratorBreakListener(
 
         if (active.isCorrupted()) {
             notifyCorruptedGenerator(player);
+            event.setCancelled(true);
             return;
         }
 
@@ -181,7 +183,7 @@ public record GeneratorBreakListener(
         }
 
         if (config.getBoolean("generator-break-options.particles")) {
-            ExecutorManager.getProvider().async(() -> block.getWorld().spawnParticle(XParticle.CLOUD.get(), block.getLocation().add(0.5, 0, 0.5), 30, 0.25, 0.25, 0.25, 3));
+            GeneratorParticle.breakParticle(block);
         }
     }
 

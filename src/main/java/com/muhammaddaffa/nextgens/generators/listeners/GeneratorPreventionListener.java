@@ -42,9 +42,15 @@ public record GeneratorPreventionListener(
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     private void onWaterFlow(BlockFromToEvent event) {
-        if (event.getBlock().getType() != Material.WATER && event.getBlock().getType() != Material.WATER_CAULDRON) return;
+        Material type = event.getBlock().getType();
+        if (!event.getBlock().isLiquid()
+                && type != Material.WATER_CAULDRON
+                && type != Material.LAVA_CAULDRON
+                && type != Material.DRAGON_EGG) {
+            return;
+        }
 
         if (this.generatorManager.isKnownGenerator(event.getToBlock())) {
             event.setCancelled(true);
@@ -151,17 +157,17 @@ public record GeneratorPreventionListener(
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void prevention(EntityExplodeEvent event) {
         this.checkExplosion(event.blockList());
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void prevention(BlockExplodeEvent event) {
         this.checkExplosion(event.blockList());
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void prevention(BlockPlaceEvent event) {
         ItemStack hand = event.getItemInHand();
         // check if requirements are correct
@@ -170,19 +176,23 @@ public record GeneratorPreventionListener(
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void prevention(BlockPistonExtendEvent event) {
         this.checkPiston(event, event.getBlocks());
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void prevention(BlockPistonRetractEvent event) {
         this.checkPiston(event, event.getBlocks());
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void prevention(SpongeAbsorbEvent event) {
-        if (this.generatorManager.isKnownGenerator(event.getBlock())) event.setCancelled(true);
+        if (this.generatorManager.isKnownGenerator(event.getBlock())) {
+            event.setCancelled(true);
+            return;
+        }
+        event.getBlocks().removeIf(state -> state != null && this.generatorManager.isKnownGenerator(state.getBlock()));
     }
 
     private void checkPiston(BlockPistonEvent event, List<Block> blocks) {

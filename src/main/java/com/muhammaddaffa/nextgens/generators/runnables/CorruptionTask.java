@@ -1,24 +1,24 @@
 package com.muhammaddaffa.nextgens.generators.runnables;
 
 import com.muhammaddaffa.mdlib.task.ExecutorManager;
-import com.muhammaddaffa.mdlib.utils.Common;
-import com.muhammaddaffa.mdlib.utils.Config;
-import com.muhammaddaffa.mdlib.utils.Executor;
 import com.muhammaddaffa.mdlib.utils.Placeholder;
 import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.api.events.generators.GeneratorCorruptedEvent;
 import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
+import com.muhammaddaffa.nextgens.generators.Generator;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.utils.GensRunnable;
 import com.muhammaddaffa.nextgens.utils.Settings;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class CorruptionTask extends GensRunnable {
 
@@ -51,71 +51,105 @@ public class CorruptionTask extends GensRunnable {
         this.generatorManager = generatorManager;
     }
 
-    private int timer;
+    private volatile int timer;
 
     @Override
     public void run() {
-        // if corruption is disabled, skip this
-        if (!Settings.CORRUPTION_ENABLED) {
+        if (NextGens.STOPPING || !Settings.CORRUPTION_ENABLED) {
             return;
         }
-        // increase the timer
         this.timer++;
-        // check if the timer exceed the interval
         if (this.timer >= this.getCorruptionTime()) {
-            // set the timer back to 0
             this.timer = 0;
-            // corrupt the generators
             this.corruptGenerators();
         }
     }
 
     public void corruptGenerators() {
-        // get possibly infected generators
-        AtomicInteger actuallyCorrupted = new AtomicInteger();
+        if (NextGens.STOPPING) {
+            return;
+        }
+        List<ActiveGenerator> rolled = new ArrayList<>();
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         for (ActiveGenerator active : this.getPossiblyInfectedGenerators()) {
-            // check for chances
-            if (ThreadLocalRandom.current().nextDouble(101) <= active.getGenerator().corruptChance()) {
-                // must run in a sync task
-                ExecutorManager.getProvider().sync(() -> {
-                    // get Player
-                    Player player = Bukkit.getPlayer(active.getOwner());
-                    // check for online-only option
-                    if (Settings.CORRUPTION_ONLINE_ONLY && player == null) return;
-                    // call the event, and check for cancelled
-                    GeneratorCorruptedEvent corruptedEvent = new GeneratorCorruptedEvent(active.getGenerator(), active);
-                    Bukkit.getPluginManager().callEvent(corruptedEvent);
-                    if (!corruptedEvent.isCancelled()) {
-                        // actually set the generator to be corrupted
-                        active.setCorrupted(true);
-                        // increment the counter
-                        actuallyCorrupted.getAndIncrement();
-                        // Save the generator
-                        this.generatorManager.saveActiveGenerator(active);
-                    }
-                });
+            Generator generator = active.getGenerator();
+            if (generator == null || !generator.corrupted()) {
+                continue;
+            }
+            double chance = generator.corruptChance();
+            if (chance <= 0) {
+                continue;
+            }
+            if (chance >= 100.0 || random.nextDouble(100.0) < chance) {
+                rolled.add(active);
             }
         }
-        // broadcast the corrupt event
-        if (actuallyCorrupted.get() > 0) {
-            Settings.CORRUPTION_BROADCAST.broadcast(new Placeholder()
-                    .add("{amount}", actuallyCorrupted.get()));
+        if (rolled.isEmpty()) {
+            return;
         }
+
+        // Batch all corruption events and the final broadcast into a single sync execution
+        // so high generator counts do not enqueue thousands of tasks and the broadcast count is exact.
+        ExecutorManager.getProvider().sync(() -> {
+            if (NextGens.STOPPING) {
+                return;
+            }
+            int actuallyCorrupted = 0;
+            for (ActiveGenerator active : rolled) {
+                if (NextGens.STOPPING) {
+                    break;
+                }
+                Generator generator = active.getGenerator();
+                if (generator == null ||
+                        !generator.corrupted() ||
+                        active.isCorrupted() ||
+                        this.generatorManager.getActiveGenerator(active.getLocation()) != active) {
+                    continue;
+                }
+                if (Settings.CORRUPTION_ONLINE_ONLY) {
+                    Player player = Bukkit.getPlayer(active.getOwner());
+                    if (player == null || !player.isOnline()) {
+                        continue;
+                    }
+                }
+                GeneratorCorruptedEvent corruptedEvent = new GeneratorCorruptedEvent(generator, active);
+                Bukkit.getPluginManager().callEvent(corruptedEvent);
+                if (!corruptedEvent.isCancelled()) {
+                    active.setCorrupted(true);
+                    actuallyCorrupted++;
+                    this.generatorManager.saveActiveGenerator(active);
+                }
+            }
+            if (actuallyCorrupted > 0) {
+                Settings.CORRUPTION_BROADCAST.broadcast(new Placeholder()
+                        .add("{amount}", actuallyCorrupted));
+            }
+        });
     }
 
     private List<ActiveGenerator> getPossiblyInfectedGenerators() {
-        List<ActiveGenerator> activeGenerators = this.generatorManager.getActiveGenerator()
-                .stream()
-                .filter(active -> !active.isCorrupted())
-                .toList();
         int percentage = Math.max(0, Math.min(100, Settings.CORRUPTION_PERCENTAGE));
-        int totalInfected = (int) ((long) activeGenerators.size() * percentage / 100);
-        List<String> blacklisted = Settings.CORRUPTION_BLACKLISTED_GENERATORS;
+        if (percentage <= 0) {
+            return List.of();
+        }
+        Set<String> blacklisted = new HashSet<>(Settings.CORRUPTION_BLACKLISTED_GENERATORS);
         List<ActiveGenerator> eligible = new ArrayList<>();
-        for (ActiveGenerator active : activeGenerators) {
-            if (active.getGenerator() != null && !blacklisted.contains(active.getGenerator().id())) {
-                eligible.add(active);
+        for (ActiveGenerator active : this.generatorManager.getActiveGenerator()) {
+            if (active.isCorrupted()) {
+                continue;
             }
+            Generator generator = active.getGenerator();
+            if (generator == null || !generator.corrupted() || blacklisted.contains(generator.id())) {
+                continue;
+            }
+            eligible.add(active);
+        }
+        if (eligible.isEmpty()) {
+            return List.of();
+        }
+        int totalInfected = (int) ((long) eligible.size() * percentage / 100);
+        if (totalInfected <= 0) {
+            return List.of();
         }
         Collections.shuffle(eligible);
         return eligible.subList(0, Math.min(totalInfected, eligible.size()));
@@ -126,7 +160,7 @@ public class CorruptionTask extends GensRunnable {
     }
 
     public int getCorruptionTime() {
-        return (int) TimeUnit.MINUTES.toSeconds(Settings.CORRUPTION_INTERVAL);
+        return (int) Math.max(1L, TimeUnit.MINUTES.toSeconds(Settings.CORRUPTION_INTERVAL));
     }
 
 }

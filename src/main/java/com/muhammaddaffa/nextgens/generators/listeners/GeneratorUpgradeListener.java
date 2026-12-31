@@ -26,7 +26,7 @@ public record GeneratorUpgradeListener(
         UserManager userManager
 ) implements Listener {
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void generatorUpgrade(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         Block block = event.getClickedBlock();

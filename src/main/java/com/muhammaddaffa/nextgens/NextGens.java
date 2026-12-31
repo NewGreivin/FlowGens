@@ -4,8 +4,6 @@ import com.bgsoftware.wildtools.api.WildToolsAPI;
 import com.muhammaddaffa.mdlib.MDLib;
 import com.muhammaddaffa.mdlib.configupdater.ConfigUpdater;
 import com.muhammaddaffa.mdlib.task.ExecutorManager;
-import com.muhammaddaffa.mdlib.updatechecker.UpdateCheckSource;
-import com.muhammaddaffa.mdlib.updatechecker.UpdateChecker;
 import com.muhammaddaffa.mdlib.utils.Config;
 import com.muhammaddaffa.mdlib.utils.Logger;
 import com.muhammaddaffa.nextgens.api.GeneratorAPI;
@@ -14,6 +12,7 @@ import com.muhammaddaffa.nextgens.commands.*;
 import com.muhammaddaffa.nextgens.database.ChunkCoord;
 import com.muhammaddaffa.nextgens.database.DatabaseManager;
 import com.muhammaddaffa.nextgens.database.listeners.GeneratorLoadChunkListener;
+import com.muhammaddaffa.nextgens.discord.DiscordExecute;
 import com.muhammaddaffa.nextgens.events.managers.EventManager;
 import com.muhammaddaffa.nextgens.generators.listeners.*;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
@@ -36,33 +35,23 @@ import com.muhammaddaffa.nextgens.users.UserRepository;
 import com.muhammaddaffa.nextgens.utils.Settings;
 import com.muhammaddaffa.nextgens.worth.WorthManager;
 import dev.norska.dsw.DeluxeSellwands;
-import org.bstats.bukkit.Metrics;
-import org.bstats.charts.SimplePie;
-import org.bstats.charts.SingleLineChart;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.popcraft.bolt.BoltAPI;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class NextGens extends JavaPlugin {
 
     public static final Set<ChunkCoord> LOADED_CHUNKS = ConcurrentHashMap.newKeySet();
-
-    private static final int BSTATS_ID = 19417;
-    private static final int SPIGOT_ID = 111857;
-    private static final int BUILTBYBIT_ID = 30903;
 
     private static NextGens instance;
     private static GeneratorAPI api;
@@ -118,7 +107,7 @@ public final class NextGens extends JavaPlugin {
 
         // fancy big text
         Logger.info("""
-                NextGens plugin by aglerr - starting...
+                NextGens plugin by NewGreivin - starting...
                 
                 ███╗░░██╗███████╗██╗░░██╗████████╗░██████╗░███████╗███╗░░██╗░██████╗
                 ████╗░██║██╔════╝╚██╗██╔╝╚══██╔══╝██╔════╝░██╔════╝████╗░██║██╔════╝
@@ -172,7 +161,6 @@ public final class NextGens extends JavaPlugin {
             tasks();
             this.refundManager.start();
             this.eventManager.startTask();
-            updateCheck();
 
             // The complete index must exist before any loaded chunk is marked as processed.
             for (World world : Bukkit.getWorlds()) {
@@ -196,6 +184,7 @@ public final class NextGens extends JavaPlugin {
     public void onDisable() {
         STOPPING = true;
         try {
+            DiscordExecute.shutdown();
             this.refundManager.stop();
             ExecutorManager.shutdown();
             try {
@@ -214,6 +203,7 @@ public final class NextGens extends JavaPlugin {
         // save small things first
         this.refundManager.saveAll();
         this.eventManager.save();
+        this.sellManager.flushDirtyUsersNow();
     }
 
     private void keys() {
@@ -260,13 +250,16 @@ public final class NextGens extends JavaPlugin {
         }
         if (pm.getPlugin("WildTools") != null && NextGens.DEFAULT_CONFIG.getBoolean("sellwand.hooks.wildtools")) {
             Logger.info("Found WildTools! Registering hook...");
-            WildToolsAPI.getWildTools().getProviders().setPricesProvider((player, stack) -> api.getWorth(stack));
+            WildToolsAPI.getWildTools().getProviders().setPricesProvider((player, stack) -> {
+                Double value = api.getWorth(stack);
+                return (value == null || !Double.isFinite(value) || value <= 0) ? -1.0 : value;
+            });
         }
         if (pm.getPlugin("DeluxeSellwands") != null) {
             Logger.info("Found DeluxeSellwands! Registering hook...");
             DeluxeSellwands.getInstance().getPriceHandler().registerNewPriceHandler("NEXTGENS", (player, itemStack, i) -> {
-                double value = api.getWorth(itemStack);
-                return value <= 0 ? null :value;
+                Double value = api.getWorth(itemStack);
+                return (value == null || !Double.isFinite(value) || value <= 0) ? null : value;
             });
         }
         if (pm.getPlugin("LWC") != null) {
@@ -277,12 +270,10 @@ public final class NextGens extends JavaPlugin {
             this.boltAPI = Bukkit.getServicesManager().load(BoltAPI.class);
         }
         // Slimefun integration
-        if (pm.isPluginEnabled("Slimfun")) {
+        if (pm.isPluginEnabled("Slimefun")) {
             Logger.info("Found Slimefun, registering hook...");
             pm.registerEvents(new GeneratorSlimefunPreventionListener(this.generatorManager), this);
         }
-        // register bstats metrics hook
-        this.connectMetrics();
     }
 
     private void update() {
@@ -351,55 +342,6 @@ public final class NextGens extends JavaPlugin {
         ShopCommand.registerCommand(this.generatorManager);
         UpgradeGensCommand.registerCommand();
         WorthCommand.registerCommand();
-    }
-
-    private void connectMetrics() {
-        // connect to bstats metrics
-        Metrics metrics = new Metrics(this, BSTATS_ID);
-        // add custom charts
-        Map<String, String> data = new HashMap<>();
-        data.put("corruption", "corruption.enabled");
-        data.put("auto_save", "auto-save.enabled");
-        data.put("place_permission", "place-permission");
-        data.put("online_only", "online-only");
-        data.put("anti_explosion", "anti-explosion");
-        data.put("disable_drop_place", "disable-drop-place");
-        data.put("shift_pickup", "shift-pickup");
-        data.put("island_pickup", "island-pickup");
-        data.put("upgrade_gui", "upgrade-gui");
-        data.put("close_on_purchase", "close-on-purchase");
-        data.put("close_on_no_money", "close-on-no-money");
-        data.put("hook_shopguiplus", "sell-options.hook_shopguiplus");
-        data.put("drop_on_break", "drop-on-break");
-        data.put("broken_pickup", "broken-pickup");
-        // create a custom charts
-        data.forEach((id, path) -> {
-            metrics.addCustomChart(this.createSimplePie(id, path));
-        });
-        // single line chart
-        metrics.addCustomChart(new SingleLineChart("total_generators", () -> this.generatorManager.getActiveGenerator().size()));
-    }
-
-    private SimplePie createSimplePie(String id, String path) {
-        FileConfiguration config = NextGens.DEFAULT_CONFIG.getConfig();
-        return new SimplePie(id, () -> this.yesOrNo(config.getBoolean(path)));
-    }
-
-    private void updateCheck(){
-        ExecutorManager.getProvider().async(() -> new UpdateChecker(this, UpdateCheckSource.SPIGOT, SPIGOT_ID + "")
-                .setDownloadLink(SPIGOT_ID)
-                .checkEveryXHours(24)
-                .setNotifyOpsOnJoin(true)
-                .setNotifyByPermissionOnJoin("nextgens.notifyupdate")
-                .checkNow());
-    }
-
-    private String yesOrNo(boolean status) {
-        if (status) {
-            return "yes";
-        } else {
-            return "no";
-        }
     }
 
     public static GeneratorAPI getApi() {

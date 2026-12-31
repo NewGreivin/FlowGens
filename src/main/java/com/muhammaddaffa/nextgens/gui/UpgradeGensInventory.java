@@ -1,6 +1,7 @@
 package com.muhammaddaffa.nextgens.gui;
 
 import com.muhammaddaffa.mdlib.fastinv.FastInv;
+import com.muhammaddaffa.mdlib.task.handleTask.HandleTask;
 import com.muhammaddaffa.mdlib.utils.Common;
 import com.muhammaddaffa.mdlib.utils.ItemBuilder;
 import com.muhammaddaffa.mdlib.utils.Placeholder;
@@ -58,6 +59,7 @@ public class UpgradeGensInventory extends FastInv {
             this.setItems(slots, stack, event -> {
                 if (type.equalsIgnoreCase("next_page")) {
                     if (this.pagination.hasNextPage()) {
+                        this.cancelTask();
                         this.pagination.currentPage++;
                         this.setAllItems();
                     }
@@ -65,6 +67,7 @@ public class UpgradeGensInventory extends FastInv {
 
                 if (type.equalsIgnoreCase("previous_page")) {
                     if (this.pagination.hasPreviousPage()) {
+                        this.cancelTask();
                         this.pagination.currentPage--;
                         this.setAllItems();
                     }
@@ -105,6 +108,7 @@ public class UpgradeGensInventory extends FastInv {
     }
 
     private void leftClick(MergedGenerator merged) {
+        this.cancelTask();
         // Upgrade only one generator
         ActiveGenerator active = merged.list().get(0);
         if (GeneratorUpdateHelper.upgradeGenerator(player, active, true)) {
@@ -117,46 +121,64 @@ public class UpgradeGensInventory extends FastInv {
         // Toggle off if user right-clicks again
         this.cancelTaskAndRefresh();
 
-        if (merged == null || merged.list() == null || merged.list().isEmpty()) return;
+        if (merged == null || merged.list() == null || merged.list().isEmpty() || NextGens.STOPPING) return;
 
         final int upgradeSpeed = Math.max(1, NextGens.UPGRADE_GENS_GUI_CONFIG.getInt("upgrade-speed", 5));
         final boolean stopWhenFinished = NextGens.UPGRADE_GENS_GUI_CONFIG.getBoolean("stop-when-finished");
 
-        // Create and start the task
+        // Register before starting so tick execution/close handlers can never leak the task.
         UpgradeTask task = new UpgradeTask(player, merged, stopWhenFinished, slot, this);
-        task.runTaskTimer(NextGens.getInstance(), 0, upgradeSpeed);
-        // Put the task on the hash map
-        UPGRADE_RUNNERS.put(player.getUniqueId(), task);
+        UpgradeTask previous = UPGRADE_RUNNERS.put(player.getUniqueId(), task);
+        if (previous != null) {
+            previous.stop();
+        }
+        try {
+            task.start(upgradeSpeed);
+        } catch (RuntimeException ex) {
+            UPGRADE_RUNNERS.remove(player.getUniqueId(), task);
+            task.stop();
+            throw ex;
+        }
     }
 
     public void cancelTaskAndRefresh() {
-        cancelTask();
+        cancelTaskAndRefresh(null);
+    }
+
+    private void cancelTaskAndRefresh(UpgradeTask expected) {
+        cancelTask(expected);
         // Update the UI
         setAllItems();
     }
 
     public void cancelTask() {
-        UpgradeTask task = UPGRADE_RUNNERS.remove(player.getUniqueId());
-        if (task != null) {
-            // Cancel the task
-            task.cancel();
-            // Send the total spent message
+        cancelTask(null);
+    }
 
+    private void cancelTask(UpgradeTask expected) {
+        UpgradeTask task;
+        if (expected == null) {
+            task = UPGRADE_RUNNERS.remove(player.getUniqueId());
+        } else {
+            task = UPGRADE_RUNNERS.remove(player.getUniqueId(), expected) ? expected : null;
+        }
+        if (task != null) {
+            // Cancel the task safely even if cancellation raced with start()
+            task.stop();
+            // Send the total spent message
             double totalSpent = task.getTotalSpent();
             int successfulUpgrade = task.getSuccessfulUpgrade();
             Generator generator = task.getMergedGenerator().generator();
             Generator nextGenerator = NextGens.getInstance().getGeneratorManager().getGenerator(generator.nextTier());
             String generatorDisplayName = nextGenerator == null ? "&cUnknown" : nextGenerator.displayName();
 
-            if (totalSpent > 0) {
-                if (player.isOnline()) {
-                    NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.upgrade-total-spent", new Placeholder()
-                            .add("{amount}", Common.digits(totalSpent))
-                            .add("{amount_short}", Common.format(totalSpent))
-                            .add("{successful_upgrade}", Common.digits(successfulUpgrade))
-                            .add("{successful_upgrade_short}", Common.format(successfulUpgrade))
-                            .add("{generator}", generatorDisplayName));
-                }
+            if (totalSpent > 0 && player.isOnline()) {
+                NextGens.DEFAULT_CONFIG.sendMessage(player, "messages.upgrade-total-spent", new Placeholder()
+                        .add("{amount}", Common.digits(totalSpent))
+                        .add("{amount_short}", Common.format(totalSpent))
+                        .add("{successful_upgrade}", Common.digits(successfulUpgrade))
+                        .add("{successful_upgrade_short}", Common.format(successfulUpgrade))
+                        .add("{generator}", generatorDisplayName));
             }
         }
     }
@@ -185,6 +207,7 @@ public class UpgradeGensInventory extends FastInv {
         private final int slot;
 
         private double totalSpent;
+        private volatile boolean cancelled;
 
         private UpgradeTask(Player player, MergedGenerator merged, boolean stopWhenFinished,int slot, UpgradeGensInventory gui) {
             this.targets = merged.list();
@@ -197,20 +220,47 @@ public class UpgradeGensInventory extends FastInv {
             this.gui = gui;
         }
 
+        synchronized void start(int upgradeSpeed) {
+            if (this.cancelled || NextGens.STOPPING) {
+                UPGRADE_RUNNERS.remove(player.getUniqueId(), this);
+                return;
+            }
+            HandleTask handle = this.runTaskTimer(NextGens.getInstance(), 1L, upgradeSpeed);
+            if (this.cancelled) {
+                handle.cancel();
+            }
+        }
+
+        synchronized void stop() {
+            this.cancelled = true;
+            try {
+                super.cancel();
+            } catch (IllegalStateException ignored) {
+                // Task had not finished starting yet; start() cancels it immediately.
+            }
+        }
+
         @Override
         public void run() {
-            // Player offline/invalid => stop
-            if (!player.isOnline() || !player.isValid()) {
-                gui.cancelTask();
+            if (this.cancelled) {
+                return;
+            }
+            // Stopping/offline/invalid => stop
+            if (NextGens.STOPPING || !player.isOnline() || !player.isValid()) {
+                gui.cancelTask(this);
                 return;
             }
 
             if (targets.isEmpty()) {
-                gui.cancelTaskAndRefresh();
+                gui.cancelTaskAndRefresh(this);
                 return;
             }
 
             ActiveGenerator target = targets.get(idx[0] % targets.size());
+            if (target == null || target.getGenerator() == null) {
+                gui.cancelTaskAndRefresh(this);
+                return;
+            }
             double cost = target.getGenerator().cost();
 
             idx[0]++;
@@ -222,7 +272,7 @@ public class UpgradeGensInventory extends FastInv {
                 totalSpent += cost;
             } else {
                 // Stop immediately when upgrade says "no" (e.g., maxed or ran out of money)
-                gui.cancelTaskAndRefresh();
+                gui.cancelTaskAndRefresh(this);
                 return;
             }
 
@@ -234,7 +284,7 @@ public class UpgradeGensInventory extends FastInv {
 
             // Stop after we've processed each generator once
             if (stopWhenFinished && attempts[0] >= total) {
-                gui.cancelTaskAndRefresh();
+                gui.cancelTaskAndRefresh(this);
             }
         }
 

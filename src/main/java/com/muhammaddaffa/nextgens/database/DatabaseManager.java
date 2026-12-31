@@ -14,18 +14,26 @@ import org.bukkit.util.Consumer;
 import java.io.File;
 import java.io.IOException;
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class DatabaseManager {
 
     public static final String GENERATOR_TABLE = "nextgens_generator";
     public static final String USER_TABLE = "nextgens_user";
+    public static final String PENDING_REMOVAL_TABLE = "nextgens_pending_removals";
 
     private HikariDataSource dataSource;
     private boolean mysql;
     private final Map<String, GeneratorWrite> pendingGenerators = new LinkedHashMap<>();
+    private final Map<String, PendingRemovalWrite> pendingRemovalWrites = new LinkedHashMap<>();
     private final Object generatorWriteLock = new Object();
     private boolean generatorWriteScheduled;
     private boolean closing;
@@ -33,7 +41,8 @@ public class DatabaseManager {
     public void connect() {
         // get all variables we want
         FileConfiguration config = NextGens.DEFAULT_CONFIG.getConfig();
-        String path = "plugins/NextGens/generators.db";
+        File dataFolder = NextGens.getInstance().getDataFolder();
+        File sqliteFile = new File(dataFolder, "generators.db");
         // create the hikari config
         HikariConfig hikari = new HikariConfig();
         hikari.setConnectionTestQuery("SELECT 1");
@@ -55,7 +64,10 @@ public class DatabaseManager {
             boolean useSSL = config.getBoolean("mysql.useSSL");
             Logger.info("Trying to connect to the MySQL database...");
 
-            hikari.setDriverClassName("com.mysql.jdbc.Driver");
+            String driverClassName = resolveMysqlDriverClassName();
+            if (driverClassName != null) {
+                hikari.setDriverClassName(driverClassName);
+            }
             hikari.setJdbcUrl(String.format("jdbc:mysql://%s:%d/%s?useSSL=%b",
                     host, port, database, useSSL));
             hikari.setUsername(user);
@@ -70,15 +82,17 @@ public class DatabaseManager {
             this.mysql = false;
             hikari.setConnectionTestQuery("SELECT 1");
             hikari.setDriverClassName("org.sqlite.JDBC");
-            hikari.setJdbcUrl("jdbc:sqlite:" + path);
+            hikari.setJdbcUrl("jdbc:sqlite:" + sqliteFile.getAbsolutePath());
             hikari.setMaximumPoolSize(10);
 
             Logger.info("Trying to connect to the SQLite database...");
-            // create the file if it's not exist
+            // create the file inside NextGens' plugin data folder if it does not exist
             try {
-                File file = new File(path);
-                if (!file.exists()) {
-                    file.createNewFile();
+                if (!dataFolder.exists() && !dataFolder.mkdirs()) {
+                    Logger.warning("Could not create plugin data directory: " + dataFolder.getAbsolutePath());
+                }
+                if (!sqliteFile.exists()) {
+                    sqliteFile.createNewFile();
                 }
                 this.dataSource = new HikariDataSource(hikari);
                 Logger.info("Successfully established connection with SQLite database!");
@@ -90,13 +104,50 @@ public class DatabaseManager {
         }
     }
 
+    static String resolveMysqlDriverClassName() {
+        for (String candidate : List.of(
+                "com.mysql.cj.jdbc.Driver",
+                "com.mysql.jdbc.Driver",
+                "org.mariadb.jdbc.Driver"
+        )) {
+            try {
+                Class.forName(candidate, false, DatabaseManager.class.getClassLoader());
+                return candidate;
+            } catch (ClassNotFoundException ignored) {
+            }
+        }
+        return null;
+    }
+
     public void createGeneratorTable() {
-        this.executeUpdate("CREATE TABLE IF NOT EXISTS " + GENERATOR_TABLE + " (" +
+        String createGeneratorTableSql = this.mysql
+                ? "CREATE TABLE IF NOT EXISTS " + GENERATOR_TABLE + " (" +
+                "owner VARCHAR(255), " +
+                "location VARCHAR(255) UNIQUE, " +
+                "generator_id VARCHAR(128), " +
+                "timer DECIMAL(18,2), " +
+                "is_corrupted INT" +
+                ");"
+                : "CREATE TABLE IF NOT EXISTS " + GENERATOR_TABLE + " (" +
                 "owner VARCHAR(255), " +
                 "location TEXT UNIQUE, " +
                 "generator_id TEXT, " +
                 "timer DECIMAL(18,2), " +
                 "is_corrupted INT" +
+                ");";
+        this.executeUpdate(createGeneratorTableSql);
+        // Index owner for fast O(log N + k) lookups during global pickups and island cleanups.
+        if (this.mysql) {
+            this.executeUpdate("CREATE INDEX idx_nextgens_generator_owner ON " + GENERATOR_TABLE + " (owner);", ex -> {});
+        } else {
+            this.executeUpdate("CREATE INDEX IF NOT EXISTS idx_nextgens_generator_owner ON " + GENERATOR_TABLE + " (owner);");
+        }
+        // Small table holding unloaded block coordinates queued for lazy AIR cleanup on chunk load.
+        this.executeUpdate("CREATE TABLE IF NOT EXISTS " + PENDING_REMOVAL_TABLE + " (" +
+                "location VARCHAR(255) NOT NULL PRIMARY KEY, " +
+                "world VARCHAR(128) NOT NULL, " +
+                "chunk_x INT NOT NULL, " +
+                "chunk_z INT NOT NULL" +
                 ");");
     }
 
@@ -154,8 +205,143 @@ public class DatabaseManager {
         }
     }
 
+    public void queuePendingRemoval(String location, ChunkCoord coord) {
+        synchronized (this.pendingGenerators) {
+            if (this.closing) {
+                return;
+            }
+            this.pendingRemovalWrites.put(location, new PendingRemovalWrite(coord.world(), coord.x(), coord.z(), true));
+            this.scheduleGeneratorWrites(1L);
+        }
+    }
+
+    public void queuePendingRemovalDeletes(Collection<String> locations) {
+        if (locations.isEmpty()) {
+            return;
+        }
+        synchronized (this.pendingGenerators) {
+            if (this.closing) {
+                return;
+            }
+            for (String location : locations) {
+                this.pendingRemovalWrites.put(location, new PendingRemovalWrite(null, 0, 0, false));
+            }
+            this.scheduleGeneratorWrites(1L);
+        }
+    }
+
+    public Map<ChunkCoord, Set<String>> loadPendingRemovals() {
+        Map<ChunkCoord, Set<String>> loaded = new HashMap<>();
+        String query = "SELECT location, world, chunk_x, chunk_z FROM " + PENDING_REMOVAL_TABLE;
+        try (Connection connection = this.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+                String location = result.getString("location");
+                String world = result.getString("world");
+                if (location == null || world == null || world.isBlank()) {
+                    continue;
+                }
+                ChunkCoord coord = new ChunkCoord(world, result.getInt("chunk_x"), result.getInt("chunk_z"));
+                loaded.computeIfAbsent(coord, k -> new HashSet<>()).add(location);
+            }
+        } catch (SQLException ex) {
+            Logger.warning("Failed to load pending block removals; continuing startup.");
+            ex.printStackTrace();
+        }
+        return loaded;
+    }
+
+    public record StoredOwnedGenerator(String location, String generatorId, boolean corrupted) {}
+
+    public List<StoredOwnedGenerator> loadOwnedGenerators(String ownerUuid) throws SQLException {
+        // Flush pending writes first so newly placed or removed rows are reflected accurately.
+        this.flushGeneratorWrites();
+        List<StoredOwnedGenerator> rows = new ArrayList<>();
+        String query = "SELECT location, generator_id, is_corrupted FROM " + GENERATOR_TABLE + " WHERE owner = ?";
+        try (Connection connection = this.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, ownerUuid);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    String location = result.getString("location");
+                    String generatorId = result.getString("generator_id");
+                    if (location == null || generatorId == null) {
+                        continue;
+                    }
+                    rows.add(new StoredOwnedGenerator(location, generatorId, result.getBoolean("is_corrupted")));
+                }
+            }
+        }
+        return rows;
+    }
+
+    public List<String> deleteOwnedGenerators(String ownerUuid, List<String> locations) throws SQLException {
+        if (locations.isEmpty()) {
+            return List.of();
+        }
+        // Serialize against async generator writes so a stale queued write cannot resurrect a deleted row.
+        synchronized (this.generatorWriteLock) {
+            this.flushGeneratorWritesLocked();
+            String deleteQuery = "DELETE FROM " + GENERATOR_TABLE + " WHERE location = ? AND owner = ?";
+            List<String> deleted = new ArrayList<>(locations.size());
+            try (Connection connection = this.getConnection()) {
+                connection.setAutoCommit(false);
+                try (PreparedStatement statement = connection.prepareStatement(deleteQuery)) {
+                    for (String location : locations) {
+                        statement.setString(1, location);
+                        statement.setString(2, ownerUuid);
+                        statement.addBatch();
+                    }
+                    int[] counts = statement.executeBatch();
+                    connection.commit();
+                    for (int i = 0; i < counts.length; i++) {
+                        if (counts[i] > 0 || counts[i] == Statement.SUCCESS_NO_INFO) {
+                            deleted.add(locations.get(i));
+                        }
+                    }
+                } catch (SQLException ex) {
+                    try {
+                        connection.rollback();
+                    } catch (SQLException rollbackError) {
+                        ex.addSuppressed(rollbackError);
+                    }
+                    throw ex;
+                }
+            }
+            return deleted;
+        }
+    }
+
+    public void repairOwnedGenerators(String ownerUuid) throws SQLException {
+        if (ownerUuid == null || ownerUuid.isBlank()) {
+            return;
+        }
+        synchronized (this.generatorWriteLock) {
+            this.flushGeneratorWritesLocked();
+            String updateSql = "UPDATE " + GENERATOR_TABLE + " SET is_corrupted = 0 WHERE owner = ? AND is_corrupted != 0";
+            try (Connection connection = this.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(updateSql)) {
+                statement.setString(1, ownerUuid);
+                statement.executeUpdate();
+            }
+        }
+    }
+
+    public void repairAllCorruptedGenerators() throws SQLException {
+        synchronized (this.generatorWriteLock) {
+            this.flushGeneratorWritesLocked();
+            String updateSql = "UPDATE " + GENERATOR_TABLE + " SET is_corrupted = 0 WHERE is_corrupted != 0";
+            try (Connection connection = this.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(updateSql)) {
+                statement.executeUpdate();
+            }
+        }
+    }
+
     private void scheduleGeneratorWrites(long delay) {
-        if (this.closing || this.generatorWriteScheduled || this.pendingGenerators.isEmpty()) {
+        if (this.closing || this.generatorWriteScheduled
+                || (this.pendingGenerators.isEmpty() && this.pendingRemovalWrites.isEmpty())) {
             return;
         }
         this.generatorWriteScheduled = true;
@@ -167,40 +353,105 @@ public class DatabaseManager {
         }
     }
 
-    private void flushGeneratorWrites() {
+    public void flushGeneratorWrites() {
         // Shutdown and the async writer must never execute batches out of order.
         synchronized (this.generatorWriteLock) {
-            try {
-                while (true) {
-                    Map<String, GeneratorWrite> batch = new LinkedHashMap<>();
-                    synchronized (this.pendingGenerators) {
-                        java.util.Iterator<Map.Entry<String, GeneratorWrite>> iterator = this.pendingGenerators.entrySet().iterator();
-                        while (iterator.hasNext() && batch.size() < 100) {
-                            Map.Entry<String, GeneratorWrite> entry = iterator.next();
-                            batch.put(entry.getKey(), entry.getValue());
-                            iterator.remove();
-                        }
+            this.flushGeneratorWritesLocked();
+        }
+    }
+
+    private void flushGeneratorWritesLocked() {
+        try {
+            while (true) {
+                Map<String, GeneratorWrite> batch = new LinkedHashMap<>();
+                Map<String, PendingRemovalWrite> removalBatch = new LinkedHashMap<>();
+                synchronized (this.pendingGenerators) {
+                    Iterator<Map.Entry<String, GeneratorWrite>> iterator = this.pendingGenerators.entrySet().iterator();
+                    while (iterator.hasNext() && batch.size() < 100) {
+                        Map.Entry<String, GeneratorWrite> entry = iterator.next();
+                        batch.put(entry.getKey(), entry.getValue());
+                        iterator.remove();
                     }
-                    if (batch.isEmpty()) {
-                        return;
+                    Iterator<Map.Entry<String, PendingRemovalWrite>> remIterator = this.pendingRemovalWrites.entrySet().iterator();
+                    while (remIterator.hasNext() && removalBatch.size() < 100) {
+                        Map.Entry<String, PendingRemovalWrite> entry = remIterator.next();
+                        removalBatch.put(entry.getKey(), entry.getValue());
+                        remIterator.remove();
                     }
+                }
+                if (batch.isEmpty() && removalBatch.isEmpty()) {
+                    return;
+                }
+                if (!batch.isEmpty()) {
                     try {
                         this.writeGeneratorBatch(batch);
                     } catch (SQLException ex) {
                         synchronized (this.pendingGenerators) {
                             // A newer queued state takes precedence over a failed older write.
                             batch.forEach(this.pendingGenerators::putIfAbsent);
+                            removalBatch.forEach(this.pendingRemovalWrites::putIfAbsent);
                         }
                         Logger.severe("Failed to save generator changes; retaining pending writes for retry.");
                         ex.printStackTrace();
                         return;
                     }
                 }
-            } finally {
-                synchronized (this.pendingGenerators) {
-                    this.generatorWriteScheduled = false;
-                    this.scheduleGeneratorWrites(100L);
+                if (!removalBatch.isEmpty()) {
+                    try {
+                        this.writePendingRemovalBatch(removalBatch);
+                    } catch (SQLException ex) {
+                        synchronized (this.pendingGenerators) {
+                            removalBatch.forEach(this.pendingRemovalWrites::putIfAbsent);
+                        }
+                        Logger.severe("Failed to save pending block removals; retaining for retry.");
+                        ex.printStackTrace();
+                        return;
+                    }
                 }
+            }
+        } finally {
+            synchronized (this.pendingGenerators) {
+                this.generatorWriteScheduled = false;
+                this.scheduleGeneratorWrites(100L);
+            }
+        }
+    }
+
+    private void writePendingRemovalBatch(Map<String, PendingRemovalWrite> batch) throws SQLException {
+        String saveQuery = this.mysql ?
+                "INSERT INTO " + PENDING_REMOVAL_TABLE + " (location, world, chunk_x, chunk_z) " +
+                        "VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE world = VALUES(world), chunk_x = VALUES(chunk_x), chunk_z = VALUES(chunk_z)" :
+                "INSERT INTO " + PENDING_REMOVAL_TABLE + " (location, world, chunk_x, chunk_z) " +
+                        "VALUES (?,?,?,?) ON CONFLICT(location) DO UPDATE SET world = excluded.world, chunk_x = excluded.chunk_x, chunk_z = excluded.chunk_z";
+        String deleteQuery = "DELETE FROM " + PENDING_REMOVAL_TABLE + " WHERE location = ?";
+
+        try (Connection connection = this.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement save = connection.prepareStatement(saveQuery);
+                 PreparedStatement delete = connection.prepareStatement(deleteQuery)) {
+                for (Map.Entry<String, PendingRemovalWrite> entry : batch.entrySet()) {
+                    PendingRemovalWrite write = entry.getValue();
+                    if (!write.add()) {
+                        delete.setString(1, entry.getKey());
+                        delete.addBatch();
+                    } else {
+                        save.setString(1, entry.getKey());
+                        save.setString(2, write.world());
+                        save.setInt(3, write.chunkX());
+                        save.setInt(4, write.chunkZ());
+                        save.addBatch();
+                    }
+                }
+                delete.executeBatch();
+                save.executeBatch();
+                connection.commit();
+            } catch (SQLException ex) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    ex.addSuppressed(rollbackError);
+                }
+                throw ex;
             }
         }
     }
@@ -248,6 +499,9 @@ public class DatabaseManager {
     }
 
     private record GeneratorWrite(String owner, String generatorId, double timer, boolean corrupted) {
+    }
+
+    private record PendingRemovalWrite(String world, int chunkX, int chunkZ, boolean add) {
     }
 
     public void executeUpdate(String statement) {
@@ -316,9 +570,10 @@ public class DatabaseManager {
         }
         this.flushGeneratorWrites();
         synchronized (this.pendingGenerators) {
-            if (!this.pendingGenerators.isEmpty()) {
+            if (!this.pendingGenerators.isEmpty() || !this.pendingRemovalWrites.isEmpty()) {
                 Logger.severe("Database closed with " + this.pendingGenerators.size()
-                        + " unsaved generator changes; check database connectivity before restarting.");
+                        + " unsaved generator changes and " + this.pendingRemovalWrites.size()
+                        + " unsaved pending block removals; check database connectivity before restarting.");
             }
         }
         if (this.dataSource != null) {

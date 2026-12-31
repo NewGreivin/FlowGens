@@ -14,8 +14,13 @@ import java.util.stream.Collectors;
 
 public class UserRepository {
 
+    private static final int SAVE_BATCH_SIZE = 250;
+    private static final String SELECT_USERS_SQL = "SELECT uuid, bonus, multiplier, earnings, items_sold, " +
+            "normal_sell, sellwand_sell, toggle_cashback, toggle_inventory_sell, toggle_gens_sell, member_set FROM ";
+
     private final DatabaseManager dbManager;
     private final UserManager userManager;
+    private final Object writeLock = new Object();
 
     public UserRepository(DatabaseManager dbManager, UserManager userManager) {
         this.dbManager = dbManager;
@@ -23,7 +28,7 @@ public class UserRepository {
     }
 
     public void loadUsers() {
-        String query = "SELECT * FROM " + DatabaseManager.USER_TABLE;
+        String query = SELECT_USERS_SQL + DatabaseManager.USER_TABLE;
         List<User> users = new ArrayList<>();
         try (Connection connection = dbManager.getConnection();
              PreparedStatement statement = connection.prepareStatement(query);
@@ -40,10 +45,16 @@ public class UserRepository {
     }
 
     public void saveUser(User user) {
+        if (user == null) {
+            return;
+        }
         saveUsers(List.of(user));
     }
 
     public void saveUsers(List<User> users) {
+        if (users == null || users.isEmpty()) {
+            return;
+        }
         String query = NextGens.getInstance().getDatabaseManager().isMysql() ?
                 "INSERT INTO " + DatabaseManager.USER_TABLE + " " +
                         "(uuid, bonus, multiplier, earnings, items_sold, normal_sell, sellwand_sell, toggle_cashback, " +
@@ -76,34 +87,66 @@ public class UserRepository {
                         "toggle_gens_sell = excluded.toggle_gens_sell, " +
                         "member_set = excluded.member_set";
 
-        try (Connection connection = dbManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query)) {
-
-            for (User user : users) {
-                setStatementParameters(statement, user);
-                statement.addBatch();
+        synchronized (this.writeLock) {
+            try (Connection connection = dbManager.getConnection()) {
+                connection.setAutoCommit(false);
+                try (PreparedStatement statement = connection.prepareStatement(query)) {
+                    int pending = 0;
+                    for (User user : users) {
+                        if (user == null) {
+                            continue;
+                        }
+                        setStatementParameters(statement, user);
+                        statement.addBatch();
+                        pending++;
+                        if (pending >= SAVE_BATCH_SIZE) {
+                            statement.executeBatch();
+                            pending = 0;
+                        }
+                    }
+                    if (pending > 0) {
+                        statement.executeBatch();
+                    }
+                    connection.commit();
+                    Logger.info("Successfully saved " + users.size() + " users data!");
+                } catch (SQLException ex) {
+                    try {
+                        connection.rollback();
+                    } catch (SQLException rollbackEx) {
+                        ex.addSuppressed(rollbackEx);
+                    }
+                    throw ex;
+                }
+            } catch (SQLException ex) {
+                Logger.severe("Failed to save " + users.size() + " users data!");
+                ex.printStackTrace();
             }
-            statement.executeBatch();
-            Logger.info("Successfully saved " + users.size() + " users data!");
-        } catch (SQLException ex) {
-            Logger.severe("Failed to save " + users.size() + " users data!");
-            ex.printStackTrace();
         }
     }
 
-    private User extractUserFromResultSet(ResultSet result) throws SQLException {
-        UUID uuid = UUID.fromString(result.getString(1));
-        int bonus = result.getInt(2);
-        double multiplier = result.getDouble(3);
-        double earnings = result.getDouble(4);
-        int itemsSold = result.getInt(5);
-        int normalSell = result.getInt(6);
-        int sellwandSell = result.getInt(7);
-        boolean toggleCashback = result.getBoolean(8);
-        boolean toggleInventorySell = result.getBoolean(9);
-        boolean toggleGensSell = result.getBoolean(10);
+    public void resetAllBonus() throws SQLException {
+        String query = "UPDATE " + DatabaseManager.USER_TABLE + " SET bonus = 0 WHERE bonus != 0";
+        synchronized (this.writeLock) {
+            try (Connection connection = dbManager.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(query)) {
+                statement.executeUpdate();
+            }
+        }
+    }
 
-        String memberSet = result.getString(11);
+    static User extractUserFromResultSet(ResultSet result) throws SQLException {
+        UUID uuid = UUID.fromString(result.getString("uuid"));
+        int bonus = result.getInt("bonus");
+        double multiplier = result.getDouble("multiplier");
+        double earnings = result.getDouble("earnings");
+        int itemsSold = result.getInt("items_sold");
+        int normalSell = result.getInt("normal_sell");
+        int sellwandSell = result.getInt("sellwand_sell");
+        boolean toggleCashback = result.getBoolean("toggle_cashback");
+        boolean toggleInventorySell = result.getBoolean("toggle_inventory_sell");
+        boolean toggleGensSell = result.getBoolean("toggle_gens_sell");
+
+        String memberSet = result.getString("member_set");
         Set<UUID> memberSetUUID = (memberSet == null || memberSet.isEmpty())
                 ? Set.of()
                 : Arrays.stream(memberSet.split(";"))

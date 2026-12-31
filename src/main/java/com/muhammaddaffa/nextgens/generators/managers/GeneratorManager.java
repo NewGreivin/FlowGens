@@ -44,6 +44,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class GeneratorManager {
@@ -52,9 +54,11 @@ public class GeneratorManager {
     private final ConcurrentMap<String, ActiveGenerator> activeGenerators = new ConcurrentHashMap<>();
 
     private final Map<ChunkCoord, List<String>> generatorsByChunk = new ConcurrentHashMap<>();
+    private final Map<ChunkCoord, Set<String>> pendingRemovalsByChunk = new ConcurrentHashMap<>();
 
     private final Map<UUID, Set<String>> generatorCount = new ConcurrentHashMap<>();
     private final Set<ChunkCoord> loadingChunks = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> activeOwnerRemovals = ConcurrentHashMap.newKeySet();
     private volatile boolean chunkIndexReady;
 
     private final DatabaseManager dbm;
@@ -114,7 +118,9 @@ public class GeneratorManager {
     }
 
     public int getGeneratorCount(UUID uuid) {
-        return this.generatorCount.getOrDefault(uuid, new HashSet<>()).size();
+        if (uuid == null) return 0;
+        Set<String> locations = this.generatorCount.get(uuid);
+        return locations == null ? 0 : locations.size();
     }
 
     public void addGeneratorCount(UUID uuid, ActiveGenerator active) {
@@ -139,7 +145,11 @@ public class GeneratorManager {
     }
 
     public void removeGeneratorCount(UUID uuid, String serializedLocation) {
-        this.generatorCount.getOrDefault(uuid, new HashSet<>()).remove(serializedLocation);
+        if (uuid == null || serializedLocation == null) return;
+        this.generatorCount.computeIfPresent(uuid, (key, locations) -> {
+            locations.remove(serializedLocation);
+            return locations.isEmpty() ? null : locations;
+        });
     }
 
     public Collection<ActiveGenerator> getActiveGenerator() {
@@ -153,9 +163,20 @@ public class GeneratorManager {
 
     @NotNull
     public List<ActiveGenerator> getActiveGenerator(UUID uuid) {
-        return this.getActiveGenerator().stream()
-                .filter(active -> active.getOwner().equals(uuid))
-                .collect(Collectors.toList());
+        if (uuid == null) return List.of();
+        Set<String> locations = this.generatorCount.get(uuid);
+        if (locations == null || locations.isEmpty()) {
+            return List.of();
+        }
+        // O(k) lookup via per-owner location index instead of scanning all active generators.
+        List<ActiveGenerator> result = new ArrayList<>();
+        for (String serialized : locations) {
+            ActiveGenerator active = this.activeGenerators.get(serialized);
+            if (active != null && uuid.equals(active.getOwner())) {
+                result.add(active);
+            }
+        }
+        return result;
     }
 
     @Nullable
@@ -214,6 +235,9 @@ public class GeneratorManager {
             });
         }
         ActiveGenerator finalActive = active;
+        // Cancel any deferred AIR cleanup queued for this exact location before placing the new generator.
+        String serialized = LocationUtils.serialize(block.getLocation());
+        this.cancelPendingRemoval(serialized, ChunkCoord.fromLocation(block.getLocation()));
         // Add generator to the chunk coord
         addChunkCoord(finalActive);
         // save the generator on the database
@@ -268,7 +292,351 @@ public class GeneratorManager {
         });
     }
 
+    public record RemovalResult(int removedCount, List<String> refundIds) {}
+
+    /**
+     * Removes an owner's generators matching an optional location predicate across both loaded and
+     * unloaded chunks without ever forcing unloaded chunks to load from disk.
+     * Returns {@code false} if another removal operation is already running for {@code owner}.
+     */
+    public boolean removeOwnerGeneratorsAsync(
+            UUID owner,
+            @Nullable Predicate<Location> locationFilter,
+            boolean includeCorrupted,
+            boolean refund,
+            @Nullable Consumer<RemovalResult> onComplete
+    ) {
+        if (owner == null || NextGens.STOPPING || !this.activeOwnerRemovals.add(owner)) {
+            return false;
+        }
+        Set<String> handledLocations = new HashSet<>();
+        List<String> refundIds = new ArrayList<>();
+        int removedCount = 0;
+        boolean hasRemainingIndexed;
+        try {
+            List<ActiveGenerator> loaded = this.getActiveGenerator(owner);
+            synchronized (this) {
+                for (ActiveGenerator active : loaded) {
+                    if (active == null || !owner.equals(active.getOwner())) continue;
+                    if (!includeCorrupted && active.isCorrupted()) continue;
+                    Location loc = active.getLocation();
+                    if (loc == null || loc.getWorld() == null) continue;
+                    if (locationFilter != null && !locationFilter.test(loc)) continue;
+                    String serialized = LocationUtils.serialize(loc);
+                    if (!this.unregisterGenerator(active)) continue;
+                    handledLocations.add(serialized);
+                    removedCount++;
+                    if (refund && active.getGenerator() != null) {
+                        refundIds.add(active.getGenerator().id());
+                    }
+                    this.clearBlockSafely(loc, serialized);
+                }
+                hasRemainingIndexed = this.getGeneratorCount(owner) > 0;
+            }
+        } catch (RuntimeException ex) {
+            this.activeOwnerRemovals.remove(owner);
+            throw ex;
+        }
+
+        // Fast path: nothing else indexed for this owner in unloaded chunks; skip SQL entirely.
+        if (!hasRemainingIndexed || NextGens.STOPPING) {
+            this.activeOwnerRemovals.remove(owner);
+            if (onComplete != null) {
+                onComplete.accept(new RemovalResult(removedCount, refundIds));
+            }
+            return true;
+        }
+
+        int loadedRemoved = removedCount;
+        ExecutorManager.getProvider().async(() -> {
+            int totalRemoved = loadedRemoved;
+            try {
+                if (!NextGens.STOPPING) {
+                    List<DatabaseManager.StoredOwnedGenerator> rows = this.dbm.loadOwnedGenerators(owner.toString());
+                    Map<String, String> dbCandidates = new LinkedHashMap<>();
+                    List<ActiveGenerator> lateLoaded = new ArrayList<>();
+
+                    for (DatabaseManager.StoredOwnedGenerator row : rows) {
+                        String serialized = row.location();
+                        if (handledLocations.contains(serialized)) continue;
+                        if (!includeCorrupted && row.corrupted()) continue;
+
+                        Location loc;
+                        try {
+                            loc = LocationUtils.deserialize(serialized);
+                        } catch (IllegalArgumentException ex) {
+                            continue;
+                        }
+                        if (loc.getWorld() == null) continue;
+                        if (locationFilter != null && !locationFilter.test(loc)) continue;
+
+                        synchronized (this) {
+                            ActiveGenerator live = this.activeGenerators.get(serialized);
+                            if (live != null) {
+                                if (owner.equals(live.getOwner()) && (includeCorrupted || !live.isCorrupted())) {
+                                    lateLoaded.add(live);
+                                }
+                                continue;
+                            }
+                        }
+                        dbCandidates.put(serialized, row.generatorId());
+                    }
+
+                    // Handle any generators whose chunks finished loading during the async query.
+                    if (!lateLoaded.isEmpty()) {
+                        synchronized (this) {
+                            for (ActiveGenerator active : lateLoaded) {
+                                Location loc = active.getLocation();
+                                String serialized = LocationUtils.serialize(loc);
+                                if (!this.unregisterGenerator(active)) continue;
+                                handledLocations.add(serialized);
+                                totalRemoved++;
+                                if (refund && active.getGenerator() != null) {
+                                    refundIds.add(active.getGenerator().id());
+                                }
+                                this.clearBlockSafely(loc, serialized);
+                            }
+                        }
+                    }
+
+                    if (!dbCandidates.isEmpty()) {
+                        List<String> deleted = this.dbm.deleteOwnedGenerators(owner.toString(), new ArrayList<>(dbCandidates.keySet()));
+                        if (!deleted.isEmpty()) {
+                            synchronized (this) {
+                                for (String serialized : deleted) {
+                                    ActiveGenerator loadedNow = this.activeGenerators.remove(serialized);
+                                    if (loadedNow != null) {
+                                        this.onGeneratorRemoved(loadedNow);
+                                        this.clearBlockSafely(loadedNow.getLocation(), serialized);
+                                    } else {
+                                        this.removeGeneratorCount(owner, serialized);
+                                        try {
+                                            ChunkCoord coord = ChunkCoord.fromSerializedLocation(serialized);
+                                            this.removeChunkCoord(coord, serialized);
+                                            this.schedulePendingRemoval(serialized, coord);
+                                        } catch (IllegalArgumentException ignored) {
+                                        }
+                                    }
+                                    totalRemoved++;
+                                    if (refund) {
+                                        String genId = dbCandidates.get(serialized);
+                                        if (genId != null) {
+                                            refundIds.add(genId);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (SQLException | RuntimeException ex) {
+                Logger.severe("Failed to remove unloaded generators for owner " + owner + ": " + ex.getMessage());
+                ex.printStackTrace();
+            } finally {
+                this.activeOwnerRemovals.remove(owner);
+                if (onComplete != null) {
+                    onComplete.accept(new RemovalResult(totalRemoved, refundIds));
+                }
+            }
+        });
+        return true;
+    }
+
+    public void repairOwnerGeneratorsAsync(UUID owner, @Nullable Runnable onComplete) {
+        if (owner == null || NextGens.STOPPING) {
+            return;
+        }
+        boolean hasUnloaded;
+        synchronized (this) {
+            List<ActiveGenerator> loaded = this.getActiveGenerator(owner);
+            for (ActiveGenerator active : loaded) {
+                if (active != null && active.isCorrupted()) {
+                    active.setCorrupted(false);
+                    GeneratorTask.destroy(active);
+                    this.saveActiveGenerator(active);
+                }
+            }
+            hasUnloaded = loaded.size() < this.getGeneratorCount(owner);
+        }
+        if (!hasUnloaded) {
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
+        ExecutorManager.getProvider().async(() -> {
+            try {
+                this.dbm.repairOwnedGenerators(owner.toString());
+                synchronized (this) {
+                    for (ActiveGenerator active : this.getActiveGenerator(owner)) {
+                        if (active != null && active.isCorrupted()) {
+                            active.setCorrupted(false);
+                            GeneratorTask.destroy(active);
+                            this.saveActiveGenerator(active);
+                        }
+                    }
+                }
+            } catch (SQLException | RuntimeException ex) {
+                Logger.severe("Failed to repair unloaded generators for owner " + owner + ": " + ex.getMessage());
+                ex.printStackTrace();
+            } finally {
+                if (onComplete != null && !NextGens.STOPPING) {
+                    ExecutorManager.getProvider().sync(onComplete);
+                }
+            }
+        });
+    }
+
+    public void repairAllGeneratorsAsync(@Nullable Runnable onComplete) {
+        if (NextGens.STOPPING) {
+            return;
+        }
+        synchronized (this) {
+            for (ActiveGenerator active : this.activeGenerators.values()) {
+                if (active != null && active.isCorrupted()) {
+                    active.setCorrupted(false);
+                    GeneratorTask.destroy(active);
+                    this.saveActiveGenerator(active);
+                }
+            }
+        }
+        ExecutorManager.getProvider().async(() -> {
+            try {
+                this.dbm.repairAllCorruptedGenerators();
+                synchronized (this) {
+                    for (ActiveGenerator active : this.activeGenerators.values()) {
+                        if (active != null && active.isCorrupted()) {
+                            active.setCorrupted(false);
+                            GeneratorTask.destroy(active);
+                            this.saveActiveGenerator(active);
+                        }
+                    }
+                }
+            } catch (SQLException | RuntimeException ex) {
+                Logger.severe("Failed to repair unloaded corrupted generators globally: " + ex.getMessage());
+                ex.printStackTrace();
+            } finally {
+                if (onComplete != null && !NextGens.STOPPING) {
+                    ExecutorManager.getProvider().sync(onComplete);
+                }
+            }
+        });
+    }
+
+    public void clearGeneratorBlock(@Nullable Location loc) {
+        if (loc == null || loc.getWorld() == null) {
+            return;
+        }
+        this.clearBlockSafely(loc, LocationUtils.serialize(loc));
+    }
+
+    private void clearBlockSafely(Location loc, String serialized) {
+        World world = loc.getWorld();
+        if (world == null) return;
+        int chunkX = loc.getBlockX() >> 4;
+        int chunkZ = loc.getBlockZ() >> 4;
+        ChunkCoord coord = new ChunkCoord(world.getName(), chunkX, chunkZ);
+        if (!world.isChunkLoaded(chunkX, chunkZ)) {
+            this.schedulePendingRemoval(serialized, coord);
+            return;
+        }
+        Runnable clearTask = () -> {
+            synchronized (this) {
+                if (this.activeGenerators.containsKey(serialized)) {
+                    return;
+                }
+            }
+            if (!world.isChunkLoaded(chunkX, chunkZ)) {
+                this.schedulePendingRemoval(serialized, coord);
+                return;
+            }
+            Block block = loc.getBlock();
+            if (block.getType() != Material.AIR) {
+                block.setType(Material.AIR);
+            }
+        };
+        if (!ExecutorManager.isFolia() && Bukkit.isPrimaryThread()) {
+            clearTask.run();
+        } else {
+            ExecutorManager.getProvider().region(world, chunkX, chunkZ, clearTask);
+        }
+    }
+
+    private void schedulePendingRemoval(String serialized, ChunkCoord coord) {
+        this.pendingRemovalsByChunk.computeIfAbsent(coord, k -> ConcurrentHashMap.newKeySet()).add(serialized);
+        this.dbm.queuePendingRemoval(serialized, coord);
+    }
+
+    private void cancelPendingRemoval(String serialized, ChunkCoord coord) {
+        boolean[] removed = {false};
+        this.pendingRemovalsByChunk.computeIfPresent(coord, (key, set) -> {
+            if (set.remove(serialized)) {
+                removed[0] = true;
+            }
+            return set.isEmpty() ? null : set;
+        });
+        if (removed[0]) {
+            this.dbm.queuePendingRemovalDeletes(List.of(serialized));
+        }
+    }
+
+    private void processPendingRemovals(Chunk chunk) {
+        if (this.pendingRemovalsByChunk.isEmpty() || NextGens.STOPPING) {
+            return;
+        }
+        World world = chunk.getWorld();
+        ChunkCoord coord = new ChunkCoord(world.getName(), chunk.getX(), chunk.getZ());
+        Set<String> pending = this.pendingRemovalsByChunk.remove(coord);
+        if (pending == null || pending.isEmpty()) {
+            return;
+        }
+        Runnable clearTask = () -> {
+            List<String> cleared = new ArrayList<>(pending.size());
+            Set<String> retry = new HashSet<>();
+            for (String serialized : pending) {
+                if (NextGens.STOPPING) {
+                    retry.add(serialized);
+                    continue;
+                }
+                synchronized (this) {
+                    if (this.activeGenerators.containsKey(serialized)) {
+                        // A new generator was placed at this spot; keep it and drop the pending removal.
+                        cleared.add(serialized);
+                        continue;
+                    }
+                }
+                try {
+                    Location loc = LocationUtils.deserialize(serialized);
+                    World locWorld = loc.getWorld();
+                    if (locWorld == null || !locWorld.isChunkLoaded(coord.x(), coord.z())) {
+                        retry.add(serialized);
+                        continue;
+                    }
+                    Block block = loc.getBlock();
+                    if (block.getType() != Material.AIR) {
+                        block.setType(Material.AIR);
+                    }
+                    cleared.add(serialized);
+                } catch (IllegalArgumentException ex) {
+                    cleared.add(serialized);
+                }
+            }
+            if (!retry.isEmpty()) {
+                this.pendingRemovalsByChunk.computeIfAbsent(coord, k -> ConcurrentHashMap.newKeySet()).addAll(retry);
+            }
+            if (!cleared.isEmpty()) {
+                this.dbm.queuePendingRemovalDeletes(cleared);
+            }
+        };
+        if (!ExecutorManager.isFolia() && Bukkit.isPrimaryThread()) {
+            clearTask.run();
+        } else {
+            ExecutorManager.getProvider().region(world, coord.x(), coord.z(), clearTask);
+        }
+    }
+
     public void requestChunkLoad(Chunk chunk) {
+        this.processPendingRemovals(chunk);
         ChunkCoord coord = new ChunkCoord(chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
         if (!this.chunkIndexReady || NextGens.STOPPING || NextGens.LOADED_CHUNKS.contains(coord)
                 || !this.loadingChunks.add(coord)) return;
@@ -382,13 +750,15 @@ public class GeneratorManager {
         } catch (SQLException ex) {
             throw new IllegalStateException("Failed to load the generator index; startup aborted", ex);
         }
+        Map<ChunkCoord, Set<String>> pendingRemovals = this.dbm.loadPendingRemovals();
         synchronized (this) {
             index.forEach((coord, locations) -> this.generatorsByChunk.put(coord, List.copyOf(locations)));
-            counts.forEach((owner, locations) -> locations.forEach(location -> addGeneratorCount(owner, location)));
+            counts.forEach((owner, locations) -> this.generatorCount.computeIfAbsent(owner, k -> ConcurrentHashMap.newKeySet()).addAll(locations));
+            pendingRemovals.forEach((coord, locations) -> this.pendingRemovalsByChunk.computeIfAbsent(coord, k -> ConcurrentHashMap.newKeySet()).addAll(locations));
             this.chunkIndexReady = true;
         }
         if (skipped != 0) Logger.warning("Skipped " + skipped + " invalid generator index rows");
-        Logger.info("Successfully indexed generators in " + index.size() + " chunks!");
+        Logger.info("Successfully indexed generators in " + index.size() + " chunks (" + pendingRemovals.size() + " chunks with pending removals)!");
     }
 
     public void addChunkCoord(ActiveGenerator active) {
@@ -414,8 +784,10 @@ public class GeneratorManager {
 
     public synchronized void removeChunkCoord(Location location) {
         if (location == null) return;
-        ChunkCoord coord = ChunkCoord.fromLocation(location);
-        String serialized = LocationUtils.serialize(location);
+        this.removeChunkCoord(ChunkCoord.fromLocation(location), LocationUtils.serialize(location));
+    }
+
+    private synchronized void removeChunkCoord(ChunkCoord coord, String serialized) {
         this.generatorsByChunk.computeIfPresent(coord, (key, locations) -> {
             List<String> updated = new ArrayList<>(locations);
             updated.removeIf(serialized::equals);

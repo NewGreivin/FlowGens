@@ -1,0 +1,27 @@
+---
+id: UI-008
+title: Interface Limitations
+status: verified
+analysis_status: complete
+version: 1.4.0
+created: 2026-12-28
+updated: 2026-12-28
+source_references:
+  - src/main/java/com/muhammaddaffa/nextgens/gui/UpgradeInventory.java
+  - src/main/java/com/muhammaddaffa/nextgens/gui/UpgradeGensInventory.java
+  - src/main/java/com/muhammaddaffa/nextgens/gui/FixInventory.java
+  - src/main/java/com/muhammaddaffa/nextgens/gui/ViewInventory.java
+related_documents:
+  - 03-menu-catalog.md
+---
+
+# Interface Limitations & Verified UI Bugs
+
+1. **`UpgradeInventory`**: Ignores `enchantments`/`flags` YAML keys on display items; confirm button still triggers upgrade error on maxed generators; doesn't visually preview failing `upgrade-requirements` *(PlaceholderAPI `isPluginEnabled` guard and viewing-player parsing fixed in `1.4.0`)*.
+2. **`FixInventory`**: Ignores `enchantments`/`flags` YAML keys on display items; no `PlaceholderAPI` parsing; `{remaining}` shows negative value.
+3. **`UpgradeGensInventory`**: Silent left-click gives zero feedback; delay-0 `UpgradeTask` race can leak repeating task; changing page during bulk upgrade causes progress item to overwrite wrong slots; `totalSpent == 0` suppresses completion message.
+4. **`ViewInventory`**: Accepts any click type despite `"Left-Click"` lore *(null name/world guards, `broken-pickup` & `NextGens.STOPPING` enforcement, `config.yml` `generator-break-options`, and Folia-safe block clearing fixed in `1.4.0`)*.
+5. **`ShopInventory` / `ViewInventory`**: Any `DUMMY` or nav item carrying `commands:` runs as console on click.
+6. ~~**`PlayerSettingsInventory`**: Toggles are not persisted to database on click.~~ *(Fixed in `1.4.0`.)*
+7. **No Dialog/Anvil/Chat Search**: No search bar, sorting, or bulk quantity selector in any GUI.
+8. **No Built-in MiniMessage**: Uses legacy `&` and `#RRGGBB` format via MDLib (`UNVERIFIED` whether MDLib supports MiniMessage).

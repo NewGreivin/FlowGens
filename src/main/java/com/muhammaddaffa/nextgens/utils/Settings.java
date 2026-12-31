@@ -1,15 +1,13 @@
 package com.muhammaddaffa.nextgens.utils;
 
-import com.muhammaddaffa.mdlib.utils.Config;
 import com.muhammaddaffa.nextgens.NextGens;
-import jdk.dynalink.linker.LinkerServices;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.List;
 
 public class Settings {
 
-    public static boolean FORCE_UPDATE_BLOCKS, AUTO_SAVE_ENABLED, CORRUPTION_ENABLED, CORRUPTION_GUI_FIX,
+    public static boolean FORCE_UPDATE_BLOCKS, CORRUPTION_ENABLED, CORRUPTION_GUI_FIX,
             CORRUPTION_HOLOGRAM, DEFAULT_MAX_GENERATOR_ENABLED, SELL_COMMAND, PLACE_PERMISSION, ONLINE_ONLY,
             ANTI_EXPLOSION, DISABLE_DROP_PLACE, ISLAND_PICKUP,
             UPGRADE_GUI, CLOSE_ON_PURCHASE, CLOSE_ON_NO_MONEY, DROP_ON_BREAK, BROKEN_PICKUP, REPAIR_OWNER_ONLY,
@@ -44,7 +42,6 @@ public class Settings {
 
         // Boolean
         FORCE_UPDATE_BLOCKS = config.getBoolean("force-update-blocks");
-        AUTO_SAVE_ENABLED = config.getBoolean("auto-save.enabled");
         CORRUPTION_ENABLED = config.getBoolean("corruption.enabled");
         CORRUPTION_GUI_FIX = config.getBoolean("corruption.gui-fix");
         CORRUPTION_HOLOGRAM = config.getBoolean("corruption.hologram.enabled");

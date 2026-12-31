@@ -8,7 +8,7 @@ import com.muhammaddaffa.nextgens.events.managers.EventManager;
 import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.generators.runnables.CorruptionTask;
-import com.muhammaddaffa.nextgens.sell.multipliers.SellMultiplierProvider;
+import com.muhammaddaffa.nextgens.sell.SellDataCalculator;
 import com.muhammaddaffa.nextgens.sell.multipliers.SellMultiplierRegistry;
 import com.muhammaddaffa.nextgens.users.models.User;
 import com.muhammaddaffa.nextgens.users.UserManager;
@@ -41,12 +41,13 @@ public class GensExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getAuthor() {
-        return "aglerr";
+        return "NewGreivin";
     }
 
     @Override
     public @NotNull String getVersion() {
-        return "1.0";
+        NextGens plugin = NextGens.getInstance();
+        return plugin != null ? plugin.getDescription().getVersion() : "1.4.0";
     }
 
     @Override
@@ -61,9 +62,43 @@ public class GensExpansion extends PlaceholderExpansion {
 
     @Override
     public String onPlaceholderRequest(Player player, @NotNull String params) {
+        // Global placeholders do not require a player
+        if (params.equalsIgnoreCase("total_generator")) {
+            return Common.digits(this.generatorManager.getActiveGenerator().size());
+        }
+        if (params.equalsIgnoreCase("corrupt_time")) {
+            return TimeUtils.format(CorruptionTask.getTimeLeft());
+        }
+        if (params.equalsIgnoreCase("event_name")) {
+            Event event = this.eventManager.getActiveEvent();
+            if (event == null) {
+                return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.no-event", "");
+            }
+            String displayName = event.getDisplayName() != null ? event.getDisplayName() : "";
+            return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.active-event", "")
+                    .replace("{display_name}", displayName);
+        }
+        if (params.equalsIgnoreCase("event_time")) {
+            Event event = this.eventManager.getActiveEvent();
+            if (event == null) {
+                return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.no-event-timer", "")
+                        .replace("{timer}", TimeUtils.format((long) this.eventManager.getWaitTime()));
+            }
+            return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.active-event-timer", "")
+                    .replace("{timer}", TimeUtils.format((long) event.getDuration()));
+        }
+        if (params.equalsIgnoreCase("event_isactive")) {
+            return this.eventManager.getActiveEvent() == null ? "false" : "true";
+        }
 
+        // Player-scoped placeholders require a non-null player and user
+        if (player == null) {
+            return null;
+        }
         final User user = this.userManager.getUser(player);
-
+        if (user == null) {
+            return null;
+        }
 
         if (params.equalsIgnoreCase("cashback")) {
             return Common.digits(Utils.getCashback(player));
@@ -96,38 +131,23 @@ public class GensExpansion extends PlaceholderExpansion {
             return Utils.formatBalance((long) user.getEarnings());
         }
         if (params.equalsIgnoreCase("statistics_earnings_string")) {
-            try {
-                String earnings = Common.digits(user.getEarnings());
-                earnings = earnings.replace(",", "").replace(".", ",");
-                return String.valueOf((int) Double.parseDouble(earnings));
-            } catch (NumberFormatException e) {
-                // Handle the exception or return a default value, e.g., "0"
+            double earnings = user.getEarnings();
+            if (!Double.isFinite(earnings)) {
                 return "0";
             }
+            return String.valueOf((long) earnings);
         }
         if (params.equalsIgnoreCase("statistics_earnings")) {
             return Common.digits(user.getEarnings());
         }
         if (params.equalsIgnoreCase("multiplier")) {
-            double multiplier = 0.0;
-            for (SellMultiplierProvider provider : registry.getMultipliers()) {
-                multiplier += provider.getMultiplier(player, user, null);
-            }
-            return Common.digits(multiplier);
+            return Common.digits(SellDataCalculator.resolveTotalMultiplier(player, user, null));
         }
         if (params.equalsIgnoreCase("multiplier_short")) {
-            double multiplier = 0.0;
-            for (SellMultiplierProvider provider : registry.getMultipliers()) {
-                multiplier += provider.getMultiplier(player, user, null);
-            }
-            return Common.format(multiplier);
+            return Common.format(SellDataCalculator.resolveTotalMultiplier(player, user, null));
         }
         if (params.equalsIgnoreCase("multiplier_raw")) {
-            double multiplier = 0.0;
-            for (SellMultiplierProvider provider : registry.getMultipliers()) {
-                multiplier += provider.getMultiplier(player, user, null);
-            }
-            return ((int) multiplier) + "";
+            return ((int) SellDataCalculator.resolveTotalMultiplier(player, user, null)) + "";
         }
         if (params.equalsIgnoreCase("currentplaced")) {
             return Common.digits(this.generatorManager.getGeneratorCount(player));
@@ -135,46 +155,19 @@ public class GensExpansion extends PlaceholderExpansion {
         if (params.equalsIgnoreCase("max")) {
             return Common.digits(this.userManager.getMaxSlot(player));
         }
-        if (params.equalsIgnoreCase("total_generator")) {
-            return Common.digits(this.generatorManager.getActiveGenerator().size());
-        }
-        if (params.equalsIgnoreCase("corrupt_time")) {
-            return TimeUtils.format(CorruptionTask.getTimeLeft());
-        }
-        if (params.equalsIgnoreCase("event_name")) {
-            Event event = this.eventManager.getActiveEvent();
-            if (event == null) {
-                return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.no-event");
-            }
-            return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.active-event")
-                    .replace("{display_name}", event.getDisplayName());
-        }
-        if (params.equalsIgnoreCase("event_time")) {
-            Event event = this.eventManager.getActiveEvent();
-            if (event == null) {
-                return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.no-event-timer")
-                        .replace("{timer}", TimeUtils.format((long) this.eventManager.getWaitTime()));
-            }
-            return NextGens.EVENTS_CONFIG.getConfig().getString("events.placeholders.active-event-timer")
-                    .replace("{timer}", TimeUtils.format((long) event.getDuration()));
-        }
 
-        if (params.equalsIgnoreCase("event_isactive")) {
-            return this.eventManager.getActiveEvent() == null ?
-                    "false" : "true";
-        }
-
-        if (params.startsWith("statistics_gens_")) {
+        if (params.regionMatches(true, 0, "statistics_gens_", 0, "statistics_gens_".length())) {
             String generatorName = params.substring("statistics_gens_".length());
 
-            List<ActiveGenerator> generators = new ArrayList<>();
+            int count = 0;
             for (ActiveGenerator active : this.generatorManager.getActiveGenerator(player)) {
-                if (active.getGenerator().id().equalsIgnoreCase(generatorName)) {
-                    generators.add(active);
+                if (active != null && active.getGenerator() != null
+                        && active.getGenerator().id().equalsIgnoreCase(generatorName)) {
+                    count++;
                 }
             }
 
-            return Common.digits(generators.size());
+            return Common.digits(count);
         }
 
         return null; // Placeholder is unknown by the Expansion

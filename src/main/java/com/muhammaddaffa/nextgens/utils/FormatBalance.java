@@ -6,27 +6,31 @@ import java.util.TreeMap;
 
 public class FormatBalance {
 
-    private final NavigableMap<Long, String> suffixes = new TreeMap<>();
+    private static final NavigableMap<Long, String> SUFFIXES = new TreeMap<>();
 
-    public FormatBalance() {
-        suffixes.put(1_000L, "K");
-        suffixes.put(1_000_000L, "M");
-        suffixes.put(1_000_000_000L, "B");
-        suffixes.put(1_000_000_000_000L, "T");
-        suffixes.put(1_000_000_000_000_000L, "Q");
+    static {
+        SUFFIXES.put(1_000L, "K");
+        SUFFIXES.put(1_000_000L, "M");
+        SUFFIXES.put(1_000_000_000L, "B");
+        SUFFIXES.put(1_000_000_000_000L, "T");
+        SUFFIXES.put(1_000_000_000_000_000L, "Q");
+        SUFFIXES.put(1_000_000_000_000_000_000L, "Qi");
     }
 
-    public String format(long value){
-        if(value == Long.MIN_VALUE)
+    public String format(long value) {
+        if (value == Long.MIN_VALUE) {
             return format(Long.MIN_VALUE + 1);
+        }
 
-        if(value < 0)
+        if (value < 0) {
             return "-" + format(-value);
+        }
 
-        if(value < 1000)
+        if (value < 1000) {
             return Long.toString(value);
+        }
 
-        Map.Entry<Long, String> entry = suffixes.floorEntry(value);
+        Map.Entry<Long, String> entry = SUFFIXES.floorEntry(value);
         long divideBy = entry.getKey();
         String suffix = entry.getValue();
 

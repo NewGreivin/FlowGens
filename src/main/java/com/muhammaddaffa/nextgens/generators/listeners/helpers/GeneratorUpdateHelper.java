@@ -1,6 +1,5 @@
 package com.muhammaddaffa.nextgens.generators.listeners.helpers;
 
-import com.muhammaddaffa.mdlib.task.ExecutorManager;
 import com.muhammaddaffa.mdlib.utils.Common;
 import com.muhammaddaffa.mdlib.utils.Placeholder;
 import com.muhammaddaffa.nextgens.NextGens;
@@ -76,12 +75,10 @@ public class GeneratorUpdateHelper {
                     .add("{current}", nextGenerator.displayName())
                     .add("{cost}", Common.digits(generator.cost())));
         }
-        // play particle
-        ExecutorManager.getProvider().async(() -> {
-            if (NextGens.DEFAULT_CONFIG.getConfig().getBoolean("generator-upgrade-options.particles")) {
-                GeneratorParticle.successParticle(block, generator);
-            }
-        });
+        // play particle safely on owning region/main thread
+        if (config.getBoolean("generator-upgrade-options.particles")) {
+            GeneratorParticle.successParticle(block, nextGenerator);
+        }
         // give cashback to the player
         Utils.performCashback(player, NextGens.getInstance().getUserManager(), generator.cost());
         return true;

@@ -21,7 +21,8 @@ public class SellwandCommand {
                 .exec((sender, ctx) -> {
                     Player target = ctx.get("target", Player.class);
                     double multiplier = ctx.get("multiplier", Double.class);
-                    int uses = ctx.get("uses", Integer.class);
+                    int rawUses = ctx.get("uses", Integer.class);
+                    int uses = rawUses < 0 ? -1 : Math.max(1, rawUses);
 
                     Common.addInventoryItem(target, manager.create(multiplier, uses));
                     // send message
