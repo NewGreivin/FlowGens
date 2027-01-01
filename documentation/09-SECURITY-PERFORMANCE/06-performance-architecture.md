@@ -26,7 +26,7 @@ related_documents:
 - `RefundManager` polls once per second only over keys actually present in `itemMap`.
 
 ## Verified Hotspots
-1. **`Generator#getRandomDrop()` (`Generator.java:54-68`)**: Rebuilds and shuffles an `ArrayList<Drop>` of size $\sum \text{round}(\text{chance})$ **on every single drop generation**! With default `60 + 20 = 80` elements per drop, thousands of gens allocate millions of list entries/minute.
+1. ~~**`Generator#getRandomDrop()` (`Generator.java`)**: Rebuilds and shuffles an `ArrayList<Drop>` on every drop.~~ *(Fixed in `1.4.1` via precomputed cumulative-weight `DropTable` inside mutable `WeightedDropList` with zero allocations per drop and an allocation-free 2-pass fallback.)*
 2. **`GeneratorTask#run()` (`GeneratorTask.java:70-175`)**: Runs 4×/second (`period = 5L`) iterating **every** loaded active generator globally, calling `Bukkit.getPlayer(UUID)` and `world.isChunkLoaded()` per generator.
 3. **`GeneratorPlaceListener#isTooCloseToOtherGenerators()`**: O(N) scan with `Math.sqrt` over all active generators when enabled.
 4. **`UserManager#getUser(String)`**: Linear scan calling `Bukkit.getOfflinePlayer(uuid).getName()` across every cached lifetime user.

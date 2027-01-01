@@ -922,7 +922,7 @@ public class GeneratorManager {
         List<GensRequirement> placeRequirements = this.loadRequirement(section, "place-requirements");
         List<GensRequirement> upgradeRequirements = this.loadRequirement(section, "upgrade-requirements");
 
-        Generator generator = new Generator(id, displayName, interval, item, drops, nextTier, upgradeCost,
+        Generator generator = new Generator(id, displayName, interval, item, Generator.wrapDrops(drops), nextTier, upgradeCost,
                 corrupted, fixCost, corruptChance, onlineOnly, placeRequirements, upgradeRequirements);
 
         // call the custom event

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — Unreleased
+
+### Changed
+- Replaced per-drop `ArrayList` allocation and `Collections.shuffle()` in `Generator#getRandomDrop()` with a precomputed cumulative-weight table (`WeightedDropList` / `DropTable`), preserving the 13-arg `Generator` API and `Generator#addDrop()` mutability with zero allocations per drop.
+
 ## 1.4.0 — Released (2026-12-30)
 
 ### Added

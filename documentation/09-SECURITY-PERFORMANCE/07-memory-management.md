@@ -27,4 +27,4 @@ related_documents:
 | `GeneratorManager.generatorCount` | `GeneratorManager.java:148` | Fixed in `1.4.0` (`computeIfPresent` removes empty `Set<String>` entries when a player picks up all generators). | Active generator owners only. |
 | `DiscordExecute.messageQueue` | `DiscordExecute.java:25` | Fixed in `1.4.0` (bounded to `MAX_QUEUED_CHUNKS = 256`, silent no-op when URL is blank, cleared on `DiscordExecute.shutdown()`). | Bounded (`<= 256` chunks). |
 | `UpgradeGensInventory.UPGRADE_RUNNERS` | `UpgradeGensInventory.java` | Fixed in `1.4.0` (registered before 1-tick start, synchronized `start()`/`stop()`, expected-task removal, cancelled on page/left-click/close/shutdown). | — |
-| `Generator#getRandomDrop()` | `Generator.java:54-68` | Transient GC pressure allocating & shuffling list per drop. | Drop frequency × total chance weight. |
+| `Generator#getRandomDrop()` | `Generator.java` | Fixed in `1.4.1` (precomputed cumulative-weight `DropTable` with zero per-drop heap allocations; GC'd cleanly when generators reload). | Zero per-drop churn. |
