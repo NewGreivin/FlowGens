@@ -691,13 +691,14 @@ public class GeneratorManager {
 
     public void requestChunkLoad(Chunk chunk) {
         this.processPendingRemovals(chunk);
+        if (!this.chunkIndexReady || NextGens.STOPPING) return;
         ChunkCoord coord = new ChunkCoord(chunk.getWorld().getName(), chunk.getX(), chunk.getZ());
-        if (!this.chunkIndexReady || NextGens.STOPPING || NextGens.LOADED_CHUNKS.contains(coord)
-                || !this.loadingChunks.add(coord)) return;
-        List<String> locations = this.generatorsByChunk.getOrDefault(coord, List.of());
-        if (locations.isEmpty()) {
-            NextGens.LOADED_CHUNKS.add(coord);
-            this.loadingChunks.remove(coord);
+        // Skip empty chunks before touching LOADED_CHUNKS or loadingChunks so exploration never leaks memory.
+        List<String> locations = this.generatorsByChunk.get(coord);
+        if (locations == null || locations.isEmpty()) {
+            return;
+        }
+        if (NextGens.LOADED_CHUNKS.contains(coord) || !this.loadingChunks.add(coord)) {
             return;
         }
         try {

@@ -6,6 +6,7 @@
 - Replaced per-drop `ArrayList` allocation and `Collections.shuffle()` in `Generator#getRandomDrop()` with a precomputed cumulative-weight table (`WeightedDropList` / `DropTable`), preserving the 13-arg `Generator` API and `Generator#addDrop()` mutability with zero allocations per drop.
 - Staggered `GeneratorTask` across 5 tick buckets (`period = 1`, `TICK_STEP_SECONDS = 0.25`), added an `online-only` fast path iterating `1/5` of online owners via `GeneratorManager#getActiveLocationsForOwner()` (skipping offline owners when no generator overrides `online-only: false`), maintained pre-sharded active buckets for fallback mode, cached blacklisted worlds and per-world `WorldBoostSettings`, and replaced boxed `HashMap<Long, Boolean>` chunk checks with a zero-boxing stamped primitive `ChunkStampTable` (pruned every 1,200 ticks and on `clearHologram()`).
 - Coalesced `RefundManager` `data.yml` writes onto its existing 1-second (20-tick) timer via `dirtyPlayers` and `flushPendingSaves()` to eliminate synchronous disk/YAML spikes during burst overflows (e.g. `/gens give all`), while still flushing immediately when stopped, before `start()`, and during `stop()`/`saveAll()`.
+- Stopped recording empty chunks (chunks with no generators in `generatorsByChunk`) in `NextGens.LOADED_CHUNKS` and bypassed `loadingChunks` churn inside `GeneratorManager#requestChunkLoad()`, eliminating unbounded exploration memory growth with zero extra SQL queries.
 
 ## 1.4.0 — Released (2026-12-30)
 
