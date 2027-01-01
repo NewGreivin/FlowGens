@@ -27,7 +27,7 @@ related_documents:
 
 ## Verified Hotspots
 1. ~~**`Generator#getRandomDrop()` (`Generator.java`)**: Rebuilds and shuffles an `ArrayList<Drop>` on every drop.~~ *(Fixed in `1.4.1` via precomputed cumulative-weight `DropTable` inside mutable `WeightedDropList` with zero allocations per drop and an allocation-free 2-pass fallback.)*
-2. **`GeneratorTask#run()` (`GeneratorTask.java:70-175`)**: Runs 4×/second (`period = 5L`) iterating **every** loaded active generator globally, calling `Bukkit.getPlayer(UUID)` and `world.isChunkLoaded()` per generator.
+2. ~~**`GeneratorTask#run()` (`GeneratorTask.java`)**: Runs 4×/second iterating every loaded active generator globally with boxed chunk-cache keys.~~ *(Optimized in `1.4.1`: staggered across 5 buckets at `period = 1` with `online-only` owner fast path, pre-sharded fallback buckets, cached blacklist & `WorldBoostSettings`, and zero-boxing primitive `ChunkStampTable`.)*
 3. **`GeneratorPlaceListener#isTooCloseToOtherGenerators()`**: O(N) scan with `Math.sqrt` over all active generators when enabled.
 4. **`UserManager#getUser(String)`**: Linear scan calling `Bukkit.getOfflinePlayer(uuid).getName()` across every cached lifetime user.
 5. **`WorthManager#getItemWorth()`**: Linear scan calling `Utils#isSimilar()` over all custom worth items on every inventory slot during `/sell` or autosell.

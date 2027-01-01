@@ -50,8 +50,12 @@ import java.util.stream.Collectors;
 
 public class GeneratorManager {
 
+    public static final int TICK_BUCKET_COUNT = 5;
+
     private final Map<String, Generator> generatorMap = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, ActiveGenerator> activeGenerators = new ConcurrentHashMap<>();
+    @SuppressWarnings("unchecked")
+    private final Set<ActiveGenerator>[] activeBuckets = new Set[TICK_BUCKET_COUNT];
 
     private final Map<ChunkCoord, List<String>> generatorsByChunk = new ConcurrentHashMap<>();
     private final Map<ChunkCoord, Set<String>> pendingRemovalsByChunk = new ConcurrentHashMap<>();
@@ -60,10 +64,58 @@ public class GeneratorManager {
     private final Set<ChunkCoord> loadingChunks = ConcurrentHashMap.newKeySet();
     private final Set<UUID> activeOwnerRemovals = ConcurrentHashMap.newKeySet();
     private volatile boolean chunkIndexReady;
+    private volatile boolean hasOfflineEnabledGenerator;
 
     private final DatabaseManager dbm;
     public GeneratorManager(DatabaseManager dbm) {
         this.dbm = dbm;
+        for (int i = 0; i < TICK_BUCKET_COUNT; i++) {
+            this.activeBuckets[i] = ConcurrentHashMap.newKeySet();
+        }
+    }
+
+    public static int bucketFor(ActiveGenerator active) {
+        return (System.identityHashCode(active) & 0x7FFFFFFF) % TICK_BUCKET_COUNT;
+    }
+
+    public static int bucketFor(UUID uuid) {
+        return (uuid.hashCode() & 0x7FFFFFFF) % TICK_BUCKET_COUNT;
+    }
+
+    public Set<ActiveGenerator> getActiveGeneratorsBucket(int bucket) {
+        return this.activeBuckets[bucket];
+    }
+
+    public boolean hasOfflineEnabledGenerator() {
+        return this.hasOfflineEnabledGenerator;
+    }
+
+    @NotNull
+    public Set<String> getActiveLocationsForOwner(@Nullable UUID owner) {
+        if (owner == null) {
+            return Set.of();
+        }
+        Set<String> locations = this.generatorCount.get(owner);
+        return locations == null ? Set.of() : locations;
+    }
+
+    private void addToBucket(ActiveGenerator active) {
+        this.activeBuckets[bucketFor(active)].add(active);
+    }
+
+    private void removeFromBucket(ActiveGenerator active) {
+        this.activeBuckets[bucketFor(active)].remove(active);
+    }
+
+    private void recomputeOfflineFlag() {
+        boolean offlineEnabled = false;
+        for (Generator generator : this.generatorMap.values()) {
+            if (Boolean.FALSE.equals(generator.onlineOnly())) {
+                offlineEnabled = true;
+                break;
+            }
+        }
+        this.hasOfflineEnabledGenerator = offlineEnabled;
     }
 
     @Nullable
@@ -218,6 +270,7 @@ public class GeneratorManager {
             String serialized = LocationUtils.serialize(block.getLocation());
             active = new ActiveGenerator(owner, block.getLocation(), generator);
             this.activeGenerators.put(serialized, active);
+            this.addToBucket(active);
             // add generator count
             this.addGeneratorCount(owner, serialized);
         } else {
@@ -271,6 +324,7 @@ public class GeneratorManager {
 
     private void onGeneratorRemoved(ActiveGenerator removed) {
         removed.setCorrupted(false);
+        this.removeFromBucket(removed);
         GeneratorTask.destroy(removed);
         this.removeGeneratorCount(removed.getOwner(), removed);
         removeChunkCoord(removed);
@@ -706,8 +760,11 @@ public class GeneratorManager {
                                     Location location = LocationUtils.deserialize(row.location());
                                     if (location.getWorld() != world) continue;
                                     // A query started before a placement, upgrade or removal must not replace live state.
-                                    this.activeGenerators.putIfAbsent(row.location(), new ActiveGenerator(row.owner(),
-                                            location, generator, row.timer(), row.corrupted()));
+                                    ActiveGenerator candidate = new ActiveGenerator(row.owner(),
+                                            location, generator, row.timer(), row.corrupted());
+                                    if (this.activeGenerators.putIfAbsent(row.location(), candidate) == null) {
+                                        this.addToBucket(candidate);
+                                    }
                                 }
                                 NextGens.LOADED_CHUNKS.add(coord);
                             }
@@ -825,6 +882,7 @@ public class GeneratorManager {
             }
             // load generator from 'generators.yml'
             this.loadGenerators(NextGens.GENERATORS_CONFIG.getConfig());
+            this.recomputeOfflineFlag();
             // send log message
             Logger.info("Successfully loaded " + this.generatorMap.size() + " generators!");
         } else {

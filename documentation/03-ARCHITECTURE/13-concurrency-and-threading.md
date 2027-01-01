@@ -28,7 +28,7 @@ related_documents:
 | `DatabaseManager` writer | `asyncLater` | `1` tick (retry `100`) | **Safe** (`pendingGenerators` lock + `generatorWriteLock`). |
 | `GeneratorManager` chunk load | `async` → `sync` → `region` | On chunk load | **Safe** (uses `loadingChunks`, `synchronized(this)`, `putIfAbsent`). |
 | `RefundManager` delivery | `syncTimer` + Folia `EntityScheduler` | Delay `1`, period `20` | **Safe** (`synchronized`, reflective `isOwnedByCurrentRegion`). |
-| `GeneratorTask` | `syncTimer` (Spigot/Paper) / `asyncTimer` → `region` (Folia) | Delay `20`, period `5` | **Safe** (`1.4.0`: `ConcurrentHashMap` holograms, `dispatchPending` claim, per-tick caches, owning thread/region dispatch). |
+| `GeneratorTask` | `syncTimer` (Spigot/Paper) / `asyncTimer` → `region` (Folia) | Delay `20`, period `1` *(5 buckets, `0.25s`/gen)* | **Safe** (`1.4.1`: 5-bucket staggering, `online-only` owner fast path, zero-boxing `ChunkStampTable` on main thread, `ConcurrentHashMap` holograms, `dispatchPending` claim). |
 | `CorruptionTask` | `asyncTimer` → `sync` | Delay `20`, period `20` | Batches events + broadcast in single `sync()` (`1.4.0`). |
 | `NotifyTask` | `asyncTimer` → `sync` (+ Folia `EntityScheduler`) | `interval * 20` | **Safe** (`1.4.0`: counts async, notifies/plays sound on main thread or Folia `EntityScheduler`). |
 | `EventManager` | `asyncTimer` | Delay `20`, period `2` | **Safe** (`1.4.0`: `CopyOnWriteArrayList`, `volatile` active state, cloned event templates). |
