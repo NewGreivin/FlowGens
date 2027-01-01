@@ -32,5 +32,5 @@ related_documents:
 4. **`UserManager#getUser(String)`**: Linear scan calling `Bukkit.getOfflinePlayer(uuid).getName()` across every cached lifetime user.
 5. **`WorthManager#getItemWorth()`**: Linear scan calling `Utils#isSimilar()` over all custom worth items on every inventory slot during `/sell` or autosell.
 6. **`GeneratorManager#loadActiveGenerator()`**: Builds one SQL `IN (?, ?, ...)` with all chunk rows (no chunking for >999 rows on SQLite).
-7. **`RefundManager#savePlayerData()`**: Rewrites entire `data.yml` synchronously on every refund enqueue or partial delivery (under `synchronized`).
+7. ~~**`RefundManager#savePlayerData()`**: Rewrites entire `data.yml` synchronously on every refund enqueue or partial delivery.~~ *(Coalesced in `1.4.1` onto the existing 1-second timer via `dirtyPlayers` / `flushPendingSaves()`, with immediate flush when stopped, before `start()`, and on `stop()`/`saveAll()`.)*
 8. **`GeneratorAPI#getWorth()`**: Evaluates all 4 worth sources eagerly (including ShopGUIPlus API call!) *before* checking `isGeneratorItem(stack)`.

@@ -33,10 +33,12 @@ public class RefundManager {
     private final Map<UUID, List<String>> itemMap = new HashMap<>();
     private final Map<UUID, Long> nextReminder = new HashMap<>();
     private final Set<UUID> scheduled = new HashSet<>();
+    private final Set<UUID> dirtyPlayers = new HashSet<>();
     private final Set<String> missingGenerators = new HashSet<>();
     private final GeneratorManager generatorManager;
     private final LongSupplier clock;
     private HandleTask task;
+    private boolean saveDirty;
     private boolean stopped;
 
     public RefundManager(GeneratorManager generatorManager) {
@@ -141,11 +143,13 @@ public class RefundManager {
             task.cancel();
             task = null;
         }
+        flushPendingSaves();
         scheduled.clear();
         nextReminder.clear();
     }
 
     private synchronized void checkOnlinePlayers() {
+        flushPendingSaves();
         for (UUID uuid : List.copyOf(itemMap.keySet())) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
@@ -268,12 +272,31 @@ public class RefundManager {
         config.set("items", null);
         itemMap.forEach((uuid, generators) -> config.set("items." + uuid, new ArrayList<>(generators)));
         data.saveConfig();
+        dirtyPlayers.clear();
+        saveDirty = false;
+    }
+
+    public synchronized void flushPendingSaves() {
+        if (!saveDirty || dirtyPlayers.isEmpty()) {
+            return;
+        }
+        Config data = NextGens.DATA_CONFIG;
+        FileConfiguration config = data.getConfig();
+        for (UUID uuid : dirtyPlayers) {
+            List<String> generators = itemMap.get(uuid);
+            config.set("items." + uuid, generators == null ? null : new ArrayList<>(generators));
+        }
+        data.saveConfig();
+        dirtyPlayers.clear();
+        saveDirty = false;
     }
 
     private void savePlayerData(UUID uuid) {
-        Config data = NextGens.DATA_CONFIG;
-        List<String> generators = itemMap.get(uuid);
-        data.getConfig().set("items." + uuid, generators == null ? null : new ArrayList<>(generators));
-        data.saveConfig();
+        dirtyPlayers.add(uuid);
+        saveDirty = true;
+        // Coalesce burst overflows onto the 1-second timer while running; flush immediately otherwise.
+        if (task == null || stopped) {
+            flushPendingSaves();
+        }
     }
 }
