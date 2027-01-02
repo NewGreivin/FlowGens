@@ -55,6 +55,6 @@ If `player-multiplier-limit.enabled: true`, clamps `totalMultiplier = min(totalM
 | Path | Calls `SellEvent`? | Uses `activeSales` Lock? | Increments `normalSell`/`sellwandSell`? | Async `saveUser()`? |
 |---|---|---|---|---|
 | `SellManager#performSell()` (`/sell`, hand-sell, sellwand, inv autosell) | Yes (`SellCommandUseEvent` / `SellwandUseEvent`) | Yes (by `Inventory` identity) | Yes (`+1`) | Yes |
-| `SellManager#sell(Player, ItemStack)` (generator auto-sell) | **Yes** (`SellCommandUseEvent`, `1.4.0`) | **No** | **Partial** (`earnings` & `itemsSold` only) | **Yes** (coalesced 5s batch + shutdown flush, `1.4.0`) |
+| `SellManager#sell(Player, ItemStack)` (generator auto-sell) | **Yes** (`SellCommandUseEvent`, `1.4.0`) | **No** | **Partial** (`earnings` & `itemsSold` only) | **Yes** (unified coalesced 3s batch + shutdown flush, `1.4.1`) |
 
 *(Note: `SellManager#sellInventories()` restores cleared slots in `finally` if Vault fails/throws, and checks `!item.stack().equals(inventory.getItem(slot))` before clearing.)*

@@ -7,6 +7,7 @@
 - Staggered `GeneratorTask` across 5 tick buckets (`period = 1`, `TICK_STEP_SECONDS = 0.25`), added an `online-only` fast path iterating `1/5` of online owners via `GeneratorManager#getActiveLocationsForOwner()` (skipping offline owners when no generator overrides `online-only: false`), maintained pre-sharded active buckets for fallback mode, cached blacklisted worlds and per-world `WorldBoostSettings`, and replaced boxed `HashMap<Long, Boolean>` chunk checks with a zero-boxing stamped primitive `ChunkStampTable` (pruned every 1,200 ticks and on `clearHologram()`).
 - Coalesced `RefundManager` `data.yml` writes onto its existing 1-second (20-tick) timer via `dirtyPlayers` and `flushPendingSaves()` to eliminate synchronous disk/YAML spikes during burst overflows (e.g. `/gens give all`), while still flushing immediately when stopped, before `start()`, and during `stop()`/`saveAll()`.
 - Stopped recording empty chunks (chunks with no generators in `generatorsByChunk`) in `NextGens.LOADED_CHUNKS` and bypassed `loadingChunks` churn inside `GeneratorManager#requestChunkLoad()`, eliminating unbounded exploration memory growth with zero extra SQL queries.
+- Unified all sell paths (`/sell`, sellwand, inventory autosell, and generator autosell) in `SellManager` onto the coalesced dirty-user batch flush and lowered `DIRTY_USER_FLUSH_TICKS` from `100L` (`5s`) to `60L` (`3s`), eliminating per-sale SQL writes and console spam while tightening the hard-crash stats window.
 
 ## 1.4.0 — Released (2026-12-30)
 

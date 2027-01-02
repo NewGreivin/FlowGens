@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SellManager {
 
-    private static final long DIRTY_USER_FLUSH_TICKS = 100L;
+    private static final long DIRTY_USER_FLUSH_TICKS = 60L;
 
     private final UserManager userManager;
     private final EventManager eventManager;
@@ -224,9 +224,8 @@ public class SellManager {
             user.addNormalSell(1);
         }
 
-        // Save user data asynchronously
-        this.dirtyUsers.remove(user.getUniqueId());
-        ExecutorManager.getProvider().async(() -> NextGens.getInstance().getUserRepository().saveUser(user));
+        // Coalesce /sell, sellwand, and inventory autosell stats with generator autosell into the 3-second batch flush.
+        this.queueUserSave(user);
 
         return data;
     }

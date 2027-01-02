@@ -27,6 +27,6 @@ related_documents:
   6. `SetMultiplierCommand`
   7. `TrustCommand` (`add` & `remove`)
   8. `SellManager#sellInventories()`
-- **Persistence Coverage (`1.4.0`)**: `PlayerSettingsInventory` saves toggles asynchronously on click, `SellManager` flushes dirty generator-autosell stats every 5s and on shutdown (`NextGens#onDisable()`), and `/gens resetmax all` uses `resetAllBonus()`.
+- **Persistence Coverage (`1.4.1`)**: `PlayerSettingsInventory` saves toggles asynchronously on click, `SellManager` flushes all dirty sell stats (`/sell`, sellwand, inventory autosell, and generator autosell) in coalesced 3s (`60`-tick) batches and on shutdown (`NextGens#onDisable()`), and `/gens resetmax all` uses `resetAllBonus()`.
 - **Member Set Serialization**: Stored as semicolon-joined UUID string (`""` if empty); deserialized via `split(";")`, trimming blanks and calling `UUID.fromString`.
 - ~~**Positional Index Hazard**~~ — **FIXED in `1.4.0`** (explicit column list + named `ResultSet` getters).
